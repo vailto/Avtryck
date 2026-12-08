@@ -4,26 +4,25 @@ import { ArrowRight, Route } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@/components/ui/dialog";
 import { useDemo, useDemoHydration } from "@/data/store";
-import { tourIcons, tours, type Tour } from "./tours";
+import { tours, type Tour } from "./tours";
 
 /** Visas vid första besöket: förklarar Avtryck och låter besökaren välja perspektiv. */
 export function WelcomeDialog() {
   const hydrated = useDemoHydration();
   const router = useRouter();
-  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen, setTourId } = useDemo();
+  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen, setTourId, setTourStep } = useDemo();
   if (!hydrated) return null;
 
   const start = (tour: Tour) => {
     setPersona(tour.persona);
     setTourId(tour.id);
+    setTourStep(0);
     setWelcomed(true);
     setGuideOpen(true);
     router.push(tour.steps[0].href);
   };
 
-  const all = tours(dataset);
-  const chain = all.find((t) => t.id === "pitch");
-  const others = all.filter((t) => t.id !== "pitch");
+  const chain = tours(dataset).find((t) => t.id === "pitch");
 
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
@@ -44,26 +43,10 @@ export function WelcomeDialog() {
           <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </button>
       )}
-      <div className="flex flex-col gap-2">
-        <span className="text-xs text-ink-muted">Eller utforska på egen hand</span>
-        <ul className="grid grid-cols-2 gap-2">
-          {others.map((tour) => {
-            const Icon = tourIcons[tour.icon];
-            return (
-              <li key={tour.id}>
-                <button
-                  onClick={() => start(tour)}
-                  className="flex w-full items-center gap-2.5 rounded-md border border-line px-3 py-2.5 text-left text-sm transition-colors hover:border-line-strong hover:bg-sand-50"
-                >
-                  <Icon className="size-4 shrink-0 text-forest-700" aria-hidden />
-                  {tour.short}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <p className="text-xs text-ink-muted">Guiden längst ner till höger visar var du är och tar dig till nästa steg.</p>
+      <button onClick={() => setWelcomed(true)} className="self-start text-sm text-ink-muted underline hover:text-ink">
+        Titta runt på egen hand
+      </button>
+      <p className="text-xs text-ink-muted">Knappen Guide längst ner till höger startar rundturen när du vill, och du kan gå fram och tillbaka.</p>
     </Dialog>
   );
 }

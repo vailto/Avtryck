@@ -15,7 +15,7 @@ pnpm test       # affärslogik och demodata
 pnpm build
 ```
 
-Ingen databas, inga API-nycklar. Vid första besöket startar man rundturen "Från idé till invigning", som följer fotbollsprojektet genom hela plattformen med en Nästa-knapp, eller väljer att utforska som en roll. Knappen **Guide** nere till höger visar en rundtur för vald roll, byter roll, spelar upp händelser och återställer allt.
+Ingen databas, inga API-nycklar. Knappen **Guide** nere till höger startar rundturen "Från idé till invigning", som följer fotbollsprojektet genom hela plattformen. Guiden byter roll själv, har Föregående och Nästa, spelar upp händelser i rätt steg och kan börja om från början.
 
 ## Struktur
 
