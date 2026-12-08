@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSponsorships, fundingSnapshot, fundingTargets, projectLedger } from "@/domain/funding";
+import { activeSponsorships, createSponsorship, fundingSnapshot, fundingTargets, projectLedger } from "@/domain/funding";
 import { companyTotals } from "@/domain/impact";
 import { DEMO_TODAY, MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "../seed/catalog";
 import { generateDataset } from "../seed/generate";
@@ -81,5 +81,23 @@ describe("demodata", () => {
     expect(data.sponsorships.some((x) => x.projectId === MAIN_PROJECT_ID && x.companyId === MAIN_COMPANY_ID)).toBe(false);
     expect(data.sponsorships.some((x) => x.projectId === MAIN_PROJECT_ID && x.tierId.endsWith("-main"))).toBe(false);
     expect(companyTotals(MAIN_COMPANY_ID, data.sponsorships, data.transactions).projectCount).toBeGreaterThanOrEqual(5);
+  });
+
+  it("når miniminivån när Nordvik backar huvudprojektet i demon", () => {
+    const main = data.projects.find((p) => p.id === MAIN_PROJECT_ID)!;
+    let n = 0;
+    const out = createSponsorship({
+      project: main,
+      tierId: `${MAIN_PROJECT_ID}-main`,
+      companyId: MAIN_COMPANY_ID,
+      companyName: "Nordvik Fastigheter",
+      sponsorships: data.sponsorships,
+      transactions: data.transactions,
+      now: DEMO_TODAY,
+      newId: (p) => `${p}-t${++n}`,
+    });
+    const after = fundingSnapshot(main, [...data.transactions, ...out.transactions], DEMO_TODAY);
+    expect(after.status).toBe("minimum_reached");
+    expect(out.events.map((e) => e.type)).toContain("minimum_reached");
   });
 });

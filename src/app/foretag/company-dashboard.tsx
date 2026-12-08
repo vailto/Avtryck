@@ -1,0 +1,177 @@
+"use client";
+
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Stat } from "@/components/ui/stat";
+import { TierMark } from "@/components/ui/tier-mark";
+import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
+import { companyDashboard } from "@/data/selectors";
+import { useDemo } from "@/data/store";
+import { useDemoData } from "@/data/use-demo-data";
+import { measurementKindLabel } from "@/domain/impact";
+import { formatSek, formatSekCompact } from "@/domain/money";
+import { executionStatusLabel, fundingStatusLabel, isCompleted } from "@/domain/status";
+import { formatDate, formatNumber } from "@/lib/format";
+
+export function CompanyDashboard() {
+  const { hydrated, dataset, today, persona } = useDemoData();
+  const setPersona = useDemo((s) => s.setPersona);
+
+  if (!hydrated) return <div className="min-h-screen" />;
+
+  if (persona.role !== "company") {
+    return (
+      <Container className="py-20">
+        <EmptyState
+          title="Företagsöversikten visas för inloggade företag"
+          action={<Button onClick={() => setPersona({ role: "company", companyId: MAIN_COMPANY_ID })}>Visa som Nordvik Fastigheter</Button>}
+        >
+          Du visar demon som en annan roll just nu.
+        </EmptyState>
+      </Container>
+    );
+  }
+
+  const d = companyDashboard(dataset, persona.companyId, today);
+  const budgetUsed = d.company.annualBudgetOre > 0 ? Math.min(1, d.thisYearOre / d.company.annualBudgetOre) : 0;
+
+  return (
+    <div>
+      <section className="border-b border-line bg-surface">
+        <Container className="flex flex-col gap-10 py-12">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <span className="flex size-14 items-center justify-center rounded-md bg-forest-800 text-lg font-semibold text-white" aria-hidden>
+                {d.company.logoInitials}
+              </span>
+              <div className="flex flex-col gap-1">
+                <span className="eyebrow">Ert samhällsengagemang</span>
+                <h1 className="text-3xl font-semibold tracking-tight">{d.company.name}</h1>
+              </div>
+            </div>
+            <ButtonLink href="/projekt" variant="secondary">
+              Hitta nya projekt
+            </ButtonLink>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
+            <Stat size="lg" value={formatSekCompact(d.totalOre)} label="Total finansiering" />
+            <Stat size="lg" value={formatSekCompact(d.thisYearOre)} label={`Finansiering ${d.year}`} />
+            <Stat size="lg" value={d.projectCount} label="Backade projekt" />
+            <Stat size="lg" value={d.completed} label="Genomförda" />
+            <Stat size="lg" value={d.municipalities} label="Kommuner" />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-baseline sm:justify-between">
+              <span className="font-medium">Samhällsbudget {d.year}</span>
+              <span className="tabular text-ink-muted">
+                {formatSek(d.thisYearOre)} av {formatSek(d.company.annualBudgetOre)} · {formatSek(d.budgetLeftOre)} kvar
+              </span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-sand-200">
+              <div className="h-full rounded-full bg-forest-700 transition-[width] duration-700" style={{ width: `${budgetUsed * 100}%` }} />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="flex flex-col gap-14 py-12">
+        <section className="flex flex-col gap-6">
+          <SectionHeading eyebrow="Impact" title="Det ni har varit med och möjliggjort">
+            Er andel av de rapporterade resultaten från genomförda projekt, i proportion till ert bidrag. Projektens totala resultat visas under varje siffra.
+          </SectionHeading>
+          {d.impact.length === 0 ? (
+            <EmptyState title="Inga resultat ännu">Resultaten visas här när era projekt börjar rapportera.</EmptyState>
+          ) : (
+            <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+              {d.impact.map((m) => (
+                <div key={`${m.key}-${m.unit}`} className="flex flex-col gap-1 bg-surface p-5">
+                  <span className="tabular text-3xl font-semibold tracking-tight">
+                    {formatNumber(m.attributed)} <span className="text-base font-normal text-ink-muted">{m.unit}</span>
+                  </span>
+                  <span className="text-sm">{m.label}</span>
+                  <span className="text-xs text-ink-subtle">
+                    av {formatNumber(m.projectTotal)} {m.unit} totalt · {measurementKindLabel[m.weakestKind].toLowerCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          {d.ongoing > 0 && (
+            <p className="text-sm text-ink-muted">
+              {d.ongoing} pågående projekt rapporterar sina resultat när de är genomförda. Siffrorna ovan uppdateras då automatiskt.
+            </p>
+          )}
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <SectionHeading eyebrow="Projekt" title="Era projekt" />
+          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead className="bg-sand-50 text-left text-xs text-ink-muted">
+                <tr>
+                  <th className="px-5 py-3 font-medium">Projekt</th>
+                  <th className="px-5 py-3 font-medium">Nivå</th>
+                  <th className="px-5 py-3 text-right font-medium">Belopp</th>
+                  <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 text-right font-medium">Datum</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {d.rows.map((r) => {
+                  const done = isCompleted(r.project.executionStatus);
+                  const status = done
+                    ? "Genomfört"
+                    : r.project.executionStatus !== "not_started"
+                      ? executionStatusLabel[r.project.executionStatus]
+                      : fundingStatusLabel[r.funding.status];
+                  return (
+                    <tr key={r.sponsorship.id} className="hover:bg-sand-50">
+                      <td className="px-5 py-3.5">
+                        <Link href={`/projekt/${r.project.slug}`} className="font-medium hover:text-forest-700">
+                          {r.project.name}
+                        </Link>
+                        <div className="text-xs text-ink-subtle">{r.project.location.municipality}</div>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <TierMark tone={r.tier.tone} name={r.tier.name} className="font-normal" />
+                      </td>
+                      <td className="tabular px-5 py-3.5 text-right">{formatSek(r.sponsorship.amountOre)}</td>
+                      <td className="px-5 py-3.5">
+                        <Badge tone={done ? "positive" : "neutral"}>{status}</Badge>
+                      </td>
+                      <td className="tabular px-5 py-3.5 text-right text-ink-muted">{formatDate(r.sponsorship.createdAt)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-6">
+          <SectionHeading eyebrow="Senaste nytt" title="Uppdateringar från era projekt" />
+          <ol className="flex flex-col divide-y divide-line">
+            {d.updates.map(({ event, project }) => (
+              <li key={event.id} className="grid gap-1 py-4 sm:grid-cols-[140px_1fr]">
+                <span className="text-xs text-ink-subtle">{formatDate(event.at)}</span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-sm font-medium">{event.title}</span>
+                  <Link href={`/projekt/${project.slug}`} className="text-xs text-ink-muted hover:text-forest-700">
+                    {project.name}
+                  </Link>
+                  {event.body && <p className="text-sm text-ink-muted">{event.body}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </Container>
+    </div>
+  );
+}

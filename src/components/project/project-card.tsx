@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatSek } from "@/domain/money";
 import { fundingStatusLabel } from "@/domain/status";
 import type { ProjectSummary } from "@/data/selectors";
@@ -5,23 +6,26 @@ import { Badge } from "@/components/ui/badge";
 import { FundingBar } from "./funding-bar";
 import { ProjectVisual } from "./project-visual";
 
-export function ProjectCard({ summary, categoryLabel }: { summary: ProjectSummary; categoryLabel: string }) {
+export function ProjectCard({ summary, categoryLabel, highlight }: { summary: ProjectSummary; categoryLabel: string; highlight?: string }) {
   const { project, organization, funding, sponsorCount } = summary;
   const closed = funding.status === "closed_funded" || funding.status === "closed_unfunded";
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-soft">
-      <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[16/10] w-full" />
+    <Link href={`/projekt/${project.slug}`} className="group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-soft">
+      <div className="relative">
+        <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[16/10] w-full" />
+        {highlight && <span className="absolute top-3 left-3 rounded-sm bg-surface/95 px-2 py-1 text-xs font-medium text-forest-700">{highlight}</span>}
+      </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
           <span>
             {project.location.area}, {project.location.municipality}
           </span>
-          <Badge tone={funding.status === "goal_reached" || funding.status === "cap_reached" ? "positive" : "neutral"}>
-            {fundingStatusLabel[funding.status]}
+          <Badge tone={project.completedAt || funding.status === "goal_reached" || funding.status === "cap_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
+            {project.completedAt ? "Genomfört" : fundingStatusLabel[funding.status]}
           </Badge>
         </div>
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-lg leading-snug font-semibold tracking-tight">{project.name}</h3>
+          <h3 className="text-lg leading-snug font-semibold tracking-tight group-hover:text-forest-700">{project.name}</h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">{project.shortDescription}</p>
         </div>
         <div className="mt-auto flex flex-col gap-3">
@@ -43,6 +47,6 @@ export function ProjectCard({ summary, categoryLabel }: { summary: ProjectSummar
           <p className="text-xs text-ink-subtle">{organization?.name}</p>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

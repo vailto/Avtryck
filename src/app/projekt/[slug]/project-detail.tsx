@@ -1,0 +1,273 @@
+"use client";
+
+import { ArrowLeft, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Container } from "@/components/layout/container";
+import { FundingBar } from "@/components/project/funding-bar";
+import { ProjectVisual } from "@/components/project/project-visual";
+import { SponsorDialog } from "@/components/sponsor/sponsor-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Stat } from "@/components/ui/stat";
+import { TierMark } from "@/components/ui/tier-mark";
+import { categoryName, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
+import { useDemoData } from "@/data/use-demo-data";
+import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
+import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
+import { formatSek, formatSekCompact } from "@/domain/money";
+import { executionStatusLabel, fundingStatusLabel } from "@/domain/status";
+import type { SponsorshipTier } from "@/domain/types";
+import { formatDate, formatNumber } from "@/lib/format";
+import { cn } from "@/lib/cn";
+
+function Block({ id, title, children, className }: { id?: string; title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section id={id} className={cn("flex scroll-mt-24 flex-col gap-5 border-t border-line pt-8", className)}>
+      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+export function ProjectDetail({ slug }: { slug: string }) {
+  const { hydrated, dataset, today, persona } = useDemoData();
+  const [selectedTier, setSelectedTier] = useState<SponsorshipTier | null>(null);
+  const [showAllSponsors, setShowAllSponsors] = useState(false);
+
+  const project = projectBySlug(dataset, slug);
+  if (!project) return null;
+
+  const { organization, funding, sponsorCount } = projectSummary(dataset, project, today);
+  const sponsors = projectSponsors(dataset, project.id);
+  const usage = tierUsage(project, dataset.sponsorships, dataset.transactions);
+  const budget = budgetBreakdown(project);
+  const targets = fundingTargets(project);
+  const metrics = currentMetricValues(project, dataset.measurements);
+  const events = projectEvents(dataset, project.id).slice().reverse();
+  const completed = Boolean(project.completedAt);
+  const tierOf = (id: string) => project.tiers.find((t) => t.id === id)!;
+  const ownSponsorship = persona.role === "company" ? sponsors.find((s) => s.companyId === persona.companyId) : undefined;
+
+  return (
+    <div className={hydrated ? "" : "opacity-0"}>
+      <Container className="flex flex-col gap-8 pt-8">
+        <Link href="/projekt" className="flex items-center gap-1.5 self-start text-sm text-ink-muted hover:text-ink">
+          <ArrowLeft className="size-4" /> Alla projekt
+        </Link>
+        <header className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="forest">
+              <ShieldCheck className="size-3.5" aria-hidden /> Granskat av Avtryck
+            </Badge>
+            <Badge tone={completed || funding.status === "goal_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
+              {completed ? "Genomfört" : fundingStatusLabel[funding.status]}
+            </Badge>
+            {project.executionStatus !== "not_started" && !completed && <Badge tone="outline">{executionStatusLabel[project.executionStatus]}</Badge>}
+          </div>
+          <h1 className="max-w-4xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">{project.name}</h1>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-4" aria-hidden /> {project.location.area}, {project.location.municipality}
+            </span>
+            <span>{organization?.name}</span>
+            <span>{categoryName(dataset, project.categoryId)}</span>
+          </p>
+        </header>
+        <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[16/9] w-full rounded-lg md:aspect-[21/9]" />
+      </Container>
+
+      <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="flex min-w-0 flex-col gap-10">
+          <section className="flex flex-col gap-4">
+            <p className="text-xl leading-relaxed">{project.shortDescription}</p>
+            <p className="leading-relaxed text-ink-muted">{project.description}</p>
+            <div className="grid gap-6 pt-2 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <h3 className="eyebrow">Behovet</h3>
+                <p className="text-sm leading-relaxed">{project.problem}</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h3 className="eyebrow">Vilka som gynnas</h3>
+                <p className="text-sm leading-relaxed">{project.beneficiaries}</p>
+              </div>
+            </div>
+          </section>
+
+          <Block id="samhallsnytta" title={completed ? "Samhällsnytta, resultat" : "Förväntad samhällsnytta"}>
+            <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+              {metrics.map((m) => (
+                <div key={m.metric.id} className="flex flex-col gap-1 bg-surface p-5 sm:[&:last-child:nth-child(odd)]:col-span-2">
+                  <span className="tabular text-2xl font-semibold tracking-tight">
+                    {formatNumber(m.value)} <span className="text-base font-normal text-ink-muted">{m.metric.unit}</span>
+                  </span>
+                  <span className="text-sm text-ink-muted">{m.metric.label}</span>
+                  <span className="text-xs text-ink-subtle">{measurementKindLabel[m.kind]}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs leading-relaxed text-ink-subtle">
+              Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av initiativtagaren, uppmätta värden bygger på räkning eller mätning.
+              Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
+            </p>
+          </Block>
+
+          {!completed && (
+            <Block id="nivaer" title="Sponsringsnivåer">
+              <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
+                {usage.map(({ tier, remaining, isFull }) => {
+                  const tooBig = tier.amountOre > funding.remainingToCapOre;
+                  const disabled = !funding.isOpenForSponsoring || isFull || tooBig || Boolean(ownSponsorship);
+                  return (
+                    <li key={tier.id} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                      <div className="flex flex-col gap-2">
+                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                          <TierMark tone={tier.tone} name={tier.name} className="text-base" />
+                          <span className="tabular font-semibold">{formatSek(tier.amountOre)}</span>
+                          <span className="text-xs text-ink-subtle">
+                            {remaining === null ? "Obegränsat antal platser" : isFull ? "Alla platser tagna" : `${remaining} av ${tier.maxSlots} platser kvar`}
+                          </span>
+                        </div>
+                        <p className="text-sm text-ink-muted">{tier.benefits.join(" · ")}</p>
+                      </div>
+                      <Button variant={tier.tone === "main" ? "primary" : "secondary"} disabled={disabled} onClick={() => setSelectedTier(tier)}>
+                        {isFull ? "Fullt" : "Välj nivå"}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {ownSponsorship && (
+                <p className="text-sm text-forest-700">
+                  Ni backar redan projektet som {tierOf(ownSponsorship.tierId).name}.
+                </p>
+              )}
+            </Block>
+          )}
+
+          <Block title="Budget">
+            <table className="w-full text-sm">
+              <tbody className="divide-y divide-line">
+                {project.budget.map((b) => (
+                  <tr key={b.id}>
+                    <td className="py-2.5">{b.label}</td>
+                    <td className="tabular py-2.5 text-right">{formatSek(b.amountOre)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot className="border-t-2 border-line-strong">
+                <tr>
+                  <td className="pt-3 font-medium">Projektets kostnad, netto</td>
+                  <td className="tabular pt-3 text-right font-medium">{formatSek(budget.netBudgetOre)}</td>
+                </tr>
+                <tr className="text-ink-muted">
+                  <td className="py-1.5">Avtrycks avgift, 5 % av insamlat belopp</td>
+                  <td className="tabular py-1.5 text-right">{formatSek(budget.platformFeeOre)}</td>
+                </tr>
+                <tr>
+                  <td className="font-semibold">Finansieringsmål</td>
+                  <td className="tabular text-right font-semibold">{formatSek(budget.goalGrossOre)}</td>
+                </tr>
+              </tfoot>
+            </table>
+            {targets.stretch.length > 0 && (
+              <p className="text-xs text-ink-subtle">Extramål finansierar tillägg utöver den ordinarie budgeten. Taket för insamlingen är {formatSek(targets.cap.grossOre)}.</p>
+            )}
+          </Block>
+
+          <Block title="Tidsplan">
+            {project.milestones.length > 0 ? (
+              <ol className="flex flex-col gap-3 text-sm">
+                {project.milestones.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between gap-4">
+                    <span className="flex items-center gap-2.5">
+                      <CheckCircle2 className={cn("size-4", m.completedDate ? "text-forest-500" : "text-line-strong")} aria-hidden />
+                      {m.title}
+                    </span>
+                    <span className="tabular text-ink-muted">{formatDate(m.completedDate ?? m.plannedDate)}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="text-sm text-ink-muted">
+                Insamlingen pågår {formatDate(project.campaignOpensAt)} till {formatDate(project.campaignClosesAt)}. Byggstart planeras när miniminivån är nådd och insamlingen avslutad.
+              </p>
+            )}
+          </Block>
+
+          <Block title="Uppdateringar och tidslinje">
+            <ol className="relative flex flex-col gap-6 border-l border-line pl-6">
+              {events.slice(0, 10).map((e) => (
+                <li key={e.id} className="relative flex flex-col gap-1">
+                  <span aria-hidden className={cn("absolute top-1.5 -left-[29px] size-2.5 rounded-full border-2 border-canvas", e.type === "update" ? "bg-forest-700" : "bg-line-strong")} />
+                  <span className="text-xs text-ink-subtle">{formatDate(e.at)}</span>
+                  <span className={cn("text-sm", e.type === "update" && "font-medium")}>{e.title}</span>
+                  {e.body && <p className="text-sm leading-relaxed text-ink-muted">{e.body}</p>}
+                </li>
+              ))}
+            </ol>
+          </Block>
+
+          <Block title="Vad Avtryck har granskat">
+            <div className="grid gap-6 text-sm sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <h3 className="font-medium">Granskat av Avtryck</h3>
+                <p className="leading-relaxed text-ink-muted">Initiativtagarens identitet, projektansvarig, budgetens rimlighet, finansieringsnivåer, plan för underhåll och uppföljning samt att motprestationerna går att leverera.</p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h3 className="font-medium">Initiativtagarens ansvar</h3>
+                <p className="leading-relaxed text-ink-muted">Genomförandet, nödvändiga tillstånd, markägarens godkännande, försäkringar och att rapporterade uppgifter är korrekta.</p>
+              </div>
+            </div>
+          </Block>
+        </div>
+
+        <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+          <div className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6">
+            <FundingBar project={project} funding={funding} />
+            <div className="grid grid-cols-2 gap-4 border-t border-line pt-5">
+              <Stat value={sponsorCount} label="Företag" />
+              {funding.isOpenForSponsoring ? (
+                <Stat value={funding.daysLeft} label="Dagar kvar" />
+              ) : (
+                <Stat value={formatSekCompact(funding.netOre)} label="Netto till projektet" />
+              )}
+            </div>
+            {funding.isOpenForSponsoring && !ownSponsorship && (
+              <a href="#nivaer" className="inline-flex h-12 items-center justify-center rounded-md bg-forest-800 font-medium text-white hover:bg-forest-900">
+                Backa projektet
+              </a>
+            )}
+            {ownSponsorship && (
+              <p className="rounded-md bg-forest-50 p-3 text-sm text-forest-800">
+                Ni är {tierOf(ownSponsorship.tierId).name} med {formatSek(ownSponsorship.amountOre)}.
+              </p>
+            )}
+            {completed && <p className="text-sm text-ink-muted">Projektet färdigställdes {formatDate(project.completedAt!)}.</p>}
+          </div>
+
+          {sponsors.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <h2 className="eyebrow">Samhällspartners</h2>
+              <ul className="flex flex-col divide-y divide-line">
+                {(showAllSponsors ? sponsors : sponsors.slice(0, 6)).map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <TierMark tone={tierOf(s.tierId).tone} name={s.company.name} className="font-normal" />
+                    <span className="tabular text-ink-subtle">{formatSekCompact(s.amountOre)}</span>
+                  </li>
+                ))}
+              </ul>
+              {sponsors.length > 6 && (
+                <Button variant="link" size="sm" className="self-start" onClick={() => setShowAllSponsors((v) => !v)}>
+                  {showAllSponsors ? "Visa färre" : `Visa alla ${sponsors.length}`}
+                </Button>
+              )}
+            </div>
+          )}
+        </aside>
+      </Container>
+
+      <SponsorDialog project={project} tier={selectedTier} onClose={() => setSelectedTier(null)} />
+    </div>
+  );
+}

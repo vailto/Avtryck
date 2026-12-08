@@ -2,11 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { PersonaLabel } from "@/components/demo/persona-label";
 import { Container } from "./container";
-
-const nav = [
-  { href: "/#projekt", label: "Projekt" },
-  { href: "/#sa-fungerar-det", label: "Så fungerar det" },
-];
+import { MainNav } from "./main-nav";
 
 export function SiteHeader() {
   return (
@@ -15,13 +11,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="Avtryck, till startsidan">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-7 text-sm text-ink-muted md:flex">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="hover:text-ink">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        <MainNav />
         <PersonaLabel />
       </Container>
     </header>

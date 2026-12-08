@@ -18,7 +18,7 @@ import type {
   SponsorshipTier,
   Transaction,
 } from "@/domain/types";
-import { categories, companies, DEMO_TODAY, MAIN_PROJECT_ID, organizations } from "./catalog";
+import { categories, companies, DEMO_TODAY, MAIN_COMPANY_ID, MAIN_PROJECT_ID, organizations } from "./catalog";
 import { projectDefs, type ProjectDef } from "./projects";
 import { standardBudget, standardMetrics, standardTiers, tierBenefits } from "./templates";
 
@@ -354,7 +354,8 @@ export function generateDataset(): Dataset {
 }
 
 function pickCompany(rand: () => number, project: Project, used: Set<string>): Company | undefined {
-  const candidates = companies.filter((c) => !used.has(c.id));
+  // Huvudföretaget i demon har en kurerad historik och slumpas aldrig in.
+  const candidates = companies.filter((c) => !used.has(c.id) && c.id !== MAIN_COMPANY_ID);
   if (candidates.length === 0) return undefined;
   const weights = candidates.map(
     (c) => 1 + (c.regions.includes(project.location.region) ? 6 : 0) + (c.focusCategories.includes(project.categoryId) ? 2 : 0),

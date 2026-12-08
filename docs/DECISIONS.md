@@ -10,3 +10,6 @@
 | 2026-12-08 | Komponenter i shadcn-stil skrivs direkt i repot | shadcn-registret blockerat i utvecklingsmiljön |
 | 2026-12-08 | Typsnitt via @fontsource (Inter, Newsreader) | Ingen nätverkshämtning vid build |
 | 2026-12-08 | Antaganden för PO-frågor: 5 % även vid miniminivå; återbetalning som standard; samhällsbudget är planeringssiffra; moms och ränta utanför demon; ingen kartvy i första demon | Planen godkänd med dessa standardval |
+| 2026-12-08 | Nordvik Fastigheter har en kurerad historik (8 projekt efter demon) och slumpas aldrig in i seed-data | Huvudföretaget ska bara finnas i sina regioner och ge en trovärdig berättelse |
+| 2026-12-08 | Företagets impact visar bara rapporterade, uppmätta eller verifierade värden | Förväntade värden ska inte kunna presenteras som uppnådda |
+| 2026-12-08 | Sponsring i demon skapar en utfästelse (pledge); fakturering sker först när insamlingen stängs | Speglar allt-eller-inget och gör återbetalning enkel |

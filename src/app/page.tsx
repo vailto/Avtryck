@@ -47,7 +47,7 @@ export default function HomePage() {
               Upptäck konkreta samhällsprojekt och var med och skapa något som gör skillnad på riktigt.
             </p>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink href="#projekt" size="lg">
+              <ButtonLink href="/projekt" size="lg">
                 Hitta projekt att backa <ArrowRight />
               </ButtonLink>
               <ButtonLink href="#sa-fungerar-det" size="lg" variant="secondary">
@@ -101,9 +101,18 @@ export default function HomePage() {
                   ))}
                 </ul>
               </div>
+              <ButtonLink href={`/projekt/${main.slug}`} size="lg">
+                Läs mer och backa projektet <ArrowRight />
+              </ButtonLink>
             </div>
           </article>
 
+          <div className="flex items-end justify-between gap-4 pt-6">
+            <h2 className="text-2xl font-semibold tracking-tight">Fler projekt som söker partners</h2>
+            <ButtonLink href="/projekt" variant="link">
+              Alla projekt <ArrowRight />
+            </ButtonLink>
+          </div>
           <div className="grid gap-6 md:grid-cols-3">
             {open.map((s) => (
               <ProjectCard key={s.project.id} summary={s} categoryLabel={categoryName(dataset, s.project.categoryId)} />

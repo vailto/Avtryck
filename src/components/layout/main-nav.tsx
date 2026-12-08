@@ -1,0 +1,29 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useDemoData } from "@/data/use-demo-data";
+import { cn } from "@/lib/cn";
+
+export function MainNav() {
+  const { hydrated, persona } = useDemoData();
+  const pathname = usePathname();
+  const items = [
+    { href: "/projekt", label: "Upptäck projekt" },
+    { href: "/#sa-fungerar-det", label: "Så fungerar det" },
+    ...(hydrated && persona.role === "company" ? [{ href: "/foretag", label: "Er översikt" }] : []),
+  ];
+  return (
+    <nav className="hidden items-center gap-7 text-sm md:flex" aria-label="Huvudmeny">
+      {items.map((n) => (
+        <Link
+          key={n.href}
+          href={n.href}
+          className={cn("text-ink-muted hover:text-ink", pathname === n.href && "font-medium text-ink")}
+        >
+          {n.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

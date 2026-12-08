@@ -69,7 +69,7 @@ export const projectDefs: ProjectDef[] = [
     netKr: 1_500_000,
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
-    scenario: { kind: "open", ratio: 0.55 },
+    scenario: { kind: "open", ratio: 0.56 },
     stretch: [
       { name: "Belysning", addKr: 180_000, description: "LED-belysning som gör planen spelbar året runt, även kvällstid." },
       { name: "Sittplatser och utrustning", addKr: 90_000, description: "Bänkar, avbytarbås och mål i två storlekar." },
@@ -189,7 +189,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2025-01-15",
     closesAt: "2025-03-31",
     scenario: { kind: "completed", completedAt: "2025-06-18" },
-    anchors: [{ companyId: "c-boras-textil", tone: "main" }],
+    anchors: [{ companyId: "c-boras-textil", tone: "main" }, { companyId: "c-nordvik", tone: "silver" }],
   },
   {
     id: "p-stadsodling-majorna",
@@ -284,7 +284,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-05-15",
     closesAt: "2026-09-15",
     scenario: { kind: "planning" },
-    anchors: [{ companyId: "c-kustbygdens", tone: "main" }, { companyId: "c-halmstad-hamn", tone: "platinum" }],
+    anchors: [{ companyId: "c-kustbygdens", tone: "main" }, { companyId: "c-halmstad-hamn", tone: "platinum" }, { companyId: "c-nordvik", tone: "gold" }],
   },
   {
     id: "p-konstgras-tensta",

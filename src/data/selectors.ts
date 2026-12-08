@@ -64,7 +64,8 @@ export function companyOverview(d: Dataset, companyId: string) {
   return {
     ...totals,
     sponsorships,
-    impact: companyImpact({ companyId, projects, sponsorships: d.sponsorships, transactions: d.transactions, measurements: d.measurements }),
+    /** Uppnådda resultat: bara rapporterade, uppmätta eller verifierade värden. */
+    impact: companyImpact({ companyId, projects, sponsorships: d.sponsorships, transactions: d.transactions, measurements: d.measurements, onlyKinds: ["reported", "measured", "verified"] }),
   };
 }
 
@@ -83,5 +84,57 @@ export function platformStats(d: Dataset, now: string) {
     backingCompanies: backers.size,
     municipalities: municipalities.size,
     committedOre,
+  };
+}
+
+/** Enkel regelbaserad matchning: region väger tyngst, sedan företagets fokusområden. */
+export function matchScore(company: Company, project: Project): number {
+  return (company.regions.includes(project.location.region) ? 2 : 0) + (company.focusCategories.includes(project.categoryId) ? 1 : 0);
+}
+
+export function regions(d: Dataset): string[] {
+  return [...new Set(publishedProjects(d).map((p) => p.location.region))].sort((a, b) => a.localeCompare(b, "sv"));
+}
+
+/** Allt företagets dashboard behöver, framräknat ur sponsringar och transaktioner. */
+export function companyDashboard(d: Dataset, companyId: string, now: string) {
+  const company = companyById(d, companyId)!;
+  const overview = companyOverview(d, companyId);
+  const year = now.slice(0, 4);
+  const rows = overview.sponsorships
+    .map((s) => {
+      const project = projectById(d, s.projectId)!;
+      return {
+        sponsorship: s,
+        project,
+        tier: project.tiers.find((t) => t.id === s.tierId)!,
+        funding: fundingSnapshot(project, d.transactions, now),
+      };
+    })
+    .sort((a, b) => b.sponsorship.createdAt.localeCompare(a.sponsorship.createdAt));
+  const thisYearOre = rows.filter((r) => r.sponsorship.createdAt.startsWith(year)).reduce((s, r) => s + r.sponsorship.amountOre, 0);
+  const completed = rows.filter((r) => r.project.completedAt).length;
+  const ongoing = rows.filter((r) => !r.project.completedAt && r.project.executionStatus !== "cancelled").length;
+  const projectIds = new Set(rows.map((r) => r.project.id));
+  const updates = d.events
+    .filter((e) => projectIds.has(e.projectId) && ["update", "completed", "goal_reached", "minimum_reached", "final_report_published", "impact_reported", "milestone_completed"].includes(e.type))
+    .slice()
+    .reverse()
+    .slice(0, 8)
+    .map((e) => ({ event: e, project: projectById(d, e.projectId)! }));
+  const areas = new Set(rows.map((r) => r.project.location.municipality));
+  return {
+    company,
+    rows,
+    totalOre: overview.committedOre,
+    thisYearOre,
+    year,
+    budgetLeftOre: Math.max(0, company.annualBudgetOre - thisYearOre),
+    projectCount: overview.projectCount,
+    completed,
+    ongoing,
+    municipalities: areas.size,
+    impact: overview.impact,
+    updates,
   };
 }
