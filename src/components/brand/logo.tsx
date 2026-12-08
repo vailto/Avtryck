@@ -1,7 +1,16 @@
+import { brand } from "@/brand/brand";
 import { cn } from "@/lib/cn";
 
-/** Ordmärke med ett enkelt avtryck: koncentriska bågar. */
+/**
+ * Logotypen. Använder bildfilen i `brand.logoSrc` om den finns, annars ett tillfälligt ordmärke.
+ * Byt profil i `src/brand/brand.ts`.
+ */
 export function Logo({ className, inverted }: { className?: string; inverted?: boolean }) {
+  const src = inverted ? brand.logoSrcInverted || brand.logoSrc : brand.logoSrc;
+  if (src) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={brand.name} className={cn("h-7 w-auto", className)} />;
+  }
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <svg aria-hidden viewBox="0 0 24 24" className={cn("size-6", inverted ? "text-white" : "text-forest-800")} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -10,7 +19,7 @@ export function Logo({ className, inverted }: { className?: string; inverted?: b
         <path d="M11 16a1 1 0 0 1 2 0" />
         <path d="M3 20h18" />
       </svg>
-      <span className={cn("text-lg font-semibold tracking-tight", inverted ? "text-white" : "text-ink")}>Avtryck</span>
+      <span className={cn("font-serif text-xl font-semibold tracking-tight", inverted ? "text-white" : "text-ink")}>{brand.name}</span>
     </span>
   );
 }

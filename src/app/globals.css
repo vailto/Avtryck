@@ -21,6 +21,7 @@
   --color-ink-muted: #5b605c;
   --color-ink-subtle: #696e69;
 
+  /* Varumärkesfärger: byt här när den nya grafiska profilen är klar. */
   --color-forest-50: #eef3ef;
   --color-forest-100: #d9e5dc;
   --color-forest-300: #8fae98;
@@ -57,6 +58,13 @@
   ::selection {
     background: var(--color-forest-100);
   }
+  /* Rubriker i serif ger en redaktionell, etablerad känsla. Brödtext och siffror i Inter. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
   :focus-visible {
     outline: 2px solid var(--color-forest-500);
     outline-offset: 2px;
@@ -74,4 +82,11 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-ink-muted);
+}
+
+/* Siffror i stort format, t.ex. nyckeltal på startsidan. */
+@utility display-number {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
 }
