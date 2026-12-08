@@ -8,3 +8,9 @@
 5. **Polering** – tillgänglighet (WCAG AA), visuell granskning på desktop, genrep och demomanus. *(klar)* Mobilvyn skjuts upp.
 
 Efter demon: riktig databas (PostgreSQL) och inloggning, kartvy, matchning, partnerstatus, betalpartner.
+
+## Backlogg
+
+- **Marknadsföring för initiativtagare.** Föreningen kan köpa till marknadsföring av sitt projekt för att nå fler sponsorer.
+- **Sponsorpaket för företag.** Företagen kan köpa till olika sponsorpaket.
+- Båda är intäkter för Avtryck och marknadsför samtidigt Avtryck: kunden betalar för reklamen, och reklamen bär Avtrycks namn.
