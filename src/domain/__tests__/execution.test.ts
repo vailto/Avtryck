@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeExecutionStatus, publishUpdate, reportImpact } from "../execution";
+import { changeExecutionStatus, projectProgress, publishUpdate, reportImpact } from "../execution";
 import { closeFundingEarly, fundingSnapshot, fundingTargets, projectLedger } from "../funding";
 import { makeProject, newId } from "./fixtures";
 
@@ -46,5 +46,27 @@ describe("genomförande", () => {
 
   it("kräver rubrik på uppdateringar", () => {
     expect(() => publishUpdate({ project: makeProject(), title: " ", body: "", now, newId })).toThrow();
+  });
+});
+
+describe("projectProgress", () => {
+  it("visar insamling mot grundnivån innan genomförandet startat", () => {
+    const p = projectProgress(makeProject(), { status: "open", ratioToGoal: 0.42 });
+    expect(p).toEqual({ phase: "funding", ratio: 0.42, label: "42 % av grundnivån" });
+  });
+  it("räknar klara delmål under genomförandet", () => {
+    const project = {
+      ...makeProject(),
+      executionStatus: "in_progress" as const,
+      milestones: [
+        { id: "m1", title: "A", plannedDate: "2026-01-01", completedDate: "2026-01-02" },
+        { id: "m2", title: "B", plannedDate: "2026-02-01" },
+      ],
+    };
+    expect(projectProgress(project, { status: "closed_funded", ratioToGoal: 1 })).toEqual({ phase: "execution", ratio: 0.5, label: "1 av 2 delmål klara" });
+  });
+  it("är klart när projektet är färdigställt", () => {
+    const project = { ...makeProject(), executionStatus: "completed" as const };
+    expect(projectProgress(project, { status: "closed_funded", ratioToGoal: 1 }).phase).toBe("done");
   });
 });

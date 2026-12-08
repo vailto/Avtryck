@@ -12,9 +12,11 @@ import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
 import { companyDashboard, companyPath } from "@/data/selectors";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
+import { projectProgress } from "@/domain/execution";
 import { measurementKindLabel } from "@/domain/impact";
 import { formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel, isCompleted } from "@/domain/status";
+import { cn } from "@/lib/cn";
 import { formatDate, formatNumber } from "@/lib/format";
 
 export function CompanyDashboard() {
@@ -118,13 +120,14 @@ export function CompanyDashboard() {
         <section className="flex flex-col gap-6">
           <SectionHeading eyebrow="Projekt" title="Era projekt" />
           <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[880px] text-sm">
               <thead className="bg-sand-50 text-left text-xs text-ink-muted">
                 <tr>
                   <th className="px-5 py-3 font-medium">Projekt</th>
                   <th className="px-5 py-3 font-medium">Nivå</th>
                   <th className="px-5 py-3 text-right font-medium">Belopp</th>
                   <th className="px-5 py-3 font-medium">Status</th>
+                  <th className="px-5 py-3 font-medium">Framsteg</th>
                   <th className="px-5 py-3 text-right font-medium">Datum</th>
                   <th className="px-5 py-3 font-medium"><span className="sr-only">Material</span></th>
                 </tr>
@@ -151,6 +154,22 @@ export function CompanyDashboard() {
                       <td className="tabular px-5 py-3.5 text-right">{formatSek(r.sponsorship.amountOre)}</td>
                       <td className="px-5 py-3.5">
                         <Badge tone={done ? "positive" : "neutral"}>{status}</Badge>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {(() => {
+                          const pr = projectProgress(r.project, r.funding);
+                          return (
+                            <div className="flex w-36 flex-col gap-1.5">
+                              <div className="h-1.5 overflow-hidden rounded-full bg-sand-200">
+                                <div
+                                  className={cn("h-full rounded-full", pr.phase === "done" ? "bg-positive" : pr.phase === "funding" ? "bg-forest-500" : "bg-forest-700")}
+                                  style={{ width: `${pr.ratio * 100}%` }}
+                                />
+                              </div>
+                              <span className="text-xs text-ink-muted">{pr.label}</span>
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="tabular px-5 py-3.5 text-right text-ink-muted">{formatDate(r.sponsorship.createdAt)}</td>
                       <td className="px-5 py-3.5 text-right">

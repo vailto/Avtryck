@@ -11,6 +11,7 @@ export function MainNav() {
   const items = [
     { href: "/projekt", label: "Upptäck projekt" },
     { href: "/#sa-fungerar-det", label: "Så fungerar det" },
+    ...(!hydrated || persona.role !== "company" ? [{ href: "/for-foretag", label: "För företag" }] : []),
     ...(hydrated && persona.role === "company"
       ? [
           { href: "/foretag", label: "Er översikt" },

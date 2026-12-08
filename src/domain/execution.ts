@@ -2,7 +2,7 @@
  * Genomförande: statusbyten, milstolpar, uppdateringar och rapporterad samhällsnytta.
  * Rena funktioner som returnerar ett uppdaterat projekt och nya poster.
  */
-import { canChangeExecution, type Role } from "./status";
+import { canChangeExecution, isCompleted, type Role } from "./status";
 import type { ExecutionStatus, ImpactMeasurement, IsoDate, Milestone, Project, ProjectEvent } from "./types";
 
 export type NewId = (prefix: string) => string;
@@ -117,4 +117,29 @@ export function reportImpact(input: {
     measurements,
     events: [{ id: newId("ev"), projectId: project.id, type: "impact_reported", at: now, title: "Resultaten rapporterades", body: `${measurements.length} mätpunkter rapporterades av initiativtagaren.` }],
   };
+}
+
+export interface ProjectProgress {
+  phase: "funding" | "execution" | "done" | "stopped";
+  /** 0–1. */
+  ratio: number;
+  label: string;
+}
+
+/**
+ * Var ett projekt befinner sig, för företagets översikt: insamling mot grundnivån,
+ * genomförande mätt i klara delmål, eller klart.
+ */
+export function projectProgress(project: Project, funding: { status: string; ratioToGoal: number }): ProjectProgress {
+  if (isCompleted(project.executionStatus)) return { phase: "done", ratio: 1, label: "Klart" };
+  if (project.executionStatus === "cancelled" || funding.status === "closed_unfunded") {
+    return { phase: "stopped", ratio: 0, label: "Nådde inte grundnivån" };
+  }
+  if (project.executionStatus === "not_started") {
+    const pct = Math.round(funding.ratioToGoal * 100);
+    return { phase: "funding", ratio: Math.min(1, funding.ratioToGoal), label: pct >= 100 ? "Grundnivån nådd" : `${pct} % av grundnivån` };
+  }
+  const total = project.milestones.length;
+  const done = project.milestones.filter((m) => m.completedDate).length;
+  return { phase: "execution", ratio: total ? done / total : 0, label: total ? `${done} av ${total} delmål klara` : "Pågår" };
 }
