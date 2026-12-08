@@ -49,10 +49,11 @@ function buildLevels(def: ProjectDef): FundingLevel[] {
     {
       id: `${def.id}-goal`,
       kind: "goal",
-      name: "Mål",
+      name: "Grundnivå",
       netAmountOre: kr(def.netKr),
-      description: "Projektet genomförs i sin planerade omfattning.",
+      description: def.baseDescription ?? "Projektet genomförs i sin planerade omfattning.",
     },
+    ...(def.levels ?? []).map((l, i): FundingLevel => ({ id: `${def.id}-n${i + 1}`, kind: "stretch", name: l.name, netAmountOre: kr(l.totalKr), description: l.description })),
   ];
 }
 

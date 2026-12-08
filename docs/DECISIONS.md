@@ -21,5 +21,6 @@
 | 2026-12-08 | Godkännande kräver att alla elva granskningskontroller är ok eller ej aktuella; komplettering och avslag kräver kommentar | Föreningen ska alltid veta varför och vad som saknas |
 | 2026-12-08 | Insamlingen startar den dag Avtryck godkänner projektet, med den längd föreningen valt | Ingen tid går förlorad mellan ansökan och publicering |
 | 2026-12-08 | Profilsidor: föreningar på `/foreningar/[namn]`, företag på `/partner/[namn]`. Företagsprofilen visar nivå och resultat men inga belopp per projekt | Belopp per företag är affärsinformation; nivån räcker för att visa engagemanget |
-| 2026-12-08 | Finansiering som på Kickstarter: ett mål, allt eller inget, och insamlingen får gå över målet. Miniminivå och tak tas bort. Föreningen kan lägga till extramål under insamlingen | PO: enklare att förstå, beprövat mönster. Överskott ger större budget |
-| 2026-12-08 | Huvudprojektets mål sänks till 1,2 mnkr netto så att Nordviks Main Partner-sponsring tar projektet över målet i demon | Det starkaste ögonblicket i säljdemon |
+| 2026-12-08 | Finansiering i nivåer: grundnivån är allt eller inget, utbyggnadsnivåer ovanpå, procent räknas mot högsta nivån och insamlingen får gå över den. Tak tas bort. Föreningen kan lägga till nivåer under insamlingen | PO, med Kickstarter som förebild |
+| 2026-12-08 | Återbetalning av överskott och erbjudande att flytta det till liknande projekt väntar | PO: avvakta så länge |
+| 2026-12-08 | Huvudprojektets grundnivå är 1,2 mnkr netto (belysning 1,3 mnkr, komplett 1,45 mnkr) så att Nordviks Main Partner-sponsring gör att projektet blir av | Det starkaste ögonblicket i säljdemon |

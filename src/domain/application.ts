@@ -16,14 +16,24 @@ export interface ApplicationInput {
   municipality: string;
   area: string;
   projectLead: string;
-  /** Vad projektet behöver netto, i hela kronor. Målet är allt eller inget. */
+  /** Grundnivån netto, i hela kronor. Allt eller inget. */
   goalKr: number;
-  /** Vad föreningen gör om insamlingen går över målet. Valfritt. */
+  /** Vad grundnivån räcker till. */
+  baseDescription: string;
+  /** Utbyggnadsnivåer med totalt nettobelopp i hela kronor, i stigande ordning. Valfria. */
+  levels: ApplicationLevel[];
+  /** Vad föreningen gör om insamlingen går över den högsta nivån. Valfritt. */
   surplusPlan: string;
   campaignWeeks: number;
   underfundingPolicy: Project["underfundingPolicy"];
   maintenancePlan: string;
   landownerApproved: boolean;
+}
+
+export interface ApplicationLevel {
+  name: string;
+  totalKr: number;
+  description: string;
 }
 
 export const emptyApplication: ApplicationInput = {
@@ -37,6 +47,8 @@ export const emptyApplication: ApplicationInput = {
   area: "",
   projectLead: "",
   goalKr: 0,
+  baseDescription: "",
+  levels: [],
   surplusPlan: "",
   campaignWeeks: 8,
   underfundingPolicy: "refund",
@@ -53,7 +65,7 @@ export const APPLICATION_LIMITS = { minGoalKr: 50_000, maxGoalKr: 10_000_000, mi
 const stepFields: Record<ApplicationStep, (keyof ApplicationInput)[]> = {
   project: ["name", "shortDescription", "description", "problem", "beneficiaries"],
   place: ["categoryId", "municipality", "area", "projectLead"],
-  funding: ["goalKr", "surplusPlan", "campaignWeeks"],
+  funding: ["goalKr", "baseDescription", "levels", "surplusPlan", "campaignWeeks"],
   plan: ["maintenancePlan", "landownerApproved"],
 };
 
@@ -76,7 +88,24 @@ export function validateApplication(a: ApplicationInput, step?: ApplicationStep)
 
   const { minGoalKr, maxGoalKr, minWeeks, maxWeeks } = APPLICATION_LIMITS;
   if (!(a.goalKr >= minGoalKr && a.goalKr <= maxGoalKr))
-    e.goalKr = `Målet ska vara mellan ${minGoalKr.toLocaleString("sv-SE")} och ${maxGoalKr.toLocaleString("sv-SE")} kr.`;
+    e.goalKr = `Grundnivån ska vara mellan ${minGoalKr.toLocaleString("sv-SE")} och ${maxGoalKr.toLocaleString("sv-SE")} kr.`;
+  need("baseDescription", "Beskriv vad grundnivån räcker till.");
+  let previous = a.goalKr;
+  for (const [i, l] of a.levels.entries()) {
+    if (!l.name.trim()) {
+      e.levels = `Ge nivå ${i + 2} ett namn.`;
+      break;
+    }
+    if (!(l.totalKr > previous)) {
+      e.levels = `${l.name} måste kosta mer än nivån under, ${previous.toLocaleString("sv-SE")} kr.`;
+      break;
+    }
+    if (l.totalKr > maxGoalKr) {
+      e.levels = `Högsta nivån får vara högst ${maxGoalKr.toLocaleString("sv-SE")} kr.`;
+      break;
+    }
+    previous = l.totalKr;
+  }
   if (a.surplusPlan.length > 300) e.surplusPlan = "Högst 300 tecken.";
   if (!(a.campaignWeeks >= minWeeks && a.campaignWeeks <= maxWeeks)) e.campaignWeeks = `Insamlingen ska pågå ${minWeeks}–${maxWeeks} veckor.`;
 
@@ -115,7 +144,7 @@ export const reviewChecks: { id: ReviewCheckId; label: string }[] = [
   { id: "feasible", label: "Projektet går att genomföra med föreningens resurser" },
   { id: "permits", label: "Nödvändiga tillstånd finns eller är sökta" },
   { id: "landowner", label: "Markägaren har godkänt projektet" },
-  { id: "funding_levels", label: "Målet räcker för att genomföra projektet fullt ut" },
+  { id: "funding_levels", label: "Grundnivån räcker för att genomföra projektet fullt ut" },
   { id: "maintenance_plan", label: "Det finns en plan för skötsel och underhåll" },
   { id: "follow_up_plan", label: "Resultaten kan följas upp och rapporteras" },
   { id: "benefits_deliverable", label: "Sponsornivåernas förmåner går att leverera" },

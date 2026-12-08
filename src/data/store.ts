@@ -44,8 +44,8 @@ interface DemoState {
   fillToGoal: (projectId: string, ratio?: number) => Result;
   /** Föreningen skickar in en ny projektansökan. Returnerar projektets slug. */
   submitApplication: (input: ApplicationInput) => Result & { slug?: string };
-  /** Föreningen lägger till ett extramål. Beloppet i hela kronor, netto. */
-  addStretchGoal: (projectId: string, name: string, description: string, addKr: number) => Result;
+  /** Föreningen lägger till en nivå. Nivåns totala belopp i hela kronor, netto. */
+  addStretchGoal: (projectId: string, name: string, description: string, totalKr: number) => Result;
   resubmitApplication: (projectId: string) => Result;
   decideReview: (projectId: string, decision: ReviewDecision, checks: Review["checks"], comment: string) => Result;
   /** Demoscenario: tar projektet hela vägen till färdigställt med rapporterade resultat. */
@@ -205,9 +205,9 @@ export const useDemo = create<DemoState>()(
         }
         return { ok: true };
       },
-      addStretchGoal: (projectId, name, description, addKr) =>
+      addStretchGoal: (projectId, name, description, totalKr) =>
         run((d, today, newId) =>
-          addStretchGoal({ project: need(projectById(d, projectId)), name, description, addNetOre: kr(addKr), transactions: d.transactions, now: today, newId }),
+          addStretchGoal({ project: need(projectById(d, projectId)), name, description, netAmountOre: kr(totalKr), transactions: d.transactions, now: today, newId }),
         ),
       submitApplication: (input) => {
         const { persona } = get();

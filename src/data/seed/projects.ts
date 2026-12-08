@@ -33,8 +33,12 @@ export interface ProjectDef {
   opensAt: string;
   closesAt: string;
   scenario: Scenario;
-  /** Vad föreningen gör med pengar över målet. */
+  /** Vad föreningen gör med pengar över den högsta nivån. */
   surplusPlan?: string;
+  /** Beskrivning av grundnivån. */
+  baseDescription?: string;
+  /** Utbyggnadsnivåer ovanpå grundnivån, med totalt nettobelopp. */
+  levels?: { name: string; totalKr: number; description: string }[];
   underfundingPolicy?: "refund" | "return_to_budget";
   /** Företag som ska finnas bland sponsorerna, med nivå. */
   anchors?: { companyId: string; tone: "main" | "platinum" | "gold" | "silver" | "bronze" }[];
@@ -71,7 +75,12 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
     scenario: { kind: "open", ratio: 0.7 },
-    surplusPlan: "Allt över målet går i första hand till LED-belysning så att planen kan användas året runt, och därefter till bänkar och avbytarbås.",
+    baseDescription: "7-manna konstgräsplan med mål, staket och dränering.",
+    levels: [
+      { name: "Belysning", totalKr: 1_300_000, description: "LED-belysning som gör planen spelbar året runt, även kvällstid." },
+      { name: "Komplett anläggning", totalKr: 1_450_000, description: "Avbytarbås, bänkar för publik och mål i två storlekar." },
+    ],
+    surplusPlan: "Pengar över den högsta nivån går till underhållsfonden för planen.",
     exclude: ["c-nordvik"],
   },
   {
@@ -117,7 +126,7 @@ export const projectDefs: ProjectDef[] = [
     slug: "skatepark-angered",
     name: "Skatepark Angered",
     shortDescription: "En betongskatepark mitt i Angered centrum, byggd tillsammans med de unga som använder den.",
-    description: "Angereds Skateförening har byggt en 900 kvadratmeter stor skatepark i betong. Extramålen gav belysning och en överbyggd samlingsplats.",
+    description: "Angereds Skateförening har byggt en 900 kvadratmeter stor skatepark i betong. Insamlingen gick över målet och gav även belysning och en överbyggd samlingsplats.",
     problem: "Unga i Angered saknade en trygg och gratis mötesplats för skate och street.",
     beneficiaries: "Unga 10–25 år i nordöstra Göteborg.",
     categoryId: "idrott",
@@ -129,7 +138,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2024-10-01",
     closesAt: "2025-02-28",
     scenario: { kind: "completed", completedAt: "2025-09-06", overfund: 1.12 },
-    surplusPlan: "Pengar över målet går till belysning och ett tak över samlingsplatsen.",
+    surplusPlan: "Pengar över den högsta nivån går till belysning och ett tak över samlingsplatsen.",
     anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-ekdala", tone: "platinum" }],
   },
   {
@@ -301,7 +310,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-09-01",
     closesAt: "2027-01-15",
     scenario: { kind: "open", ratio: 0.82 },
-    surplusPlan: "Pengar över målet går till ett bollstaket mot gångvägen.",
+    levels: [{ name: "Bollstaket", totalKr: 960_000, description: "Bollstaket mot gångvägen så att spelet kan pågå utan avbrott." }],
     anchors: [{ companyId: "c-norrstrom", tone: "main" }],
   },
   {

@@ -38,8 +38,8 @@ export function SponsorDialog({ project, tier, onClose }: { project: Project; ti
           <div className="flex items-start gap-3 rounded-md bg-forest-50 p-4 text-sm text-forest-800">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
             <p>
-              {company?.name} är nu {done.tier.name} i {project.name}. Projektet har nått {formatPercent(after.ratioToGoal)} av målet,{" "}
-              {formatSek(after.committedOre)}.
+              {company?.name} är nu {done.tier.name} i {project.name}. Insamlingen är nu {formatSek(after.committedOre)}, {formatPercent(after.ratioToTop)} av finansieringsmålet
+              {after.ratioToGoal >= 1 ? ", och grundnivån är nådd: projektet blir av." : "."}
             </p>
           </div>
           <p className="text-sm leading-relaxed text-ink-muted">
@@ -90,11 +90,11 @@ export function SponsorDialog({ project, tier, onClose }: { project: Project; ti
             <dt className="text-ink-muted">Villkor</dt>
             <dd>
               {project.underfundingPolicy === "refund"
-                ? "Allt eller inget: nås inte målet faktureras ni inte."
-                : "Allt eller inget: nås inte målet förs beloppet tillbaka till er samhällsbudget."}
+                ? "Allt eller inget: nås inte grundnivån faktureras ni inte."
+                : "Allt eller inget: nås inte grundnivån förs beloppet tillbaka till er samhällsbudget."}
             </dd>
             <dt className="text-ink-muted">Fakturering</dt>
-            <dd>När insamlingen är avslutad och målet nått. Belopp exkl. moms.</dd>
+            <dd>När insamlingen är avslutad och grundnivån nådd. Belopp exkl. moms.</dd>
           </dl>
         ) : (
           <div className="flex flex-col gap-3 rounded-md bg-sand-50 p-4 text-sm">

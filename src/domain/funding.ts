@@ -20,12 +20,16 @@ export interface FundingTarget {
 }
 
 /**
- * Ett mål, allt eller inget (som Kickstarter). Insamlingen får fortsätta över målet och
- * överskottet ger projektet en större budget. Föreningen kan lägga till extramål i efterhand.
+ * Nivåer som på Kickstarter: grundnivån (`goal`) är allt eller inget och avgör om projektet blir av.
+ * Ovanpå den kan föreningen lägga utbyggnadsnivåer (`stretch`), även under insamlingen.
+ * Den högsta nivån är projektets finansieringsmål; insamlingen får gå över den.
  */
 export interface FundingTargets {
+  /** Grundnivån: allt eller inget. */
   goal: FundingTarget;
   stretch: FundingTarget[];
+  /** Den högsta nivån, det finansieringsmål som visas utåt. */
+  top: FundingTarget;
   /** Alla nivåer i stigande ordning. */
   all: FundingTarget[];
 }
@@ -36,7 +40,7 @@ export function fundingTargets(project: Project): FundingTargets {
     .map((level) => ({ level, grossOre: grossFromNet(level.netAmountOre) }));
   const goal = all.find((t) => t.level.kind === "goal");
   if (!goal) throw new Error(`Projektet ${project.id} saknar ordinarie mål`);
-  return { goal, stretch: all.filter((t) => t.level.kind === "stretch"), all };
+  return { goal, stretch: all.filter((t) => t.level.kind === "stretch"), top: all[all.length - 1], all };
 }
 
 export interface ProjectLedger {
@@ -106,12 +110,14 @@ export function activeSponsorships(
 export interface FundingSnapshot {
   status: FundingStatus;
   committedOre: Ore;
-  /** Andel av ordinarie mål (kan överstiga 1). */
+  /** Andel av grundnivån (kan överstiga 1). */
   ratioToGoal: number;
+  /** Andel av finansieringsmålet, dvs. den högsta nivån (kan överstiga 1). */
+  ratioToTop: number;
   /** Nivåer vars bruttomål är nått. */
   levelsReached: FundingLevel[];
   nextLevel: FundingTarget | null;
-  /** Kvar till målet; 0 när målet är nått. */
+  /** Kvar till grundnivån; 0 när den är nådd. */
   remainingToGoalOre: Ore;
   feeOre: Ore;
   netOre: Ore;
@@ -154,6 +160,7 @@ export function fundingSnapshot(
     status,
     committedOre,
     ratioToGoal: targets.goal.grossOre > 0 ? committedOre / targets.goal.grossOre : 0,
+    ratioToTop: targets.top.grossOre > 0 ? committedOre / targets.top.grossOre : 0,
     levelsReached,
     nextLevel,
     remainingToGoalOre: Math.max(0, targets.goal.grossOre - committedOre),
@@ -304,12 +311,12 @@ function fundingEvents(input: {
     !before.levelsReached.some((l) => l.kind === kind) &&
     after.levelsReached.some((l) => l.kind === kind);
   if (reached("goal")) {
-    events.push(ev("goal_reached", "Målet är nått och projektet blir av"));
+    events.push(ev("goal_reached", "Grundnivån är nådd och projektet blir av"));
   }
   for (const t of fundingTargets(project).stretch) {
     const was = before.levelsReached.some((l) => l.id === t.level.id);
     const is = after.levelsReached.some((l) => l.id === t.level.id);
-    if (!was && is) events.push(ev("stretch_reached", `Extramålet ${t.level.name} är nått`));
+    if (!was && is) events.push(ev("stretch_reached", `Nivån ${t.level.name} är nådd`));
   }
   return events;
 }
@@ -381,7 +388,7 @@ export function closeCampaign(input: {
       projectId: project.id,
       type: "campaign_closed",
       at: now,
-      title: funded ? "Insamlingen avslutades och målet är nått" : "Insamlingen nådde inte målet",
+      title: funded ? "Insamlingen avslutades och projektet blir av" : "Insamlingen nådde inte grundnivån",
       body: funded
         ? undefined
         : project.underfundingPolicy === "refund"
@@ -405,7 +412,7 @@ export function budgetBreakdown(project: Project) {
 }
 
 /**
- * Avslutar insamlingen i förtid. Tillåtet när målet är nått, så att genomförandet kan börja.
+ * Avslutar insamlingen i förtid. Tillåtet när grundnivån är nådd, så att genomförandet kan börja.
  */
 export function closeFundingEarly(input: {
   project: Project;
@@ -417,35 +424,35 @@ export function closeFundingEarly(input: {
   const snapshot = fundingSnapshot(input.project, input.transactions, input.now);
   if (!snapshot.isOpenForSponsoring) throw new Error("Insamlingen är inte öppen");
   if (!snapshot.levelsReached.some((l) => l.kind === "goal")) {
-    throw new Error("Insamlingen kan avslutas först när målet är nått");
+    throw new Error("Insamlingen kan avslutas först när grundnivån är nådd");
   }
   const project: Project = { ...input.project, fundingClosedAt: input.now };
   return { project, ...closeCampaign({ ...input, project }) };
 }
 
 /**
- * Föreningen lägger till ett extramål medan insamlingen pågår, t.ex. när målet redan är nått.
- * Beloppet anges netto ovanpå det högsta befintliga målet.
+ * Föreningen lägger till en utbyggnadsnivå medan insamlingen pågår, t.ex. när det kommer in mer än väntat.
+ * Beloppet är nivåns totala nettobelopp och måste vara högre än den nuvarande högsta nivån.
  */
 export function addStretchGoal(input: {
   project: Project;
   name: string;
   description: string;
-  addNetOre: Ore;
+  netAmountOre: Ore;
   transactions: Transaction[];
   now: IsoDate;
   newId: (prefix: string) => string;
 }): { project: Project; events: ProjectEvent[] } {
-  const { project, name, description, addNetOre, transactions, now, newId } = input;
-  if (!fundingSnapshot(project, transactions, now).isOpenForSponsoring) throw new Error("Extramål kan bara läggas till medan insamlingen pågår.");
-  if (!name.trim()) throw new Error("Ge extramålet ett namn.");
-  if (!(addNetOre > 0)) throw new Error("Ange vad extramålet kostar.");
+  const { project, name, description, netAmountOre, transactions, now, newId } = input;
+  if (!fundingSnapshot(project, transactions, now).isOpenForSponsoring) throw new Error("Nivåer kan bara läggas till medan insamlingen pågår.");
+  if (!name.trim()) throw new Error("Ge nivån ett namn.");
   const top = Math.max(...project.fundingLevels.map((l) => l.netAmountOre));
+  if (!(netAmountOre > top)) throw new Error(`Nivån måste vara högre än nuvarande högsta nivå, ${formatSek(top)} netto.`);
   const level: FundingLevel = {
     id: newId("lvl"),
     kind: "stretch",
     name: name.trim(),
-    netAmountOre: top + addNetOre,
+    netAmountOre,
     description: description.trim() || name.trim(),
   };
   return {
@@ -456,7 +463,7 @@ export function addStretchGoal(input: {
         projectId: project.id,
         type: "update",
         at: now,
-        title: `Nytt extramål: ${level.name}`,
+        title: `Ny nivå: ${level.name}`,
         body: `Om insamlingen når ${formatSek(grossFromNet(level.netAmountOre))} kan vi också genomföra detta. ${level.description}`,
       },
     ],

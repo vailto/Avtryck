@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Container } from "@/components/layout/container";
-import { FundingBar } from "@/components/project/funding-bar";
+import { FundingBar, FundingLevels } from "@/components/project/funding-bar";
 import { ProjectVisual } from "@/components/project/project-visual";
 import { SponsorDialog } from "@/components/sponsor/sponsor-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -116,6 +116,15 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </div>
           </section>
 
+          <Block id="finansieringsnivaer" title="Vad pengarna räcker till">
+            <FundingLevels project={project} funding={funding} />
+            {project.surplusPlan && (
+              <p className="text-sm text-ink-muted">
+                <span className="font-medium text-ink">Över högsta nivån.</span> {project.surplusPlan}
+              </p>
+            )}
+          </Block>
+
           <Block id="samhallsnytta" title={completed ? "Samhällsnytta, resultat" : "Förväntad samhällsnytta"}>
             <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
               {metrics.map((m) => (
@@ -166,7 +175,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </Block>
           )}
 
-          <Block title="Budget">
+          <Block title="Budget för grundnivån">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-line">
                 {project.budget.map((b) => (
@@ -178,7 +187,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               </tbody>
               <tfoot className="border-t-2 border-line-strong">
                 <tr>
-                  <td className="pt-3 font-medium">Projektets kostnad, netto</td>
+                  <td className="pt-3 font-medium">Kostnad, netto</td>
                   <td className="tabular pt-3 text-right font-medium">{formatSek(budget.netBudgetOre)}</td>
                 </tr>
                 <tr className="text-ink-muted">
@@ -186,16 +195,11 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   <td className="tabular py-1.5 text-right">{formatSek(budget.platformFeeOre)}</td>
                 </tr>
                 <tr>
-                  <td className="font-semibold">Finansieringsmål</td>
+                  <td className="font-semibold">Grundnivå inklusive avgift</td>
                   <td className="tabular text-right font-semibold">{formatSek(budget.goalGrossOre)}</td>
                 </tr>
               </tfoot>
             </table>
-            {project.surplusPlan && (
-              <p className="text-sm text-ink-muted">
-                <span className="font-medium text-ink">Om insamlingen går över målet.</span> {project.surplusPlan}
-              </p>
-            )}
           </Block>
 
           <Block title="Tidsplan">
@@ -265,12 +269,12 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <p className="text-xs leading-relaxed text-ink-muted">
                 {funding.status === "goal_reached" ? (
                   <>
-                    <span className="font-medium text-ink">Målet är nått.</span> Projektet blir av. Allt som kommer in till och med {formatDate(project.campaignClosesAt)} ger
-                    projektet en större budget.
+                    <span className="font-medium text-ink">Grundnivån är nådd.</span> Projektet blir av. Allt som kommer in till och med {formatDate(project.campaignClosesAt)} tar
+                    projektet till nästa nivå.
                   </>
                 ) : (
                   <>
-                    <span className="font-medium text-ink">Allt eller inget.</span> Projektet genomförs bara om målet nås senast {formatDate(project.campaignClosesAt)}. Annars
+                    <span className="font-medium text-ink">Allt eller inget.</span> Projektet genomförs bara om grundnivån nås senast {formatDate(project.campaignClosesAt)}. Annars
                     {project.underfundingPolicy === "refund" ? " betalas inget ut och ingen faktureras." : " går pengarna tillbaka till företagens samhällsbudget."}
                   </>
                 )}

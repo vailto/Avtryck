@@ -19,14 +19,16 @@ All logik finns i `src/domain/` och är testad i `src/domain/__tests__/`.
 - Insamlat belopp lagras **aldrig** som ett fält. Det räknas fram ur transaktioner (`projectLedger`).
 - `pledge` räknas mot finansieringen. `pledge_cancelled` häver den.
 - Finansieringsstatus (`fundingSnapshot`) räknas fram ur transaktioner, granskningsstatus och datum.
-- Ett mål per projekt, allt eller inget (som Kickstarter). Insamlingen får gå över målet; överskottet ger projektet en större budget enligt föreningens plan (`surplusPlan`). Det finns inget tak, men sponsornivåernas platser begränsar antalet stora sponsorer.
-- Föreningen kan lägga till extramål medan insamlingen pågår, för att visa vad mer pengarna räcker till. Allt eller inget gäller bara målet.
+- Projektet byggs i nivåer. **Grundnivån** är allt eller inget och avgör om projektet blir av. Nivåerna ovanpå (utbyggnader) visar vad mer pengarna räcker till.
+- Den högsta nivån är **finansieringsmålet** som visas utåt, och procenten räknas mot den (t.ex. "132 % uppnått"). Insamlingen får gå över den; föreningens plan för överskottet (`surplusPlan`) visas på projektsidan. Det finns inget tak, men sponsornivåernas platser begränsar antalet stora sponsorer.
+- Föreningen kan lägga till nivåer medan insamlingen pågår. Sponsorerna får en uppdatering.
+- Senare (ej byggt): återbetalning av överskott i proportion till insatsen, eller erbjudande att flytta överskottet till liknande projekt.
 - En sponsringsnivå kan ha ett max antal platser. `checkSponsorship` stoppar fler, liksom belopp över taket.
 
 ## Avslut (`closeCampaign`)
 
-- **Nått mål:** varje utfästelse faktureras och betalas, avgiften dras och nettot betalas ut.
-- **Ej nått mål:** utfästelserna hävs. Inbetalda belopp återbetalas (`refund`) eller förs tillbaka till företagets samhällsbudget (`returned_to_budget`) beroende på projektets villkor. Standard är återbetalning.
+- **Nådd grundnivå:** varje utfästelse faktureras och betalas, avgiften dras och nettot betalas ut.
+- **Ej nådd grundnivå:** utfästelserna hävs. Inbetalda belopp återbetalas (`refund`) eller förs tillbaka till företagets samhällsbudget (`returned_to_budget`) beroende på projektets villkor. Standard är återbetalning.
 - Överskott flyttas aldrig automatiskt till andra projekt.
 
 ## Utanför demon

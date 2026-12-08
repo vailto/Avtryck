@@ -57,11 +57,11 @@ describe("ansökan och granskning", () => {
     expect(publishedProjects(useDemo.getState().dataset).some((x) => x.id === p.id)).toBe(true);
   });
 
-  it("låter föreningen lägga till ett extramål som fler företag sedan når", () => {
+  it("låter föreningen lägga till en nivå som fler företag sedan når", () => {
     useDemo.getState().reset();
     useDemo.getState().setPersona({ role: "company", companyId: MAIN_COMPANY_ID });
     useDemo.getState().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
-    expect(useDemo.getState().addStretchGoal(MAIN_PROJECT_ID, "Belysning", "", 100_000)).toEqual({ ok: true });
+    expect(useDemo.getState().addStretchGoal(MAIN_PROJECT_ID, "Konstgräs på grusytan", "", 1_700_000)).toEqual({ ok: true });
     expect(useDemo.getState().fillToGoal(MAIN_PROJECT_ID, 1.1)).toEqual({ ok: true });
     const { dataset, today } = useDemo.getState();
     const snap = fundingSnapshot(projectById(dataset, MAIN_PROJECT_ID)!, dataset.transactions, today);

@@ -80,7 +80,7 @@ export type FundingStatus =
   | "closed_unfunded";
 
 
-/** Ett mål (allt eller inget) och eventuella extramål som läggs till under insamlingen. */
+/** Grundnivån (allt eller inget) och utbyggnadsnivåer ovanpå den. */
 export type FundingLevelKind = "goal" | "stretch";
 
 /**
@@ -166,9 +166,9 @@ export interface Project {
   budget: BudgetItem[];
   impactMetrics: ImpactMetric[];
   milestones: Milestone[];
-  /** Vad föreningen gör om insamlingen går över målet. Visas på projektsidan. */
+  /** Vad föreningen gör om insamlingen går över den högsta nivån. Visas på projektsidan. */
   surplusPlan?: string;
-  /** Vad som händer med sponsorernas pengar om målet inte nås. */
+  /** Vad som händer med sponsorernas pengar om grundnivån inte nås. */
   underfundingPolicy: "refund" | "return_to_budget";
   createdAt: IsoDate;
   /** Satt när insamlingen avslutas i förtid, t.ex. när målet är nått. */

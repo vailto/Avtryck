@@ -115,13 +115,21 @@ describe("avslutad insamling", () => {
   });
 });
 
-describe("extramål", () => {
-  it("läggs ovanpå det högsta målet och meddelar sponsorerna", () => {
+describe("utbyggnadsnivåer", () => {
+  it("läggs över den högsta nivån, blir nytt finansieringsmål och meddelar sponsorerna", () => {
     const p = makeProject();
-    const out = addStretchGoal({ project: p, name: "Läktare", description: "", addNetOre: kr(100_000), transactions: [], now, newId });
-    const added = out.project.fundingLevels.at(-1)!;
-    expect(added).toMatchObject({ kind: "stretch", name: "Läktare", netAmountOre: kr(1_800_000) });
-    expect(out.events[0].title).toBe("Nytt extramål: Läktare");
+    const out = addStretchGoal({ project: p, name: "Läktare", description: "", netAmountOre: kr(1_800_000), transactions: [], now, newId });
+    expect(fundingTargets(out.project).top.level).toMatchObject({ kind: "stretch", name: "Läktare", netAmountOre: kr(1_800_000) });
+    expect(out.events[0].title).toBe("Ny nivå: Läktare");
+    expect(() => addStretchGoal({ project: p, name: "Liten", description: "", netAmountOre: kr(1_600_000), transactions: [], now, newId })).toThrow(/högre/);
+  });
+
+  it("räknar procent mot den högsta nivån", () => {
+    const p = makeProject();
+    const top = fundingTargets(p).top.grossOre;
+    const s = fundingSnapshot(p, [{ id: "x", type: "pledge", projectId: p.id, amountOre: Math.round(top * 1.32), at: now }], now);
+    expect(s.ratioToTop).toBeCloseTo(1.32);
+    expect(s.status).toBe("goal_reached");
   });
 
   it("ger en händelse när ett extramål nås", () => {
@@ -133,6 +141,6 @@ describe("extramål", () => {
 
   it("kan inte läggas till efter insamlingen", () => {
     const p = makeProject({ campaignClosesAt: "2026-11-30" });
-    expect(() => addStretchGoal({ project: p, name: "X", description: "", addNetOre: kr(1), transactions: [], now, newId })).toThrow();
+    expect(() => addStretchGoal({ project: p, name: "X", description: "", netAmountOre: kr(5_000_000), transactions: [], now, newId })).toThrow();
   });
 });

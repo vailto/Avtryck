@@ -23,22 +23,21 @@ export function DemoPanel() {
   const scenarios = [
     {
       label: "Nordvik backar som Main Partner",
-      done: "Nordvik Fastigheter backar fotbollsprojektet som Main Partner och tar det över målet.",
+      done: "Nordvik Fastigheter backar fotbollsprojektet som Main Partner och tar det över grundnivån.",
       run: () => {
         setPersona({ role: "company", companyId: MAIN_COMPANY_ID });
         return store().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
       },
     },
     {
-      label: "Kvarnbacken lägger till ett extramål",
-      done: "Extramålet Belysning syns nu på projektsidan och sponsorerna har fått en uppdatering.",
-      run: () =>
-        store().addStretchGoal(MAIN_PROJECT_ID, "Belysning", "LED-belysning som gör planen spelbar året runt, även kvällstid.", 180_000),
+      label: "Fler företag ansluter",
+      done: "Fler företag har anslutit och projektet har nått nivån Belysning.",
+      run: () => store().fillToGoal(MAIN_PROJECT_ID, 1.1),
     },
     {
-      label: "Fler företag ansluter över målet",
-      done: "Fler företag har anslutit. Insamlingen ligger över målet och projektet får en större budget.",
-      run: () => store().fillToGoal(MAIN_PROJECT_ID, 1.15),
+      label: "Kvarnbacken lägger till en nivå",
+      done: "Nivån Läktare syns nu på projektsidan och sponsorerna har fått en uppdatering.",
+      run: () => store().addStretchGoal(MAIN_PROJECT_ID, "Läktare", "En läktare med 150 sittplatser längs ena långsidan.", 1_650_000),
     },
     {
       label: "Snabbspola till färdigställt",

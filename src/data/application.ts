@@ -35,7 +35,10 @@ export function projectFromApplication(args: {
   const id = newId("p");
   const goalOre = kr(a.goalKr);
   const categoryId = a.categoryId as CategoryId;
-  const levels: FundingLevel[] = [{ id: `${id}-goal`, kind: "goal", name: "Mål", netAmountOre: goalOre, description: "Projektet genomförs i sin planerade omfattning." }];
+  const levels: FundingLevel[] = [
+    { id: `${id}-goal`, kind: "goal", name: "Grundnivå", netAmountOre: goalOre, description: a.baseDescription.trim() },
+    ...a.levels.map((l, i): FundingLevel => ({ id: `${id}-n${i + 1}`, kind: "stretch", name: l.name.trim(), netAmountOre: kr(l.totalKr), description: l.description.trim() || l.name.trim() })),
+  ];
 
   return {
     id,
@@ -79,8 +82,13 @@ export const exampleApplication: ApplicationInput = {
   municipality: "Göteborg",
   area: "Backa, Hisingen",
   projectLead: "Sara Lindqvist",
-  goalKr: 640_000,
-  surplusPlan: "Allt över målet går till ett tak över halva banan, så att den kan användas även när det regnar.",
+  goalKr: 450_000,
+  baseDescription: "En padelbana utomhus med belysning.",
+  levels: [
+    { name: "Spontanyta", totalKr: 640_000, description: "Asfaltsyta för basket och streetfotboll bredvid banan." },
+    { name: "Tak över banan", totalKr: 820_000, description: "Tak över halva banan så att den kan användas även när det regnar." },
+  ],
+  surplusPlan: "Pengar över den högsta nivån går till underhållsfonden.",
   campaignWeeks: 8,
   underfundingPolicy: "refund",
   maintenancePlan: "Föreningens anläggningsgrupp sköter banan. Skolan ansvarar för snöröjning enligt avtal.",

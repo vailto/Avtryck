@@ -138,8 +138,8 @@ function NextStep({ project }: { project: Project }) {
     body = goalReached ? (
       <>
         <p className="text-sm text-ink-muted">
-          Målet är nått och projektet blir av. Ni kan avsluta insamlingen nu och börja planera, eller låta den pågå till {formatDate(project.campaignClosesAt)}. Allt
-          över målet ger en större budget, och ni kan lägga till ett extramål nedan så att företagen ser vad mer pengarna räcker till.
+          Grundnivån är nådd och projektet blir av. Ni kan avsluta insamlingen nu och börja planera, eller låta den pågå till {formatDate(project.campaignClosesAt)} så
+          att fler nivåer nås. Kommer det in mer än väntat kan ni lägga till en ny nivå nedan.
         </p>
         <Button
           className="self-start"
@@ -154,7 +154,7 @@ function NextStep({ project }: { project: Project }) {
       </>
     ) : (
       <p className="text-sm text-ink-muted">
-        Insamlingen pågår. Det saknas {formatSek(funding.remainingToGoalOre)} till målet och {funding.daysLeft} dagar återstår. Avtryck delar projektet med företag i er region.
+        Insamlingen pågår. Det saknas {formatSek(funding.remainingToGoalOre)} till grundnivån och {funding.daysLeft} dagar återstår. Avtryck delar projektet med företag i er region.
       </p>
     );
   } else if (project.executionStatus === "planning") {
@@ -204,31 +204,30 @@ function StretchGoalForm({ project }: { project: Project }) {
   const add = useDemo((s) => s.addStretchGoal);
   const [name, setName] = useState("");
   const [amount, setAmount] = useState(0);
+  const topNet = fundingTargets(project).top.level.netAmountOre;
   const [description, setDescription] = useState("");
   const { handle, node } = useAction();
   const targets = fundingTargets(project);
   return (
-    <Panel title="Extramål">
+    <Panel title="Nivåer">
       <p className="text-sm text-ink-muted">
-        Om fler företag vill vara med: berätta vad mer ni kan göra. Extramålet visas på projektsidan och sponsorerna får en uppdatering. Allt eller inget gäller bara
-        det ordinarie målet.
+        Kommer det in mer än väntat? Lägg till en nivå och berätta vad mer ni kan göra. Nivån visas på projektsidan och sponsorerna får en uppdatering. Allt eller inget
+        gäller bara grundnivån.
       </p>
-      {targets.stretch.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm">
-          {targets.stretch.map((t) => (
-            <li key={t.level.id} className="flex justify-between gap-3">
-              <span>{t.level.name}</span>
-              <span className="tabular text-ink-muted">{formatSek(t.grossOre)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="flex flex-col gap-1 text-sm">
+        {targets.all.map((t) => (
+          <li key={t.level.id} className="flex justify-between gap-3">
+            <span>{t.level.name}</span>
+            <span className="tabular text-ink-muted">{formatSek(t.level.netAmountOre)} netto</span>
+          </li>
+        ))}
+      </ul>
       <form
         className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px]"
         onSubmit={(e) => {
           e.preventDefault();
           const res = add(project.id, name, description, amount);
-          handle(res, "Extramålet är publicerat och sponsorerna har fått en uppdatering.");
+          handle(res, "Nivån är publicerad och sponsorerna har fått en uppdatering.");
           if (res.ok) {
             setName("");
             setAmount(0);
@@ -237,17 +236,17 @@ function StretchGoalForm({ project }: { project: Project }) {
         }}
       >
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">Vad gör ni?</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Till exempel: Belysning" className="h-10 rounded-md border border-line-strong px-3" />
+          <span className="font-medium">Ny nivå</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Till exempel: Läktare" className="h-10 rounded-md border border-line-strong px-3" />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
-          <span className="font-medium">Kostnad, netto</span>
+          <span className="font-medium">Totalt, netto</span>
           <input
             inputMode="numeric"
             value={amount ? amount.toLocaleString("sv-SE") : ""}
             onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, "")) || 0)}
             className="tabular h-10 rounded-md border border-line-strong px-3"
-            placeholder="kr"
+            placeholder={`mer än ${formatSek(topNet)}`}
           />
         </label>
         <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
@@ -255,7 +254,7 @@ function StretchGoalForm({ project }: { project: Project }) {
           <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Vad blir bättre för dem som använder platsen?" className="h-10 rounded-md border border-line-strong px-3" />
         </label>
         <Button type="submit" variant="secondary" className="self-start sm:col-span-2 sm:justify-self-start">
-          Lägg till extramål
+          Lägg till nivå
         </Button>
       </form>
       {node}

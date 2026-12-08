@@ -94,7 +94,7 @@ export default function DesignSystemPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Badge>Insamling pågår</Badge>
-          <Badge tone="positive">Målet är nått</Badge>
+          <Badge tone="positive">Projektet blir av</Badge>
           <Badge tone="forest">Granskat av Avtryck</Badge>
           <Badge tone="warning">Försenat</Badge>
           <Badge tone="critical">Målet nåddes inte</Badge>

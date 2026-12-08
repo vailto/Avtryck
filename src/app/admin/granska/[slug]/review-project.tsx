@@ -153,7 +153,7 @@ function ReviewView({ slug }: { slug: string }) {
               </ul>
             </div>
             <p className="text-xs text-ink-subtle">
-              Allt eller inget. Om målet inte nås: {project.underfundingPolicy === "refund" ? "ingen faktureras" : "pengarna går tillbaka till företagens samhällsbudget"}.
+              Allt eller inget. Om grundnivån inte nås: {project.underfundingPolicy === "refund" ? "ingen faktureras" : "pengarna går tillbaka till företagens samhällsbudget"}.
             </p>
           </Panel>
 

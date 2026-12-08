@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FlaskConical } from "lucide-react";
+import { Check, FlaskConical, Plus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
@@ -10,7 +10,7 @@ import { Panel } from "@/components/ui/panel";
 import { exampleApplication } from "@/data/application";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
-import { APPLICATION_LIMITS, emptyApplication, validateApplication, type ApplicationErrors, type ApplicationInput, type ApplicationStep } from "@/domain/application";
+import { APPLICATION_LIMITS, emptyApplication, validateApplication, type ApplicationErrors, type ApplicationInput, type ApplicationLevel, type ApplicationStep } from "@/domain/application";
 import { grossFromNet, kr, formatSek, platformFee } from "@/domain/money";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +20,7 @@ const steps: { id: ApplicationStep; title: string; intro: string }[] = [
   {
     id: "funding",
     title: "Finansiering",
-    intro: "Ange vad projektet behöver netto. Målet är allt eller inget: når insamlingen inte målet blir projektet inte av och ingen betalar. Insamlingen får gå över målet.",
+    intro: "Bygg projektet i nivåer. Grundnivån är allt eller inget: nås den inte blir projektet inte av och ingen betalar. Varje nivå ovanpå visar vad mer pengarna räcker till. Belopp anges netto; Avtrycks avgift på 5 % läggs på.",
   },
   { id: "plan", title: "Skötsel och skicka in", intro: "Avtryck granskar alla projekt innan de publiceras. Det tar normalt en till två veckor." },
 ];
@@ -255,13 +255,64 @@ function PlaceStep(p: StepProps & { categories: { id: string; name: string }[] }
 
 function FundingStep(p: StepProps) {
   const { input, set, errors } = p;
-  const goalGross = input.goalKr > 0 ? grossFromNet(kr(input.goalKr)) : 0;
+  const levels = input.levels;
+  const setLevel = (i: number, patch: Partial<ApplicationLevel>) => set("levels", levels.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const topKr = Math.max(input.goalKr, ...levels.map((l) => l.totalKr));
+  const topGross = topKr > 0 ? grossFromNet(kr(topKr)) : 0;
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 rounded-md border border-line p-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="font-medium">Grundnivå</span>
+          <span className="text-xs text-ink-subtle">Allt eller inget</span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+          <Field label="Vad räcker grundnivån till?" error={errors.baseDescription}>
+            <input value={input.baseDescription} onChange={(e) => set("baseDescription", e.target.value)} aria-invalid={Boolean(errors.baseDescription)} className={cn(inputClass, "h-10")} placeholder="Till exempel: Enklare fotbollsplan med mål" />
+          </Field>
+          <Field label="Kostnad, netto" hint={`Minst ${APPLICATION_LIMITS.minGoalKr.toLocaleString("sv-SE")} kr.`} error={errors.goalKr}>
+            <Amount k="goalKr" {...p} />
+          </Field>
+        </div>
+      </div>
+
+      {levels.map((l, i) => (
+        <div key={i} className="flex flex-col gap-4 rounded-md border border-line p-4">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="font-medium">Nivå {i + 2}</span>
+            <button type="button" className="text-xs text-ink-muted hover:text-critical" onClick={() => set("levels", levels.filter((_, j) => j !== i))}>
+              Ta bort
+            </button>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <Field label="Namn">
+              <input value={l.name} onChange={(e) => setLevel(i, { name: e.target.value })} className={cn(inputClass, "h-10")} placeholder="Till exempel: Utökad nivå" />
+            </Field>
+            <Field label="Totalt, netto" hint="Inklusive nivåerna under.">
+              <div className="relative">
+                <input
+                  inputMode="numeric"
+                  value={l.totalKr ? l.totalKr.toLocaleString("sv-SE") : ""}
+                  onChange={(e) => setLevel(i, { totalKr: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+                  className={cn(inputClass, "tabular h-10 w-full pr-10")}
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink-subtle">kr</span>
+              </div>
+            </Field>
+            <Field label="Vad tillkommer?" className="sm:col-span-2">
+              <input value={l.description} onChange={(e) => setLevel(i, { description: e.target.value })} className={cn(inputClass, "h-10")} placeholder="Till exempel: Basketkorgar och sittplatser" />
+            </Field>
+          </div>
+        </div>
+      ))}
+      {errors.levels && <p className="-mt-3 text-xs text-critical">{errors.levels}</p>}
+      {levels.length < 4 && (
+        <Button type="button" variant="secondary" className="self-start" onClick={() => set("levels", [...levels, { name: "", totalKr: 0, description: "" }])}>
+          <Plus className="size-4" /> Lägg till nivå
+        </Button>
+      )}
+
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Mål, netto" hint={`Vad projektet behöver. Mellan ${APPLICATION_LIMITS.minGoalKr.toLocaleString("sv-SE")} och ${APPLICATION_LIMITS.maxGoalKr.toLocaleString("sv-SE")} kr.`} error={errors.goalKr}>
-          <Amount k="goalKr" {...p} />
-        </Field>
         <Field label="Insamlingens längd" error={errors.campaignWeeks}>
           <select value={input.campaignWeeks} onChange={(e) => set("campaignWeeks", Number(e.target.value))} className={cn(inputClass, "h-10")}>
             {[4, 6, 8, 10, 12, 16].map((w) => (
@@ -272,7 +323,7 @@ function FundingStep(p: StepProps) {
           </select>
         </Field>
         <fieldset className="flex flex-col gap-1.5 text-sm">
-          <legend className="mb-1.5 font-medium">Om målet inte nås</legend>
+          <legend className="mb-1.5 font-medium">Om grundnivån inte nås</legend>
           {(
             [
               ["refund", "Ingen betalar och inget betalas ut"],
@@ -285,18 +336,18 @@ function FundingStep(p: StepProps) {
             </label>
           ))}
         </fieldset>
-        <Field label="Om ni får in mer än målet" hint="Valfritt. Vad blir bättre med en större budget?" error={errors.surplusPlan} className="sm:col-span-2">
+        <Field label="Om ni får in mer än högsta nivån" hint="Valfritt. Ni kan också lägga till fler nivåer under insamlingen." error={errors.surplusPlan} className="sm:col-span-2">
           <Area k="surplusPlan" {...p} rows={2} />
         </Field>
       </div>
-      {goalGross > 0 && (
+      {topGross > 0 && (
         <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-md bg-sand-50 p-4 text-sm">
-          <dt className="text-ink-muted">Projektet behöver</dt>
-          <dd className="tabular text-right">{formatSek(kr(input.goalKr))}</dd>
+          <dt className="text-ink-muted">Högsta nivån, netto</dt>
+          <dd className="tabular text-right">{formatSek(kr(topKr))}</dd>
           <dt className="text-ink-muted">Avtrycks avgift, 5 %</dt>
-          <dd className="tabular text-right">{formatSek(platformFee(goalGross))}</dd>
-          <dt className="font-medium">Insamlingsmål som företagen ser</dt>
-          <dd className="tabular text-right font-medium">{formatSek(goalGross)}</dd>
+          <dd className="tabular text-right">{formatSek(platformFee(topGross))}</dd>
+          <dt className="font-medium">Finansieringsmål som företagen ser</dt>
+          <dd className="tabular text-right font-medium">{formatSek(topGross)}</dd>
         </dl>
       )}
     </div>
