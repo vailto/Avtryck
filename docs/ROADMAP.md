@@ -4,7 +4,7 @@
 2. **Gyllene flödet, del 1** (demosteg 1–8) – startsida, Upptäck med sök och filter, projektsida, backa ett projekt, företagets dashboard. *(klar)*
 3. **Gyllene flödet, del 2** (demosteg 9–20) – initiativtagarportal, uppdatering, färdigställande, rapportera nytta, diplom (PDF), plakett, SoMe, filmförhandsvisning, slutrapport (PDF), impact dashboard. *(klar)*
    - *Kontrollpunkt: första visningsbara demo.*
-4. **Bredd** – projektansökan, admingranskning, profiler, under- och överfinansiering som scenarier.
+4. **Bredd** – projektansökan, admingranskning, profiler, under- och överfinansiering som scenarier. *(klar)*
 5. **Polering** – mobil, tillgänglighet, visuell granskning, genrep.
 
 Efter demon: riktig databas (PostgreSQL) och inloggning, kartvy, matchning, partnerstatus, betalpartner.

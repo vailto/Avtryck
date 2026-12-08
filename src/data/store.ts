@@ -10,7 +10,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import { addDays, changeExecutionStatus, markMilestone, publishUpdate, reportImpact } from "@/domain/execution";
 import { checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
 import type { Role } from "@/domain/status";
-import type { Dataset, ExecutionStatus, ImpactMeasurement, Project, ProjectEvent, Sponsorship, Transaction } from "@/domain/types";
+import { decideReview, resubmit, validateApplication, type ApplicationInput, type ReviewDecision } from "@/domain/application";
+import type { Dataset, ExecutionStatus, ImpactMeasurement, Project, ProjectEvent, Review, ReviewCheckId, Sponsorship, Transaction } from "@/domain/types";
+import { projectFromApplication } from "./application";
 import { DEMO_TODAY, MAIN_COMPANY_ID } from "./seed/catalog";
 import { generateDataset } from "./seed/generate";
 import { companyById, matchScore, projectById } from "./selectors";
@@ -37,8 +39,12 @@ interface DemoState {
   advanceDays: (days: number) => void;
   /** Demoscenario: låter en insamling löpa ut i dag, med de konsekvenser villkoren anger. */
   expireCampaign: (projectId: string) => Result;
-  /** Demoscenario: fyller på med sponsorer tills ordinarie mål är nått. */
-  fillToGoal: (projectId: string) => Result;
+  /** Demoscenario: fyller på med sponsorer tills ordinarie mål (eller första extramålet) är nått. */
+  fillToGoal: (projectId: string, level?: "goal" | "stretch") => Result;
+  /** Föreningen skickar in en ny projektansökan. Returnerar projektets slug. */
+  submitApplication: (input: ApplicationInput) => Result & { slug?: string };
+  resubmitApplication: (projectId: string) => Result;
+  decideReview: (projectId: string, decision: ReviewDecision, checks: Review["checks"], comment: string) => Result;
   /** Demoscenario: tar projektet hela vägen till färdigställt med rapporterade resultat. */
   fastForwardToCompleted: (projectId: string) => Result;
   reset: () => void;
@@ -48,6 +54,8 @@ export type Result = { ok: true } | { ok: false; message: string };
 
 interface Patch {
   project?: Project;
+  newProject?: Project;
+  review?: Review;
   sponsorships?: Sponsorship[];
   transactions?: Transaction[];
   events?: ProjectEvent[];
@@ -57,7 +65,8 @@ interface Patch {
 function applyPatch(d: Dataset, p: Patch): Dataset {
   return {
     ...d,
-    projects: p.project ? d.projects.map((x) => (x.id === p.project!.id ? p.project! : x)) : d.projects,
+    projects: [...(p.project ? d.projects.map((x) => (x.id === p.project!.id ? p.project! : x)) : d.projects), ...(p.newProject ? [p.newProject] : [])],
+    reviews: p.review ? [...d.reviews.filter((r) => r.projectId !== p.review!.projectId), p.review] : d.reviews,
     sponsorships: p.sponsorships?.length ? [...d.sponsorships, ...p.sponsorships] : d.sponsorships,
     transactions: p.transactions?.length ? [...d.transactions, ...p.transactions] : d.transactions,
     events: p.events?.length ? [...d.events, ...p.events] : d.events,
@@ -134,10 +143,11 @@ export const useDemo = create<DemoState>()(
           if (out.events[0]?.title.includes("med full")) throw new Error("Projektet har redan nått miniminivån.");
           return { project, ...out };
         }),
-      fillToGoal: (projectId) =>
+      fillToGoal: (projectId, level = "goal") =>
         run((d, today, newId) => {
           const project = need(projectById(d, projectId));
-          const goal = fundingTargets(project).goal.grossOre;
+          const targets = fundingTargets(project);
+          const goal = level === "stretch" && targets.stretch[0] ? targets.stretch[0].grossOre : targets.goal.grossOre;
           const patch: Required<Pick<Patch, "sponsorships" | "transactions" | "events">> = { sponsorships: [], transactions: [], events: [] };
           const sponsorsNow = () => [...d.sponsorships, ...patch.sponsorships];
           const txNow = () => [...d.transactions, ...patch.transactions];
@@ -193,6 +203,31 @@ export const useDemo = create<DemoState>()(
         }
         return { ok: true };
       },
+      submitApplication: (input) => {
+        const { persona } = get();
+        if (persona.role !== "initiator") return { ok: false, message: "Byt till en förening för att söka finansiering." };
+        const errors = Object.values(validateApplication(input));
+        if (errors.length) return { ok: false, message: errors[0]! };
+        let slug = "";
+        const res = run((d, today, newId) => {
+          const project = projectFromApplication({ dataset: d, input, organizationId: persona.organizationId, now: today, newId });
+          slug = project.slug;
+          return { newProject: project, review: { projectId: project.id, checks: {} } };
+        });
+        return res.ok ? { ok: true, slug } : res;
+      },
+      resubmitApplication: (projectId) =>
+        run((d) => {
+          const project = resubmit({ project: need(projectById(d, projectId)), role: "initiator" });
+          const old = d.reviews.find((r) => r.projectId === projectId);
+          return { project, review: { projectId, checks: Object.fromEntries(Object.entries(old?.checks ?? {}).filter(([, v]) => v !== "needs_info")) as Partial<Record<ReviewCheckId, "ok" | "needs_info" | "not_applicable">>, comment: old?.comment } };
+        }),
+      decideReview: (projectId, decision, checks, comment) =>
+        run((d, today, newId) => {
+          const project = need(projectById(d, projectId));
+          const prev = d.reviews.find((r) => r.projectId === projectId) ?? { projectId, checks: {} };
+          return decideReview({ project, review: { ...prev, checks, comment }, decision, role: "admin", now: today, newId });
+        }),
       reset: () => set(initialState()),
     };
     },

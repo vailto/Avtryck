@@ -7,10 +7,13 @@ import { RequirePersona } from "@/components/demo/require-persona";
 import { Container } from "@/components/layout/container";
 import { FundingBar } from "@/components/project/funding-bar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Panel } from "@/components/ui/panel";
 import { TierMark } from "@/components/ui/tier-mark";
+import { useAction } from "@/components/ui/use-action";
 import { projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
-import { useDemo, type Result } from "@/data/store";
+import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
 import { fundingTargets, projectLedger } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
@@ -28,19 +31,17 @@ export function ManageProject({ slug }: { slug: string }) {
   );
 }
 
-function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
-  return (
-    <section className={cn("flex flex-col gap-5 rounded-lg border border-line bg-surface p-6", className)}>
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 function Manage({ slug }: { slug: string }) {
   const { dataset, today } = useDemoData();
   const project = projectBySlug(dataset, slug);
-  if (!project) return null;
+  if (!project || project.reviewStatus !== "approved")
+    return (
+      <Container className="py-20">
+        <EmptyState title={project ? "Projektet är inte publicerat ännu" : "Projektet finns inte"} action={<ButtonLink href="/initiativtagare">Till projektportalen</ButtonLink>}>
+          {project ? "När Avtryck har godkänt ansökan kan ni hantera insamling och genomförande här." : "Det kan ha tagits bort när demon återställdes."}
+        </EmptyState>
+      </Container>
+    );
   const { funding, organization } = projectSummary(dataset, project, today);
   const ledger = projectLedger(project.id, dataset.transactions);
   const sponsors = projectSponsors(dataset, project.id);
@@ -121,12 +122,6 @@ function Manage({ slug }: { slug: string }) {
   );
 }
 
-function useAction() {
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const handle = (res: Result, okText: string) => setMessage(res.ok ? { ok: true, text: okText } : { ok: false, text: res.message });
-  const node = message && <p role="status" className={cn("text-sm", message.ok ? "text-forest-700" : "text-critical")}>{message.text}</p>;
-  return { handle, node };
-}
 
 function NextStep({ project }: { project: Project }) {
   const { dataset, today } = useDemoData();

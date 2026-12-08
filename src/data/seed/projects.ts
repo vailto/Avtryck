@@ -303,6 +303,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-09-01",
     closesAt: "2027-01-15",
     scenario: { kind: "open", ratio: 0.82 },
+    stretch: [{ name: "Bollstaket", addKr: 60_000, description: "Bollstaket mot gångvägen så att spelet kan pågå utan avbrott." }],
     anchors: [{ companyId: "c-norrstrom", tone: "main" }],
   },
   {

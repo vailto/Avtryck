@@ -36,3 +36,32 @@ describe("demoflödet", () => {
     expect(useDemo.getState().today).toBe("2026-12-08");
   });
 });
+
+describe("ansökan och granskning", () => {
+  it("går från ansökan till publicerat projekt", async () => {
+    const { exampleApplication } = await import("../application");
+    const { reviewChecks } = await import("@/domain/application");
+    const { publishedProjects } = await import("../selectors");
+    useDemo.getState().reset();
+    useDemo.getState().setPersona({ role: "initiator", organizationId: "o-kvarnbacken" });
+    const res = useDemo.getState().submitApplication(exampleApplication);
+    expect(res.ok).toBe(true);
+    const p = useDemo.getState().dataset.projects.find((x) => x.slug === res.slug)!;
+    expect(p.reviewStatus).toBe("submitted");
+    expect(publishedProjects(useDemo.getState().dataset).some((x) => x.id === p.id)).toBe(false);
+
+    expect(useDemo.getState().decideReview(p.id, "changes_requested", { landowner: "needs_info" }, "Skicka med markavtalet.")).toEqual({ ok: true });
+    expect(useDemo.getState().resubmitApplication(p.id)).toEqual({ ok: true });
+    const checks = Object.fromEntries(reviewChecks.map((c) => [c.id, "ok" as const]));
+    expect(useDemo.getState().decideReview(p.id, "approved", checks, "")).toEqual({ ok: true });
+    expect(publishedProjects(useDemo.getState().dataset).some((x) => x.id === p.id)).toBe(true);
+  });
+
+  it("kan fylla på till första extramålet", () => {
+    useDemo.getState().reset();
+    expect(useDemo.getState().fillToGoal("p-konstgras-tensta", "stretch")).toEqual({ ok: true });
+    const { dataset, today } = useDemo.getState();
+    const snap = fundingSnapshot(projectById(dataset, "p-konstgras-tensta")!, dataset.transactions, today);
+    expect(snap.levelsReached.some((l) => l.kind === "stretch")).toBe(true);
+  });
+});

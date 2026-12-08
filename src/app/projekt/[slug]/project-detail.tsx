@@ -8,10 +8,11 @@ import { FundingBar } from "@/components/project/funding-bar";
 import { ProjectVisual } from "@/components/project/project-visual";
 import { SponsorDialog } from "@/components/sponsor/sponsor-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
-import { categoryName, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
+import { categoryName, companyPath, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
@@ -36,7 +37,18 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const [showAllSponsors, setShowAllSponsors] = useState(false);
 
   const project = projectBySlug(dataset, slug);
-  if (!project) return null;
+  const isOwner = project && persona.role === "initiator" && persona.organizationId === project.organizationId;
+  const preview = project && project.reviewStatus !== "approved";
+  if (!project || (preview && persona.role !== "admin" && !isOwner)) {
+    if (!hydrated) return <div className="min-h-screen" />;
+    return (
+      <Container className="py-20">
+        <EmptyState title="Projektet finns inte" action={<ButtonLink href="/projekt">Se alla projekt</ButtonLink>}>
+          Projektet kan vara under granskning, eller så har demon återställts.
+        </EmptyState>
+      </Container>
+    );
+  }
 
   const { organization, funding, sponsorCount } = projectSummary(dataset, project, today);
   const sponsors = projectSponsors(dataset, project.id);
@@ -55,11 +67,18 @@ export function ProjectDetail({ slug }: { slug: string }) {
         <Link href="/projekt" className="flex items-center gap-1.5 self-start text-sm text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4" /> Alla projekt
         </Link>
+        {preview && (
+          <p className="rounded-md border border-dashed border-line-strong bg-sand-50 px-4 py-3 text-sm text-ink-muted">
+            Förhandsvisning. Projektet är inte publicerat och syns inte för företagen förrän Avtryck har godkänt det.
+          </p>
+        )}
         <header className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="forest">
-              <ShieldCheck className="size-3.5" aria-hidden /> Granskat av Avtryck
-            </Badge>
+            {!preview && (
+              <Badge tone="forest">
+                <ShieldCheck className="size-3.5" aria-hidden /> Granskat av Avtryck
+              </Badge>
+            )}
             <Badge tone={completed || funding.status === "goal_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
               {completed ? "Genomfört" : fundingStatusLabel[funding.status]}
             </Badge>
@@ -70,7 +89,11 @@ export function ProjectDetail({ slug }: { slug: string }) {
             <span className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden /> {project.location.area}, {project.location.municipality}
             </span>
-            <span>{organization?.name}</span>
+            {organization && (
+              <Link href={organizationPath(organization.id)} className="underline-offset-4 hover:text-ink hover:underline">
+                {organization.name}
+              </Link>
+            )}
             <span>{categoryName(dataset, project.categoryId)}</span>
           </p>
         </header>
@@ -252,7 +275,13 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <ul className="flex flex-col divide-y divide-line">
                 {(showAllSponsors ? sponsors : sponsors.slice(0, 6)).map((s) => (
                   <li key={s.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <TierMark tone={tierOf(s.tierId).tone} name={s.company.name} className="font-normal" />
+                    {s.company.publicProfile ? (
+                      <Link href={companyPath(s.company.id)} className="hover:underline">
+                        <TierMark tone={tierOf(s.tierId).tone} name={s.company.name} className="font-normal" />
+                      </Link>
+                    ) : (
+                      <TierMark tone={tierOf(s.tierId).tone} name={s.company.name} className="font-normal" />
+                    )}
                     <span className="tabular text-ink-subtle">{formatSekCompact(s.amountOre)}</span>
                   </li>
                 ))}

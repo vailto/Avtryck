@@ -29,3 +29,13 @@ docs/            produkt, regler, datamodell, design, beslut, färdplan
 ```
 
 Se `AGENTS.md` för utvecklingsregler och `docs/ROADMAP.md` för faserna.
+
+## Sidor
+
+| Sida | Roll |
+| --- | --- |
+| `/`, `/projekt`, `/projekt/[slug]` | Alla |
+| `/foreningar/[namn]`, `/partner/[namn]` | Alla (profiler) |
+| `/foretag`, `/foretag/material` | Företag |
+| `/initiativtagare`, `/initiativtagare/ansok` | Förening |
+| `/admin`, `/admin/granska/[slug]` | Avtryck |

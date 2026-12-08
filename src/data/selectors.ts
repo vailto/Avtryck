@@ -2,8 +2,8 @@
  * Läsfunktioner mot datamängden. Sidor och komponenter hämtar data härifrån,
  * aldrig direkt ur arrayerna, så att ett riktigt datalager kan bytas in senare.
  */
-import { activeSponsorships, fundingSnapshot, type FundingSnapshot } from "@/domain/funding";
-import { companyImpact, companyTotals } from "@/domain/impact";
+import { activeSponsorships, fundingSnapshot, fundingTargets, type FundingSnapshot } from "@/domain/funding";
+import { companyImpact, companyTotals, currentMetricValues } from "@/domain/impact";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
 
 export function projectById(d: Dataset, id: string): Project | undefined {
@@ -136,5 +136,86 @@ export function companyDashboard(d: Dataset, companyId: string, now: string) {
     municipalities: areas.size,
     impact: overview.impact,
     updates,
+  };
+}
+
+/** Allt administratörens översikt behöver: köer, risker och plattformens nyckeltal. */
+export function adminOverview(d: Dataset, now: string) {
+  const summaries = d.projects.map((p) => projectSummary(d, p, now));
+  const byReview = (s: Project["reviewStatus"]) => summaries.filter(({ project }) => project.reviewStatus === s);
+  const open = summaries.filter(({ funding }) => funding.isOpenForSponsoring);
+  const atRisk = open
+    .filter(({ project, funding }) => funding.committedOre < fundingTargets(project).minimum.grossOre && funding.daysLeft <= 120)
+    .sort((a, b) => a.funding.daysLeft - b.funding.daysLeft);
+  const feeOre = d.transactions.filter((t) => t.type === "platform_fee").reduce((sum, t) => sum + t.amountOre, 0);
+  return {
+    toReview: byReview("submitted"),
+    awaitingChanges: byReview("changes_requested"),
+    finalReports: summaries.filter(({ project }) => project.executionStatus === "final_report_submitted"),
+    atRisk,
+    openCount: open.length,
+    inProgressCount: summaries.filter(({ project }) => ["planning", "in_progress", "delayed"].includes(project.executionStatus)).length,
+    feeOre,
+    stats: platformStats(d, now),
+  };
+}
+
+/** Profilsidornas adresser: id utan prefix, t.ex. "o-kvarnbacken" blir "kvarnbacken". */
+export const organizationPath = (id: string) => `/foreningar/${id.replace(/^o-/, "")}`;
+export const companyPath = (id: string) => `/partner/${id.replace(/^c-/, "")}`;
+
+/** Föreningens publika profil: projekt, insamlat och uppnådda resultat. */
+export function organizationProfile(d: Dataset, slug: string, now: string) {
+  const organization = organizationById(d, `o-${slug}`);
+  if (!organization) return null;
+  const projects = publishedProjects(d)
+    .filter((p) => p.organizationId === organization.id)
+    .map((p) => projectSummary(d, p, now))
+    .sort((a, b) => b.project.campaignOpensAt.localeCompare(a.project.campaignOpensAt));
+  const raisedOre = projects.filter(({ funding }) => funding.status !== "closed_unfunded").reduce((sum, { funding }) => sum + funding.committedOre, 0);
+  const companies = new Set(
+    activeSponsorships(d.sponsorships, d.transactions)
+      .filter((s) => projects.some(({ project }) => project.id === s.projectId))
+      .map((s) => s.companyId),
+  );
+  // Föreningens samlade resultat: hela projektens värden, bara rapporterade eller bättre.
+  const impact = new Map<string, { label: string; unit: string; value: number }>();
+  for (const { project } of projects) {
+    for (const mv of currentMetricValues(project, d.measurements)) {
+      if (!mv.metric.aggregatable || mv.kind === "expected") continue;
+      const row = impact.get(mv.metric.key) ?? { label: mv.metric.label, unit: mv.metric.unit, value: 0 };
+      row.value += mv.value;
+      impact.set(mv.metric.key, row);
+    }
+  }
+  return {
+    organization,
+    projects,
+    raisedOre,
+    companyCount: companies.size,
+    completedCount: projects.filter(({ project }) => project.completedAt).length,
+    impact: [...impact.values()],
+  };
+}
+
+/** Företagets publika profil. Beloppen per projekt visas inte, bara nivå och resultat. */
+export function companyProfile(d: Dataset, slug: string, now: string) {
+  const company = companyById(d, `c-${slug}`);
+  if (!company) return null;
+  const overview = companyOverview(d, company.id);
+  const rows = overview.sponsorships
+    .map((s) => {
+      const project = projectById(d, s.projectId)!;
+      return { sponsorship: s, tier: project.tiers.find((t) => t.id === s.tierId)!, summary: projectSummary(d, project, now) };
+    })
+    .filter((r) => r.summary.project.reviewStatus === "approved")
+    .sort((a, b) => b.sponsorship.createdAt.localeCompare(a.sponsorship.createdAt));
+  return {
+    company,
+    rows,
+    projectCount: rows.length,
+    completedCount: rows.filter((r) => r.summary.project.completedAt).length,
+    municipalities: new Set(rows.map((r) => r.summary.project.location.municipality)).size,
+    impact: overview.impact,
   };
 }

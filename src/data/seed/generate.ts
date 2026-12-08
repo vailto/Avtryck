@@ -155,7 +155,8 @@ export function generateDataset(): Dataset {
       impactMetrics: standardMetrics(def.id, def.categoryId, kr(def.netKr)),
       milestones: [],
       underfundingPolicy: def.underfundingPolicy ?? "refund",
-      createdAt: addDays(def.opensAt, -45),
+      // Ansökningar under granskning är inskickade nyligen, aldrig efter demodatumet.
+      createdAt: isApproved ? addDays(def.opensAt, -45) : minDate(addDays(def.opensAt, -45), addDays(DEMO_TODAY, sc.kind === "submitted" ? -4 : -18)),
     };
     const targets = fundingTargets(project);
 

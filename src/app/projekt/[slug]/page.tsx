@@ -14,6 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/projekt/[slug]">)
 
 export default async function ProjectPage({ params }: PageProps<"/projekt/[slug]">) {
   const { slug } = await params;
-  if (!projectDefs.some((p) => p.slug === slug)) notFound();
+  // Projekt som skapas i demon finns bara i webbläsaren, så alla välformade slugs släpps igenom.
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound();
   return <ProjectDetail slug={slug} />;
 }

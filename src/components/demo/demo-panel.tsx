@@ -3,6 +3,7 @@
 import { FlaskConical, RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { exampleApplication } from "@/data/application";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { useDemo, useDemoHydration, type Persona } from "@/data/store";
 import { cn } from "@/lib/cn";
@@ -34,8 +35,24 @@ export function DemoPanel() {
       done: "Projektet är byggt, invigt och har rapporterat sina resultat. Materialet finns i Nordviks bibliotek.",
       run: () => store().fastForwardToCompleted(MAIN_PROJECT_ID),
     },
+  ];
+  const moreScenarios = [
     {
-      label: "Simulera underfinansiering (Råslätt)",
+      label: "Kvarnbacken skickar in en ansökan",
+      done: "En ny ansökan väntar på granskning. Byt till Administratör för att granska den.",
+      run: () => {
+        setPersona({ role: "initiator", organizationId: "o-kvarnbacken" });
+        const res = store().submitApplication(exampleApplication);
+        return res.ok ? res : { ok: false as const, message: res.message };
+      },
+    },
+    {
+      label: "Överfinansiering: Tensta når extramålet",
+      done: "Konstgräsplanen i Tensta har passerat ordinarie mål och når extramålet Bollstaket.",
+      run: () => store().fillToGoal("p-konstgras-tensta", "stretch"),
+    },
+    {
+      label: "Underfinansiering: Råslätt stängs",
       done: "Insamlingen för Grönare skolgård på Råslätt stängdes under miniminivån. Utfästelserna har hävts.",
       run: () => store().expireCampaign("p-skolgard-raslatt"),
     },
@@ -60,7 +77,7 @@ export function DemoPanel() {
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 print:hidden">
       {open && (
-        <section aria-label="Demoläge" className="w-80 rounded-lg bg-ink p-5 text-sm text-white/80 shadow-soft">
+        <section aria-label="Demoläge" className="max-h-[calc(100dvh-6rem)] w-80 overflow-y-auto rounded-lg bg-ink p-5 text-sm text-white/80 shadow-soft">
           <header className="mb-4 flex items-center justify-between">
             <span className="eyebrow text-white/60!">Demoläge</span>
             <button onClick={() => setOpen(false)} aria-label="Stäng demopanelen" className="rounded p-1 hover:bg-white/10">
@@ -104,6 +121,22 @@ export function DemoPanel() {
           <h3 className="mb-2 font-medium text-white">Fotbollsprojektet</h3>
           <div className="mb-5 flex flex-col gap-1.5">
             {scenarios.map((sc) => (
+              <button
+                key={sc.label}
+                className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"
+                onClick={() => {
+                  const res = sc.run();
+                  flash(res.ok ? sc.done : res.message);
+                }}
+              >
+                {sc.label}
+              </button>
+            ))}
+          </div>
+
+          <h3 className="mb-2 font-medium text-white">Fler scenarier</h3>
+          <div className="mb-5 flex flex-col gap-1.5">
+            {moreScenarios.map((sc) => (
               <button
                 key={sc.label}
                 className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"

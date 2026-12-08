@@ -18,6 +18,7 @@ export function MainNav() {
         ]
       : []),
     ...(hydrated && persona.role === "initiator" ? [{ href: "/initiativtagare", label: "Projektportal" }] : []),
+    ...(hydrated && persona.role === "admin" ? [{ href: "/admin", label: "Administration" }] : []),
   ];
   return (
     <nav className="hidden items-center gap-7 text-sm md:flex" aria-label="Huvudmeny">

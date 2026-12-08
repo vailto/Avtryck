@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { ImpactGrid } from "@/components/profile/impact-grid";
+import { ProfileHeader } from "@/components/profile/profile-header";
+import { FundingBar } from "@/components/project/funding-bar";
+import { ProjectVisual } from "@/components/project/project-visual";
+import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { TierMark } from "@/components/ui/tier-mark";
+import { categoryName, companyProfile, organizationById } from "@/data/selectors";
+import { useDemoData } from "@/data/use-demo-data";
+import { fundingStatusLabel } from "@/domain/status";
+
+export function CompanyProfile({ slug }: { slug: string }) {
+  const { hydrated, dataset, today, persona } = useDemoData();
+  const profile = companyProfile(dataset, slug, today);
+  if (!profile) return null;
+  const { company: c } = profile;
+  const isSelf = persona.role === "company" && persona.companyId === c.id;
+
+  if (!c.publicProfile && !isSelf) {
+    return (
+      <Container className="py-20">
+        <EmptyState title={`${c.name} har ingen offentlig profil`} action={<ButtonLink href="/projekt">Upptäck projekt</ButtonLink>}>
+          Företaget har valt att inte visa sitt engagemang publikt. Namnet syns fortfarande på projekten det backar.
+        </EmptyState>
+      </Container>
+    );
+  }
+
+  return (
+    <div className={hydrated ? "" : "opacity-0"}>
+      {isSelf && !c.publicProfile && (
+        <p className="border-b border-dashed border-line-strong bg-sand-50 px-4 py-3 text-center text-sm text-ink-muted">
+          Förhandsvisning. Er profil är inte offentlig ännu.
+        </p>
+      )}
+      <ProfileHeader
+        eyebrow="Samhällspartner på Avtryck"
+        name={c.name}
+        initials={c.logoInitials}
+        description={c.description}
+        meta={[c.industry, c.municipality, `Fokus: ${c.focusCategories.map((id) => categoryName(dataset, id).toLowerCase()).join(", ")}`]}
+        stats={[
+          { value: profile.projectCount, label: "Projekt som backas" },
+          { value: profile.completedCount, label: "Genomförda" },
+          { value: profile.municipalities, label: "Kommuner" },
+          { value: c.regions.length, label: c.regions.length === 1 ? "Region" : "Regioner" },
+        ]}
+      />
+      <Container className="flex flex-col gap-12 py-12">
+        <section className="flex flex-col gap-5">
+          <SectionHeading title="Resultat som företaget varit med och möjliggjort">
+            Företagets andel av rapporterade resultat, i proportion till hur stor del av varje projekt företaget finansierat.
+          </SectionHeading>
+          <ImpactGrid rows={profile.impact.map((m) => ({ label: m.label, unit: m.unit, value: m.attributed }))} empty="Inga genomförda projekt med rapporterade resultat ännu." />
+        </section>
+        <section className="flex flex-col gap-5">
+          <SectionHeading title="Projekt" />
+          <ul className="grid gap-4">
+            {profile.rows.map(({ sponsorship, tier, summary }) => (
+              <li key={sponsorship.id}>
+                <Link
+                  href={`/projekt/${summary.project.slug}`}
+                  className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 rounded-lg border border-line bg-surface p-4 hover:shadow-soft sm:grid-cols-[140px_minmax(0,1fr)_220px] sm:items-center"
+                >
+                  <ProjectVisual image={summary.project.image} categoryId={summary.project.categoryId} className="aspect-[4/3] w-full rounded-md" />
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <TierMark tone={tier.tone} name={tier.name} className="text-xs" />
+                    <span className="font-semibold tracking-tight">{summary.project.name}</span>
+                    <span className="text-xs text-ink-muted">
+                      {organizationById(dataset, summary.project.organizationId)?.name} · {summary.project.location.area}, {summary.project.location.municipality}
+                    </span>
+                  </div>
+                  <div className="col-span-2 flex flex-col gap-2 sm:col-span-1">
+                    <Badge tone={summary.project.completedAt ? "positive" : "neutral"} className="self-start sm:self-end">
+                      {summary.project.completedAt ? "Genomfört" : fundingStatusLabel[summary.funding.status]}
+                    </Badge>
+                    <FundingBar project={summary.project} funding={summary.funding} variant="compact" />
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Container>
+    </div>
+  );
+}

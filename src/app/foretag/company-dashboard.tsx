@@ -9,7 +9,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
 import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
-import { companyDashboard } from "@/data/selectors";
+import { companyDashboard, companyPath } from "@/data/selectors";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
 import { measurementKindLabel } from "@/domain/impact";
@@ -54,6 +54,9 @@ export function CompanyDashboard() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
+              <ButtonLink href={companyPath(d.company.id)} variant="ghost">
+                Offentlig profil
+              </ButtonLink>
               <ButtonLink href="/foretag/material" variant="secondary">
                 Marknadsföringsbibliotek
               </ButtonLink>

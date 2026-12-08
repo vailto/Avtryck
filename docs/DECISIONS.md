@@ -17,3 +17,8 @@
 | 2026-12-08 | Allt marknadsföringsmaterial (diplom, plakett, SoMe, rapport) byggs från samma data i `src/data/materials.ts` | Siffrorna stämmer alltid överens mellan material och dashboard |
 | 2026-12-08 | Demoklockan flyttas fram vid statusbyten (planering +7, genomförande +30, färdigställt +45, milstolpe +14, resultat +30 dagar) | Datum i portal, diplom och rapport blir trovärdiga när flödet visas live |
 | 2026-12-08 | Insamlingen kan avslutas i förtid när miniminivån är nådd | Initiativtagaren ska inte behöva vänta ut kampanjen för att börja bygga |
+| 2026-12-08 | En ansökan blir direkt ett projekt med granskningsstatus "submitted" och får nivåer, budget och mätpunkter från standardmallarna | Samma datamodell från ansökan till slutrapport; föreningen behöver inte fylla i allt själv |
+| 2026-12-08 | Godkännande kräver att alla elva granskningskontroller är ok eller ej aktuella; komplettering och avslag kräver kommentar | Föreningen ska alltid veta varför och vad som saknas |
+| 2026-12-08 | Insamlingen startar den dag Avtryck godkänner projektet, med den längd föreningen valt | Ingen tid går förlorad mellan ansökan och publicering |
+| 2026-12-08 | Profilsidor: föreningar på `/foreningar/[namn]`, företag på `/partner/[namn]`. Företagsprofilen visar nivå och resultat men inga belopp per projekt | Belopp per företag är affärsinformation; nivån räcker för att visa engagemanget |
+| 2026-12-08 | Överfinansiering visas med Tensta-projektet (nytt extramål Bollstaket), eftersom huvudprojektet saknar tillräckligt många kvarvarande företag i demodatan | Varje företag kan bara backa ett projekt en gång |

@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "Material" };
 
 export default async function ProjectMaterialPage({ params }: PageProps<"/foretag/material/[slug]">) {
   const { slug } = await params;
-  if (!projectDefs.some((p) => p.slug === slug)) notFound();
+  // Projekt som skapas i demon finns bara i webbläsaren, så alla välformade slugs släpps igenom.
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) notFound();
   return <ProjectMaterial slug={slug} />;
 }
