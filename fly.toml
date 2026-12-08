@@ -1,0 +1,17 @@
+# Byt app-namn om "avtryck" redan är upptaget på Fly.io.
+app = "avtryck"
+primary_region = "arn"
+
+[build]
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

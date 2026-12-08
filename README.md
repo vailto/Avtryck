@@ -39,3 +39,15 @@ Se `AGENTS.md` för utvecklingsregler och `docs/ROADMAP.md` för faserna.
 | `/foretag`, `/foretag/material` | Företag |
 | `/initiativtagare`, `/initiativtagare/ansok` | Förening |
 | `/admin`, `/admin/granska/[slug]` | Avtryck |
+
+## Deploy till Fly.io
+
+Repot har en `Dockerfile` och `fly.toml`. Från repots rot:
+
+```sh
+fly auth login
+fly launch --copy-config --no-deploy   # första gången; byt app-namn om "avtryck" är upptaget
+fly deploy
+```
+
+Appen körs i Stockholm (`arn`), stängs av när ingen använder den och startar vid nästa besök. Inga miljövariabler behövs.
