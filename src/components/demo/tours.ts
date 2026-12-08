@@ -58,6 +58,7 @@ export function tours(d: Dataset): Tour[] {
       label: "Jag driver en förening",
       pitch: "Sök finansiering, följ insamlingen och rapportera vad projektet ledde till.",
       steps: [
+        { title: "Resan från idé", text: "Idé, projektplan med offerter, finansiering och genomförande. De två första stegen är på väg.", href: "/for-foreningar" },
         { title: "Föreningens portal", text: "Era projekt och ansökningar samlade på ett ställe.", href: "/initiativtagare" },
         { title: "Driv ett projekt", text: "Skicka uppdateringar till partners, lägg till nivåer och för projektet vidare till färdigt.", href: manageHref },
         { title: "Sök finansiering", text: "Ansökan steg för steg, med grundnivå och utbyggnadsnivåer.", href: "/initiativtagare/ansok" },
@@ -72,6 +73,7 @@ export function tours(d: Dataset): Tour[] {
       pitch: "Affärsmodellen, spridningen och hela plattformen från både föreningens och företagets håll.",
       steps: [
         { title: "Bakom kulisserna", text: "Affärsmodell, hur varje projekt sprider Avtryck och vägen framåt.", href: "/bakom-kulisserna" },
+        { title: "Föreningens resa", text: "Från idé med engagemang, via offerter och budget, till insamling. Firmor som lämnat offert bjuds in som partners.", href: "/for-foreningar" },
         { title: "Föreningen söker", text: "Så enkelt är det för en förening att söka finansiering, med grundnivå och utbyggnadsnivåer.", href: "/initiativtagare/ansok", persona: initiator },
         { title: "Avtryck granskar", text: "Kvalitetskontrollen som gör att företag vågar lita på projekten.", href: "/admin", persona: { role: "admin" } },
         { title: "Företaget backar", text: "Projektsidan som föreningen delar. Här väljer företaget partnernivå.", href: mainHref, persona: company },

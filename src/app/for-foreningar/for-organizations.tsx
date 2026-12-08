@@ -1,0 +1,209 @@
+"use client";
+
+import { ArrowRight, Check, Heart, Mail, MessageCircle, Users } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Container } from "@/components/layout/container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { exampleBudget, exampleInitiative as ex, journeyStages } from "@/data/journey";
+import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
+import { projectById } from "@/data/selectors";
+import { useDemo, useDemoHydration } from "@/data/store";
+import { formatSek } from "@/domain/money";
+import { cn } from "@/lib/cn";
+
+const CURRENT = 1; // Exemplet står i steget Projektplan.
+
+export function ForOrganizations() {
+  const hydrated = useDemoHydration();
+  const router = useRouter();
+  const { dataset, setPersona, setTourId } = useDemo();
+  const main = projectById(dataset, MAIN_PROJECT_ID)!;
+  const budget = exampleBudget();
+
+  const apply = () => {
+    setPersona({ role: "initiator", organizationId: "o-kvarnbacken" });
+    setTourId(null);
+    router.push("/initiativtagare/ansok");
+  };
+
+  return (
+    <div className={hydrated ? "" : "opacity-0"}>
+      <section className="border-b border-line">
+        <Container className="flex flex-col gap-6 py-16 md:py-20">
+          <span className="eyebrow">För föreningar</span>
+          <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">Från idé till invigning, ett steg i taget.</h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
+            Börja med idén och se om den får stöd. Gör sedan en plan med riktiga offerter, och samla in pengarna när budgeten är klar. Avtryck hjälper
+            er hela vägen.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Button size="lg" onClick={apply}>
+              Sök finansiering i dag <ArrowRight />
+            </Button>
+          </div>
+        </Container>
+      </section>
+
+      <Container className="flex flex-col gap-20 py-16">
+        <section className="flex flex-col gap-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow="Resan" title="Fyra steg från idé till genomfört" />
+            <Badge tone="outline">Idé och projektplan är kommande funktioner</Badge>
+          </div>
+          <ol className="grid gap-4 md:grid-cols-4">
+            {journeyStages.map((s, i) => (
+              <li
+                key={s.id}
+                className={cn("flex flex-col gap-2 border-t-2 pt-4", i <= CURRENT ? "border-forest-700" : "border-line-strong")}
+              >
+                <span className="flex items-center gap-2 text-xs text-ink-subtle">
+                  Steg {i + 1}
+                  {i < 2 && <Badge tone="outline">Kommande</Badge>}
+                </span>
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Exempel" title={ex.name}>
+            Så här kan ett initiativ se ut när det har gått från idé till projektplan. Exemplet är påhittat och förhandsvisar kommande funktioner.
+          </SectionHeading>
+
+          <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+            <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+              <div className="flex items-center justify-between">
+                <span className="eyebrow">Steg 1 · Idé</span>
+                <Badge tone="positive">
+                  <Check className="size-3" aria-hidden /> Stöd visat
+                </Badge>
+              </div>
+              <div className="flex flex-col gap-1">
+                <h3 className="text-lg font-semibold">{ex.name}</h3>
+                <span className="text-sm text-ink-muted">{ex.organization}</span>
+              </div>
+              <p className="text-sm leading-relaxed">{ex.pitch}</p>
+              <ul className="grid grid-cols-3 gap-3 border-t border-line pt-4 text-sm">
+                <li className="flex flex-col gap-1">
+                  <Heart className="size-4 text-forest-700" aria-hidden />
+                  <span className="tabular font-semibold">{ex.likes}</span>
+                  <span className="text-xs text-ink-muted">gillar</span>
+                </li>
+                <li className="flex flex-col gap-1">
+                  <MessageCircle className="size-4 text-forest-700" aria-hidden />
+                  <span className="tabular font-semibold">{ex.comments}</span>
+                  <span className="text-xs text-ink-muted">kommentarer</span>
+                </li>
+                <li className="flex flex-col gap-1">
+                  <Users className="size-4 text-forest-700" aria-hidden />
+                  <span className="tabular font-semibold">{ex.volunteers}</span>
+                  <span className="text-xs text-ink-muted">vill hjälpa till</span>
+                </li>
+              </ul>
+              <blockquote className="rounded-md bg-sand-100 p-4 text-sm leading-relaxed text-ink-muted">
+                ”Äntligen! Mina barn åker där varje dag men vi måste gå hem när det blir mörkt.” <span className="text-ink-subtle">· Förälder i Backa</span>
+              </blockquote>
+            </article>
+
+            <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+              <div className="flex items-center justify-between">
+                <span className="eyebrow">Steg 2 · Projektplan</span>
+                <Badge tone="warning">Pågår</Badge>
+              </div>
+              <h3 className="font-semibold">Offerter</h3>
+              <ul className="flex flex-col divide-y divide-line text-sm">
+                {ex.quotes.map((q) => (
+                  <li key={q.id} className="flex items-start justify-between gap-4 py-3">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="flex items-center gap-2 font-medium">
+                        {q.supplier}
+                        {q.chosen ? <Badge tone="forest">Vald</Badge> : <Badge tone="neutral">Ej vald</Badge>}
+                      </span>
+                      <span className="text-xs text-ink-muted">{q.scope}</span>
+                    </div>
+                    <span className={cn("tabular", !q.chosen && "text-ink-subtle line-through")}>{formatSek(q.amountOre)}</span>
+                  </li>
+                ))}
+                {ex.otherCosts.map((o) => (
+                  <li key={o.id} className="flex justify-between gap-4 py-3">
+                    <span>{o.label}</span>
+                    <span className="tabular">{formatSek(o.amountOre)}</span>
+                  </li>
+                ))}
+              </ul>
+              <dl className="flex flex-col gap-1.5 rounded-md bg-forest-50 p-4 text-sm">
+                <div className="flex justify-between">
+                  <dt>Budget, blir grundnivån</dt>
+                  <dd className="tabular font-semibold">{formatSek(budget.netOre)}</dd>
+                </div>
+                <div className="flex justify-between text-ink-muted">
+                  <dt>Avtrycks avgift, 5 %</dt>
+                  <dd className="tabular">{formatSek(budget.feeOre)}</dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt>Att samla in</dt>
+                  <dd className="tabular font-semibold">{formatSek(budget.grossOre)}</dd>
+                </div>
+              </dl>
+            </article>
+          </div>
+        </section>
+
+        <section className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <SectionHeading eyebrow="Fler som kan bidra" title="Firmorna som lämnat offert bjuds in">
+            När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta.
+            Det påverkar inte vem som får uppdraget.
+          </SectionHeading>
+          <figure className="overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
+            <div className="flex flex-col gap-1 border-b border-line bg-sand-50 px-5 py-3 text-xs text-ink-muted">
+              <span className="flex items-center gap-2 font-medium text-ink">
+                <Mail className="size-3.5" aria-hidden /> Förhandsvisning
+              </span>
+              <span>Från: Avtryck för {ex.organization}</span>
+              <span>Till: Ljusverket Väst AB</span>
+              <span className="text-ink">Ämne: Ni har lämnat offert på {ex.name}. Vill ni också vara med och finansiera?</span>
+            </div>
+            <div className="flex flex-col gap-3 p-5 text-sm leading-relaxed">
+              <p>Hej!</p>
+              <p>
+                Tack för er offert till {ex.organization}. Nu startar insamlingen för {ex.name}, och som en av dem som lämnat offert vill vi ge er
+                chansen att vara med som partner.
+              </p>
+              <p>
+                Som partner syns ert namn på projektsidan och på plaketten vid backen, och ni får färdiga inlägg för sociala medier när belysningen
+                tänds. Ni kan bidra med pengar eller med en del av arbetet.
+              </p>
+              <p className="text-xs text-ink-muted">Erbjudandet går till alla som lämnat offert och påverkar inte valet av leverantör.</p>
+              <span className="inline-flex items-center gap-2 self-start rounded-md bg-forest-800 px-4 py-2 text-white" aria-hidden>
+                Se projektet och partnernivåerna <ArrowRight className="size-4" />
+              </span>
+            </div>
+          </figure>
+        </section>
+
+        <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
+          <h2 className="text-2xl font-semibold tracking-tight">Steg 3 och 4 finns redan</h2>
+          <p className="max-w-2xl leading-relaxed text-white/80">
+            Finansiering och genomförande fungerar redan i plattformen. Se hur det ser ut för {main.name}, eller sök finansiering för ett eget projekt.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={`/projekt/${main.slug}`}
+              className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-medium text-forest-900 hover:bg-sand-50"
+            >
+              Se ett projekt i finansiering <ArrowRight className="size-4" />
+            </Link>
+            <Button variant="inverted" onClick={apply} className="border border-white/40 bg-transparent text-white hover:bg-white/10">
+              Sök finansiering
+            </Button>
+          </div>
+        </section>
+      </Container>
+    </div>
+  );
+}
