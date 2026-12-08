@@ -7,7 +7,7 @@
 4. **Bredd** – projektansökan, admingranskning, profiler, under- och överfinansiering som scenarier. *(klar)*
 5. **Polering** – tillgänglighet (WCAG AA), visuell granskning på desktop, genrep och demomanus. *(klar)* Mobilvyn skjuts upp.
 
-## Nästa fas: demon som säljer (förslag, väntar på PO:s godkännande)
+## Nästa fas: demon som säljer (godkänd av PO 8 december)
 
 Målet är en professionell demo som säljer idén till föreningar, företag och investerare, inte en produktionsklar plattform. Ett område i taget, med visuell granskning innan nästa.
 
@@ -19,6 +19,8 @@ Målet är en professionell demo som säljer idén till föreningar, företag oc
 6. **Nyttan för initiativtagaren** – det här slipper ni, kalkylator för avgiften, portal som visar att information återanvänds.
 7. **Investerarvyn** – via demoläget, byggd efter investerarpresentationen, utan påhittade prognoser.
 8. **Demoflöden och mobil.**
+
+Beslut: guiden är en enda kedja. Foton väntar. Grafisk profil och logotyp tas fram av PO och byts in senare. Bakom kulisserna är öppen för alla. Kalkylatorn använder investerarpresentationens exempel som ändringsbart förval. Fler intäktsströmmar visas som ej verifierade möjligheter, utan belopp.
 
 Väntar medvetet: riktiga betalningar, inloggning, ekonomihantering, avancerad admin, automatiserad materialproduktion, externa integrationer.
 
