@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { FundingBar } from "@/components/project/funding-bar";
 import { ProjectCard } from "@/components/project/project-card";
-import { ProjectVisual } from "@/components/project/project-visual";
 import { ButtonLink } from "@/components/ui/button";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
@@ -55,7 +54,12 @@ export default function HomePage() {
               </ButtonLink>
             </div>
           </div>
-          <ProjectVisual image={main.image} categoryId={main.categoryId} className="aspect-[4/3] w-full rounded-lg" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/material/film.webp"
+            alt="Glada barn i västar springer på en fotbollsplan i kvällssol medan ledare applåderar"
+            className="aspect-[4/3] w-full rounded-lg object-cover"
+          />
         </Container>
       </section>
 
