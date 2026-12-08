@@ -7,6 +7,21 @@
 4. **Bredd** – projektansökan, admingranskning, profiler, under- och överfinansiering som scenarier. *(klar)*
 5. **Polering** – tillgänglighet (WCAG AA), visuell granskning på desktop, genrep och demomanus. *(klar)* Mobilvyn skjuts upp.
 
+## Nästa fas: demon som säljer (förslag, väntar på PO:s godkännande)
+
+Målet är en professionell demo som säljer idén till föreningar, företag och investerare, inte en produktionsklar plattform. Ett område i taget, med visuell granskning innan nästa.
+
+1. **Visuell grund och varumärke** – logotyp, typografi, foton för alla projekt, fast meny, gemensamma komponenter och grafer.
+2. **Startsidan** – säljer hela idén för båda sidor, med genomförda projekt som bevis.
+3. **Företagets upplevelse** – dashboard med grafer och karta, employer branding och hållbarhetsrapport, ett andra demoföretag, offentlig profil att länka till.
+4. **Marknadsföringsbiblioteket** – materialet i miljö, årlig impact report, pressmaterial, partnermärke, före och efter.
+5. **Genomförda projekt som referenscase** – berättelsen från idé till resultat.
+6. **Nyttan för initiativtagaren** – det här slipper ni, kalkylator för avgiften, portal som visar att information återanvänds.
+7. **Investerarvyn** – via demoläget, byggd efter investerarpresentationen, utan påhittade prognoser.
+8. **Demoflöden och mobil.**
+
+Väntar medvetet: riktiga betalningar, inloggning, ekonomihantering, avancerad admin, automatiserad materialproduktion, externa integrationer.
+
 Efter demon: riktig databas (PostgreSQL) och inloggning, kartvy, matchning, partnerstatus, betalpartner.
 
 ## Backlogg
