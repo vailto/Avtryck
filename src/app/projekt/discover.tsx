@@ -17,7 +17,7 @@ type Sort = "recommended" | "newest" | "ending" | "largest";
 const statusTabs: { id: StatusFilter; label: string }[] = [
   { id: "all", label: "Alla" },
   { id: "open", label: "Pågående insamling" },
-  { id: "almost", label: "Nästan fullfinansierade" },
+  { id: "almost", label: "Nära grundnivån" },
   { id: "completed", label: "Genomförda" },
   { id: "upcoming", label: "Kommande" },
 ];
@@ -108,7 +108,7 @@ export function Discover() {
               <label className="flex items-center gap-2">
                 <span className="sr-only">Sortering</span>
                 <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm md:w-52">
-                  <option value="recommended">{company ? `Rekommenderat för ${company.name}` : "Rekommenderat"}</option>
+                  <option value="recommended">{company ? "Rekommenderat för er" : "Rekommenderat"}</option>
                   <option value="ending">Minst tid kvar</option>
                   <option value="newest">Nyast</option>
                   <option value="largest">Störst insamlat</option>

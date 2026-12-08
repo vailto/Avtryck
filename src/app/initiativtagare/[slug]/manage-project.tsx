@@ -107,7 +107,7 @@ function Manage({ slug }: { slug: string }) {
             </dl>
           </Panel>
           <Panel title={`Sponsorer (${sponsors.length})`}>
-            <ul className="flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
+            <ul tabIndex={0} aria-label="Sponsorer" className="flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
               {sponsors.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <TierMark tone={project.tiers.find((t) => t.id === s.tierId)!.tone} name={s.company.name} className="font-normal" />

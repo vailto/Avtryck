@@ -136,7 +136,7 @@ function Content({ slug }: { slug: string }) {
             {physical && (
               <div className="flex flex-col gap-2 rounded-lg bg-sand-100 p-10">
                 <FramedCertificate data={cert} origin={origin} />
-                <span className="mt-4 text-xs text-ink-subtle">Tryckt diplom i ram, 40 × 30 cm. Skickas till er reception.</span>
+                <span className="mt-4 text-xs text-ink-muted">Tryckt diplom i ram, 40 × 30 cm. Skickas till er reception.</span>
               </div>
             )}
           </div>

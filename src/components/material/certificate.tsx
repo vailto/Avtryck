@@ -12,7 +12,7 @@ export function Certificate({ data, origin, className }: { data: CertificateData
       <div className="flex h-full flex-col border border-[#c9b98f] p-[5%]">
         <div className="flex items-start justify-between">
           <Logo className="origin-top-left scale-[0.6] @md:scale-90" />
-          <span className="font-serif text-[clamp(6px,2.2cqw,13px)] tracking-[0.2em] text-[#8a7647] uppercase">Projektdiplom</span>
+          <span className="font-serif text-[clamp(6px,2.2cqw,13px)] tracking-[0.2em] text-[#75642f] uppercase">Projektdiplom</span>
         </div>
         <div className="flex flex-1 flex-col items-center justify-center gap-[3%] text-center">
           <span className="text-[clamp(6px,2cqw,12px)] tracking-[0.18em] text-ink-muted uppercase">Detta diplom tilldelas</span>

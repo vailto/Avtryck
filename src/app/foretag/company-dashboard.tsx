@@ -94,9 +94,9 @@ export function CompanyDashboard() {
           {d.impact.length === 0 ? (
             <EmptyState title="Inga resultat ännu">Resultaten visas här när era projekt börjar rapportera.</EmptyState>
           ) : (
-            <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {d.impact.map((m) => (
-                <div key={`${m.key}-${m.unit}`} className="flex flex-col gap-1 bg-surface p-5">
+                <div key={`${m.key}-${m.unit}`} className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-5">
                   <span className="tabular text-3xl font-semibold tracking-tight">
                     {formatNumber(m.attributed)} <span className="text-base font-normal text-ink-muted">{m.unit}</span>
                   </span>

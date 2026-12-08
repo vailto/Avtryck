@@ -88,7 +88,11 @@ export default function HomePage() {
               <div className="grid grid-cols-3 gap-4 border-t border-line pt-5">
                 <Stat value={mainSummary.sponsorCount} label="Företag" />
                 <Stat value={mainSummary.funding.daysLeft} label="Dagar kvar" />
-                <Stat value={formatSekCompact(mainSummary.funding.netOre)} label="Netto till projektet" />
+                {mainSummary.funding.remainingToGoalOre > 0 ? (
+                  <Stat value={formatSekCompact(mainSummary.funding.remainingToGoalOre)} label="Kvar till grundnivån" />
+                ) : (
+                  <Stat value="Nådd" label="Grundnivån" />
+                )}
               </div>
               <div className="flex flex-col gap-2">
                 <span className="text-xs text-ink-muted">Största sponsorer</span>

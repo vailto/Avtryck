@@ -152,7 +152,7 @@ export function DemoPanel() {
                 {sc.label}
               </button>
             ))}
-            <p className="pt-1 text-xs text-white/50">Demodatum: {formatDate(today)}</p>
+            <p className="pt-1 text-xs text-white/60">Demodatum: {formatDate(today)}</p>
           </div>
 
           <Button
@@ -167,7 +167,7 @@ export function DemoPanel() {
             <RotateCcw /> Återställ demo
           </Button>
           {notice && <p role="status" className="mt-3 text-xs text-white">{notice}</p>}
-          <p className="mt-4 text-xs leading-relaxed text-white/40">All data är fiktiv. Ändringar sparas bara i den här webbläsaren.</p>
+          <p className="mt-4 text-xs leading-relaxed text-white/60">All data är fiktiv. Ändringar sparas bara i den här webbläsaren.</p>
         </section>
       )}
       <button

@@ -24,3 +24,5 @@
 | 2026-12-08 | Finansiering i nivåer: grundnivån är allt eller inget, utbyggnadsnivåer ovanpå, procent räknas mot högsta nivån och insamlingen får gå över den. Tak tas bort. Föreningen kan lägga till nivåer under insamlingen | PO, med Kickstarter som förebild |
 | 2026-12-08 | Återbetalning av överskott och erbjudande att flytta det till liknande projekt väntar | PO: avvakta så länge |
 | 2026-12-08 | Huvudprojektets grundnivå är 1,2 mnkr netto (belysning 1,3 mnkr, komplett 1,45 mnkr) så att Nordviks Main Partner-sponsring gör att projektet blir av | Det starkaste ögonblicket i säljdemon |
+| 2026-12-08 | Mobilvyn skjuts upp; demon visas på dator | PO: kan lösas senare |
+| 2026-12-08 | Mörkare färger för diskret text (#696e69) och varning (#8f5a16) samt diplomets guld (#75642f) | Alla sidor klarar WCAG AA-kontrast enligt axe |
