@@ -5,6 +5,7 @@
 import { activeSponsorships, fundingSnapshot, fundingTargets, type FundingSnapshot } from "@/domain/funding";
 import { companyImpact, companyTotals, currentMetricValues } from "@/domain/impact";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
+import { platformFee } from "@/domain/money";
 
 export function projectById(d: Dataset, id: string): Project | undefined {
   return d.projects.find((p) => p.id === id);
@@ -217,5 +218,21 @@ export function companyProfile(d: Dataset, slug: string, now: string) {
     completedCount: rows.filter((r) => r.summary.project.completedAt).length,
     municipalities: new Set(rows.map((r) => r.summary.project.location.municipality)).size,
     impact: overview.impact,
+  };
+}
+
+/** Nyckeltal för affärsmodellen: avgifter, partnerskap och spridning. */
+export function businessStats(d: Dataset, now: string) {
+  const stats = platformStats(d, now);
+  const feeEarnedOre = d.transactions.filter((t) => t.type === "platform_fee").reduce((sum, t) => sum + t.amountOre, 0);
+  const partnerships = activeSponsorships(d.sponsorships, d.transactions).length;
+  const updates = d.events.filter((e) => e.type === "update").length;
+  return {
+    ...stats,
+    /** Avgift på allt som utlovats, alltså vad plattformen tjänar när insamlingarna stängs. */
+    feeOnCommittedOre: platformFee(stats.committedOre),
+    feeEarnedOre,
+    partnerships,
+    updates,
   };
 }

@@ -32,10 +32,13 @@ interface DemoState {
   seq: number;
   /** Besökaren har sett välkomstvyn. */
   welcomed: boolean;
+  /** Vald rundtur i guiden, om den inte följer rollen (t.ex. investerarvisningen). */
+  tourId: string | null;
   /** Guiden är utfälld (sparas inte). */
   guideOpen: boolean;
   setPersona: (persona: Persona) => void;
   setWelcomed: (welcomed: boolean) => void;
+  setTourId: (tourId: string | null) => void;
   setGuideOpen: (open: boolean) => void;
   sponsor: (projectId: string, tierId: string) => Result;
   publishUpdate: (projectId: string, title: string, body: string) => Result;
@@ -123,9 +126,11 @@ export const useDemo = create<DemoState>()(
       return {
       ...initialState(),
       welcomed: false,
+      tourId: null,
       guideOpen: false,
       setPersona: (persona) => set({ persona }),
       setWelcomed: (welcomed) => set({ welcomed }),
+      setTourId: (tourId) => set({ tourId }),
       setGuideOpen: (guideOpen) => set({ guideOpen }),
       sponsor: (projectId, tierId) => {
         const { persona } = get();
@@ -253,7 +258,7 @@ export const useDemo = create<DemoState>()(
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       migrate: () => initialState(),
-      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq, welcomed: s.welcomed }),
+      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq, welcomed: s.welcomed, tourId: s.tourId }),
     },
   ),
 );

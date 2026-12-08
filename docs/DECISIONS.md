@@ -27,3 +27,4 @@
 | 2026-12-08 | Mobilvyn skjuts upp; demon visas på dator | PO: kan lösas senare |
 | 2026-12-08 | Mörkare färger för diskret text (#696e69) och varning (#8f5a16) samt diplomets guld (#75642f) | Alla sidor klarar WCAG AA-kontrast enligt axe |
 | 2026-12-08 | Demon ska stå på egen hand som en demo av plattformen, inte som ett säljmanus. Välkomstvy med val av perspektiv, en guide per roll och nedtonade demoverktyg (rollbyte ser ut som ett konto, händelser ligger under "Spela upp händelser") | PO: den som får länken ska kunna utforska själv, och det ska kännas som den riktiga tjänsten |
+| 2026-12-08 | Investerarrundtur i guiden och sidan `/bakom-kulisserna` med affärsmodell, spridningsloop, förtroende och vägen framåt (manuellt först, referensprojekt, automatisera). Rollen byts automatiskt i varje steg | PO: investerare ska se både föreningens och företagets flöde och det som sker bakom kulisserna |

@@ -1,0 +1,176 @@
+"use client";
+
+import { ArrowRight, Award, Building2, FileText, HeartHandshake, Megaphone, QrCode, Repeat, Share2, ShieldCheck } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Container } from "@/components/layout/container";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { Stat } from "@/components/ui/stat";
+import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
+import { businessStats, projectById, projectSummary } from "@/data/selectors";
+import { useDemo, useDemoHydration } from "@/data/store";
+import { formatSek, formatSekCompact, platformFee } from "@/domain/money";
+
+/** Spridningsloopen: varje projekt marknadsför Avtryck från två håll. */
+const loop = [
+  { icon: HeartHandshake, title: "Föreningen delar sin insamling", body: "Projektsidan delas i föreningens kanaler, med medlemmar, föräldrar och lokalpress. Varje länk leder till Avtryck." },
+  { icon: Building2, title: "Företagen backar och berättar", body: "Partners får färdiga inlägg för LinkedIn och en publik partnerprofil. Deras nätverk ser Avtryck." },
+  { icon: QrCode, title: "Plaketten står kvar på plats", body: "Plaketten vid den färdiga anläggningen har en QR-kod till projektet. Den marknadsför i många år." },
+  { icon: Award, title: "Resultaten blir referenser", body: "Slutrapporter och mätbara resultat blir case som övertygar nästa förening och nästa företag." },
+];
+
+const revenue = [
+  { title: "Avgift på insamlade pengar", body: "5 % av allt som samlas in. Avgiften syns öppet i varje budget och tas bara ut när grundnivån nås.", status: "I demon" },
+  { title: "Marknadsföring för föreningar", body: "Föreningen kan köpa till marknadsföring av sitt projekt för att nå fler sponsorer. Reklamen bär Avtrycks namn.", status: "Planerat" },
+  { title: "Sponsorpaket för företag", body: "Paket med extra synlighet, fler material och flera projekt per år. Företaget betalar för sin synlighet och sprider samtidigt Avtryck.", status: "Planerat" },
+];
+
+const roadmap = [
+  { title: "Demo av plattformen", body: "Den här demon visar hela flödet från ansökan till slutrapport." },
+  { title: "De första föreningarna", body: "Vi tar in några initiativtagare och hjälper dem igång, med mer handpåläggning i början." },
+  { title: "Matcha sponsorer för hand", body: "Vi hjälper föreningarna att hitta företag. Varje lyckad matchning lär oss vad som fungerar." },
+  { title: "Referensprojekt", body: "Genomförda projekt med dokumenterade resultat blir vår starkaste marknadsföring." },
+  { title: "Automatisera och skala", body: "Matchning, granskning och material automatiseras steg för steg medan plattformen växer." },
+];
+
+const trust = [
+  { icon: ShieldCheck, title: "Granskning före publicering", body: "Elva kontrollpunkter innan ett projekt får samla in pengar." },
+  { icon: Repeat, title: "Allt eller inget", body: "Når projektet inte grundnivån dras inga pengar. Ingen sponsor betalar för ett halvt projekt." },
+  { icon: FileText, title: "Öppen budget och rapportering", body: "Budget, avgift, uppdateringar och resultat syns för alla partners." },
+];
+
+export function BehindTheScenes() {
+  const hydrated = useDemoHydration();
+  const dataset = useDemo((s) => s.dataset);
+  const today = useDemo((s) => s.today);
+  const { setPersona, setTourId, setGuideOpen } = useDemo();
+  const router = useRouter();
+  const stats = businessStats(dataset, today);
+  const main = projectById(dataset, MAIN_PROJECT_ID)!;
+  const mainFunding = projectSummary(dataset, main, today).funding;
+
+  return (
+    <div className={hydrated ? "" : "opacity-0"}>
+      <section className="border-b border-line">
+        <Container className="flex flex-col gap-6 py-16 md:py-20">
+          <span className="eyebrow">Bakom kulisserna</span>
+          <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">
+            Varje projekt finansierar plattformen och marknadsför den.
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
+            Avtryck tjänar pengar när föreningar får sina projekt finansierade. Samtidigt sprider varje projekt Avtryck vidare, både genom föreningen och
+            genom företagen som backar det.
+          </p>
+        </Container>
+      </section>
+
+      <section aria-label="Plattformen i siffror" className="border-b border-line bg-surface">
+        <Container className="grid grid-cols-2 gap-8 py-10 md:grid-cols-5">
+          <Stat value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
+          <Stat value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det" hint="5 % när insamlingarna stängs" />
+          <Stat value={stats.partnerships} label="Partnerskap" />
+          <Stat value={stats.backingCompanies} label="Backande företag" />
+          <Stat value={stats.updates} label="Uppdateringar till partners" />
+        </Container>
+      </section>
+
+      <Container className="flex flex-col gap-20 py-16">
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Affärsmodellen" title="Tre intäkter, alla kopplade till verklig nytta">
+            Grunden är avgiften på insamlade pengar. Ovanpå den kommer betald synlighet, och den synligheten marknadsför också Avtryck.
+          </SectionHeading>
+          <div className="grid gap-4 md:grid-cols-3">
+            {revenue.map((r) => (
+              <article key={r.title} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6">
+                <Badge tone={r.status === "I demon" ? "forest" : "outline"} className="self-start">
+                  {r.status}
+                </Badge>
+                <h3 className="font-semibold">{r.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{r.body}</p>
+              </article>
+            ))}
+          </div>
+          <p className="rounded-lg bg-sand-100 p-5 text-sm leading-relaxed">
+            <span className="font-medium">Exempel:</span> {main.name} har fått {formatSek(mainFunding.committedOre)} utlovat. Det ger Avtryck{" "}
+            {formatSek(platformFee(mainFunding.committedOre))} i avgift när insamlingen stängs, och föreningen får resten.
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Spridningen" title="Varje projekt marknadsför Avtryck från två håll">
+            Föreningen och företagen har båda skäl att berätta om projektet. Allt material de delar kommer från plattformen och leder tillbaka till den.
+          </SectionHeading>
+          <ol className="grid gap-4 md:grid-cols-4">
+            {loop.map((step, i) => (
+              <li key={step.title} className="relative flex flex-col gap-3 rounded-lg border border-line bg-surface p-6">
+                <span className="flex items-center justify-between text-forest-700">
+                  <step.icon className="size-5" aria-hidden />
+                  <span className="text-xs text-ink-subtle tabular-nums">{i + 1} / 4</span>
+                </span>
+                <h3 className="font-semibold">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/foretag/material" variant="secondary">
+              <Share2 /> Se materialet företagen får
+            </ButtonLink>
+            <ButtonLink href={`/projekt/${main.slug}`} variant="secondary">
+              <Megaphone /> Se en projektsida
+            </ButtonLink>
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Förtroende" title="Därför vågar företag och föreningar använda Avtryck" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {trust.map((t) => (
+              <article key={t.title} className="flex gap-4 rounded-lg border border-line bg-surface p-6">
+                <t.icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-semibold">{t.title}</h3>
+                  <p className="text-sm leading-relaxed text-ink-muted">{t.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Vägen framåt" title="Från handpåläggning till skala">
+            Vi börjar manuellt för att få in referensprojekt, använder dem för att sprida plattformen och automatiserar medan vi växer.
+          </SectionHeading>
+          <ol className="grid gap-4 md:grid-cols-5">
+            {roadmap.map((step, i) => (
+              <li key={step.title} className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4">
+                <span className="text-xs text-ink-subtle tabular-nums">Steg {i + 1}</span>
+                <h3 className="font-semibold">{step.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
+          <h2 className="text-2xl font-semibold tracking-tight">Se det i praktiken</h2>
+          <p className="max-w-2xl leading-relaxed text-white/80">
+            Guiden tar dig genom plattformen från både föreningens och företagets håll, från ansökan till färdigt material.
+          </p>
+          <Button
+            variant="inverted"
+            onClick={() => {
+              setPersona({ role: "initiator", organizationId: "o-kvarnbacken" });
+              setTourId("investor");
+              setGuideOpen(true);
+              router.push("/initiativtagare/ansok");
+            }}
+          >
+            Börja med föreningens ansökan <ArrowRight />
+          </Button>
+        </section>
+      </Container>
+    </div>
+  );
+}

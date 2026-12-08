@@ -2,7 +2,7 @@
 
 import { ChevronDown, Compass, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { exampleApplication } from "@/data/application";
@@ -21,8 +21,9 @@ import { WelcomeDialog } from "./welcome-dialog";
 export function DemoPanel() {
   const hydrated = useDemoHydration();
   const pathname = usePathname();
+  const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
-  const { dataset, persona, today, guideOpen, setPersona, setGuideOpen, setWelcomed, reset } = useDemo();
+  const { dataset, persona, today, guideOpen, tourId, setPersona, setGuideOpen, setWelcomed, setTourId, reset } = useDemo();
   const store = useDemo.getState;
   const scenarios = [
     {
@@ -81,7 +82,9 @@ export function DemoPanel() {
     window.setTimeout(() => setNotice(null), 4000);
   };
 
-  const tour = tours(dataset).find((t) => t.id === persona.role);
+  const allTours = tours(dataset);
+  const tour = allTours.find((t) => t.id === tourId) ?? allTours.find((t) => t.id === persona.role);
+  const investor = tour?.id === "investor";
   const toggle = () => setGuideOpen(!guideOpen);
 
   return (
@@ -96,12 +99,23 @@ export function DemoPanel() {
           </header>
 
           <label className="mb-5 flex flex-col gap-1.5">
-            <span className="text-xs text-ink-muted">Du ser plattformen som</span>
+            <span className="text-xs text-ink-muted">Rundtur</span>
             <select
               className="rounded-md border border-line bg-surface px-2.5 py-2"
-              value={JSON.stringify(persona)}
-              onChange={(e) => setPersona(JSON.parse(e.target.value) as Persona)}
+              value={investor ? "investor" : JSON.stringify(persona)}
+              onChange={(e) => {
+                if (e.target.value === "investor") {
+                  const t = allTours.find((x) => x.id === "investor")!;
+                  setTourId("investor");
+                  setPersona(t.persona);
+                  router.push(t.steps[0].href);
+                  return;
+                }
+                setTourId(null);
+                setPersona(JSON.parse(e.target.value) as Persona);
+              }}
             >
+              <option value="investor">Investerare</option>
               {personas.map((p) => (
                 <option key={JSON.stringify(p)} value={JSON.stringify(p)}>
                   {personaName(dataset, p)}
@@ -120,6 +134,7 @@ export function DemoPanel() {
             </select>
           </label>
 
+          {investor && <p className="-mt-2 mb-3 text-xs text-ink-muted">Du ser nu plattformen som {personaName(dataset, persona)}. Rollen byts automatiskt i varje steg.</p>}
           {tour && (
             <ol className="mb-5 flex flex-col gap-1">
               {tour.steps.map((step, i) => {
@@ -128,6 +143,7 @@ export function DemoPanel() {
                   <li key={step.title}>
                     <Link
                       href={step.href}
+                      onClick={() => step.persona && setPersona(step.persona)}
                       aria-current={here ? "page" : undefined}
                       className={cn("flex gap-3 rounded-md p-2 hover:bg-sand-100", here && "bg-sand-100")}
                     >

@@ -4,18 +4,18 @@ import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@/components/ui/dialog";
 import { useDemo, useDemoHydration } from "@/data/store";
-import { personaIcon } from "./persona-label";
-import { tours, type Tour } from "./tours";
+import { tourIcons, tours, type Tour } from "./tours";
 
 /** Visas vid första besöket: förklarar Avtryck och låter besökaren välja perspektiv. */
 export function WelcomeDialog() {
   const hydrated = useDemoHydration();
   const router = useRouter();
-  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen } = useDemo();
+  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen, setTourId } = useDemo();
   if (!hydrated) return null;
 
   const start = (tour: Tour) => {
     setPersona(tour.persona);
+    setTourId(tour.id);
     setWelcomed(true);
     setGuideOpen(true);
     router.push(tour.steps[0].href);
@@ -29,7 +29,7 @@ export function WelcomeDialog() {
       </p>
       <ul className="flex flex-col gap-2">
         {tours(dataset).map((tour) => {
-          const Icon = personaIcon[tour.id];
+          const Icon = tourIcons[tour.icon];
           return (
             <li key={tour.id}>
               <button
