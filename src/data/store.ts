@@ -30,7 +30,13 @@ interface DemoState {
   today: string;
   /** Räknare för id:n som skapas under demon. */
   seq: number;
+  /** Besökaren har sett välkomstvyn. */
+  welcomed: boolean;
+  /** Guiden är utfälld (sparas inte). */
+  guideOpen: boolean;
   setPersona: (persona: Persona) => void;
+  setWelcomed: (welcomed: boolean) => void;
+  setGuideOpen: (open: boolean) => void;
   sponsor: (projectId: string, tierId: string) => Result;
   publishUpdate: (projectId: string, title: string, body: string) => Result;
   closeFunding: (projectId: string) => Result;
@@ -116,7 +122,11 @@ export const useDemo = create<DemoState>()(
       };
       return {
       ...initialState(),
+      welcomed: false,
+      guideOpen: false,
       setPersona: (persona) => set({ persona }),
+      setWelcomed: (welcomed) => set({ welcomed }),
+      setGuideOpen: (guideOpen) => set({ guideOpen }),
       sponsor: (projectId, tierId) => {
         const { persona } = get();
         if (persona.role !== "company") return { ok: false, message: "Välj ett företag för att backa projektet." };
@@ -243,7 +253,7 @@ export const useDemo = create<DemoState>()(
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       migrate: () => initialState(),
-      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq }),
+      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq, welcomed: s.welcomed }),
     },
   ),
 );

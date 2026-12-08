@@ -15,7 +15,7 @@ pnpm test       # affärslogik och demodata
 pnpm build
 ```
 
-Ingen databas, inga API-nycklar. Använd knappen **Demoläge** nere till höger för att byta roll, köra scenarier och återställa demon.
+Ingen databas, inga API-nycklar. Vid första besöket väljer man perspektiv (företag, förening, Avtryck eller besökare). Knappen **Guide** nere till höger visar en rundtur för vald roll, byter roll, spelar upp händelser och återställer allt.
 
 ## Struktur
 

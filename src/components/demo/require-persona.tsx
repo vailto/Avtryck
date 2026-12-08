@@ -32,7 +32,7 @@ export function RequirePersona({
   return (
     <Container className="py-20">
       <EmptyState title={title} action={<Button onClick={() => setPersona(fallback)}>Visa som {name}</Button>}>
-        Du visar demon som en annan roll just nu.
+        Sidan hör till en annan roll än den du utforskar som just nu.
       </EmptyState>
     </Container>
   );

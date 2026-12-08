@@ -1,6 +1,8 @@
 "use client";
 
-import { FlaskConical, RotateCcw, X } from "lucide-react";
+import { ChevronDown, Compass, RotateCcw, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { exampleApplication } from "@/data/application";
@@ -8,17 +10,19 @@ import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { useDemo, useDemoHydration, type Persona } from "@/data/store";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { personaIcon, personaName } from "./persona-label";
+import { personaName } from "./persona-label";
+import { tours } from "./tours";
+import { WelcomeDialog } from "./welcome-dialog";
 
 /**
- * Demoläge: växla roll, kör scenarier och återställ. Hålls visuellt åtskilt från produkten
- * (mörk panel med tydlig etikett) så att det inte kan förväxlas med riktiga funktioner.
+ * Guide: rundtur för vald roll, rollbyte och händelser som spelar upp tiden.
+ * Diskret så att plattformen känns som den riktiga tjänsten.
  */
 export function DemoPanel() {
   const hydrated = useDemoHydration();
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   const [notice, setNotice] = useState<string | null>(null);
-  const { dataset, persona, today, setPersona, reset } = useDemo();
+  const { dataset, persona, today, guideOpen, setPersona, setGuideOpen, setWelcomed, reset } = useDemo();
   const store = useDemo.getState;
   const scenarios = [
     {
@@ -71,112 +75,128 @@ export function DemoPanel() {
     { role: "admin" },
   ];
   const otherCompanies = dataset.companies.filter((c) => c.id !== MAIN_COMPANY_ID);
-  const isActive = (p: Persona) => JSON.stringify(p) === JSON.stringify(persona);
 
   const flash = (msg: string) => {
     setNotice(msg);
     window.setTimeout(() => setNotice(null), 4000);
   };
 
+  const tour = tours(dataset).find((t) => t.id === persona.role);
+  const toggle = () => setGuideOpen(!guideOpen);
+
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 print:hidden">
-      {open && (
-        <section aria-label="Demoläge" className="max-h-[calc(100dvh-6rem)] w-80 overflow-y-auto rounded-lg bg-ink p-5 text-sm text-white/80 shadow-soft">
+      {guideOpen && (
+        <section aria-label="Guide" className="max-h-[calc(100dvh-6rem)] w-80 overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-soft">
           <header className="mb-4 flex items-center justify-between">
-            <span className="eyebrow text-white/60!">Demoläge</span>
-            <button onClick={() => setOpen(false)} aria-label="Stäng demopanelen" className="rounded p-1 hover:bg-white/10">
+            <span className="eyebrow">Guide</span>
+            <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="rounded p-1 text-ink-muted hover:bg-sand-100">
               <X className="size-4" />
             </button>
           </header>
 
-          <h3 className="mb-2 font-medium text-white">Visa som</h3>
-          <ul className="mb-3 flex flex-col gap-1">
-            {personas.map((p) => {
-              const Icon = personaIcon[p.role];
-              return (
-                <li key={JSON.stringify(p)}>
-                  <button
-                    onClick={() => setPersona(p)}
-                    className={cn("flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left hover:bg-white/10", isActive(p) && "bg-white/15 text-white")}
-                  >
-                    <Icon className="size-4 opacity-70" aria-hidden />
-                    {personaName(dataset, p)}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
           <label className="mb-5 flex flex-col gap-1.5">
-            <span className="text-xs text-white/60">Annat företag</span>
+            <span className="text-xs text-ink-muted">Du ser plattformen som</span>
             <select
-              className="rounded-md border border-white/15 bg-white/5 px-2.5 py-2 text-white"
-              value={persona.role === "company" && persona.companyId !== MAIN_COMPANY_ID ? persona.companyId : ""}
-              onChange={(e) => e.target.value && setPersona({ role: "company", companyId: e.target.value })}
+              className="rounded-md border border-line bg-surface px-2.5 py-2"
+              value={JSON.stringify(persona)}
+              onChange={(e) => setPersona(JSON.parse(e.target.value) as Persona)}
             >
-              <option value="">Välj företag…</option>
-              {otherCompanies.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
+              {personas.map((p) => (
+                <option key={JSON.stringify(p)} value={JSON.stringify(p)}>
+                  {personaName(dataset, p)}
                 </option>
               ))}
+              <optgroup label="Andra företag">
+                {otherCompanies.map((c) => {
+                  const p: Persona = { role: "company", companyId: c.id };
+                  return (
+                    <option key={c.id} value={JSON.stringify(p)}>
+                      {c.name}
+                    </option>
+                  );
+                })}
+              </optgroup>
             </select>
           </label>
 
-          <h3 className="mb-2 font-medium text-white">Fotbollsprojektet</h3>
-          <div className="mb-5 flex flex-col gap-1.5">
-            {scenarios.map((sc) => (
-              <button
-                key={sc.label}
-                className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"
+          {tour && (
+            <ol className="mb-5 flex flex-col gap-1">
+              {tour.steps.map((step, i) => {
+                const here = pathname === step.href.split("#")[0];
+                return (
+                  <li key={step.title}>
+                    <Link
+                      href={step.href}
+                      aria-current={here ? "page" : undefined}
+                      className={cn("flex gap-3 rounded-md p-2 hover:bg-sand-100", here && "bg-sand-100")}
+                    >
+                      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums", here && "border-ink bg-ink text-white")}>{i + 1}</span>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="font-medium">{step.title}</span>
+                        <span className="text-xs leading-relaxed text-ink-muted">{step.text}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+          <details className="group rounded-md border border-line">
+            <summary className="flex cursor-pointer items-center justify-between px-3 py-2 text-ink-muted hover:text-ink">
+              Spela upp händelser
+              <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="flex flex-col gap-4 border-t border-line p-3">
+              <p className="text-xs leading-relaxed text-ink-muted">Låt tiden gå och se hur plattformen reagerar. Händelserna sparas bara i din webbläsare.</p>
+              {[
+                { title: "Fotbollsprojektet", list: scenarios },
+                { title: "Fler händelser", list: moreScenarios },
+              ].map((group) => (
+                <div key={group.title} className="flex flex-col gap-1.5">
+                  <span className="text-xs font-medium text-ink-muted">{group.title}</span>
+                  {group.list.map((sc) => (
+                    <button
+                      key={sc.label}
+                      className="rounded-md border border-line px-2.5 py-2 text-left hover:bg-sand-100"
+                      onClick={() => {
+                        const res = sc.run();
+                        flash(res.ok ? sc.done : res.message);
+                      }}
+                    >
+                      {sc.label}
+                    </button>
+                  ))}
+                </div>
+              ))}
+              <p className="text-xs text-ink-muted">Datum i demon: {formatDate(today)}</p>
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => {
-                  const res = sc.run();
-                  flash(res.ok ? sc.done : res.message);
+                  reset();
+                  flash("Allt är återställt till ursprungsläget.");
                 }}
               >
-                {sc.label}
-              </button>
-            ))}
-          </div>
-
-          <h3 className="mb-2 font-medium text-white">Fler scenarier</h3>
-          <div className="mb-5 flex flex-col gap-1.5">
-            {moreScenarios.map((sc) => (
-              <button
-                key={sc.label}
-                className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"
-                onClick={() => {
-                  const res = sc.run();
-                  flash(res.ok ? sc.done : res.message);
-                }}
-              >
-                {sc.label}
-              </button>
-            ))}
-            <p className="pt-1 text-xs text-white/60">Demodatum: {formatDate(today)}</p>
-          </div>
-
-          <Button
-            variant="inverted"
-            size="sm"
-            className="w-full"
-            onClick={() => {
-              reset();
-              flash("Demon är återställd till ursprungsläget.");
-            }}
-          >
-            <RotateCcw /> Återställ demo
-          </Button>
-          {notice && <p role="status" className="mt-3 text-xs text-white">{notice}</p>}
-          <p className="mt-4 text-xs leading-relaxed text-white/60">All data är fiktiv. Ändringar sparas bara i den här webbläsaren.</p>
+                <RotateCcw /> Börja om från början
+              </Button>
+            </div>
+          </details>
+          {notice && <p role="status" className="mt-3 text-xs">{notice}</p>}
+          <button onClick={() => setWelcomed(false)} className="mt-4 text-xs text-ink-muted underline hover:text-ink">
+            Visa välkomstvyn igen
+          </button>
         </section>
       )}
       <button
-        onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-white shadow-soft hover:bg-black"
-        aria-expanded={open}
+        onClick={toggle}
+        className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-soft hover:bg-sand-100"
+        aria-expanded={guideOpen}
       >
-        <FlaskConical className="size-4" aria-hidden /> Demoläge
+        <Compass className="size-4" aria-hidden /> Guide
       </button>
+      <WelcomeDialog />
     </div>
   );
 }

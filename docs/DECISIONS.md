@@ -26,3 +26,4 @@
 | 2026-12-08 | Huvudprojektets grundnivå är 1,2 mnkr netto (belysning 1,3 mnkr, komplett 1,45 mnkr) så att Nordviks Main Partner-sponsring gör att projektet blir av | Det starkaste ögonblicket i säljdemon |
 | 2026-12-08 | Mobilvyn skjuts upp; demon visas på dator | PO: kan lösas senare |
 | 2026-12-08 | Mörkare färger för diskret text (#696e69) och varning (#8f5a16) samt diplomets guld (#75642f) | Alla sidor klarar WCAG AA-kontrast enligt axe |
+| 2026-12-08 | Demon ska stå på egen hand som en demo av plattformen, inte som ett säljmanus. Välkomstvy med val av perspektiv, en guide per roll och nedtonade demoverktyg (rollbyte ser ut som ett konto, händelser ligger under "Spela upp händelser") | PO: den som får länken ska kunna utforska själv, och det ska kännas som den riktiga tjänsten |
