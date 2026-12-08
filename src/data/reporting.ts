@@ -1,0 +1,103 @@
+/**
+ * Underlag för företagets hållbarhetsrapport och employer branding. Texterna byggs ur samma
+ * data som översikten, så att siffrorna alltid stämmer överens.
+ */
+import { formatSek, formatSekCompact } from "@/domain/money";
+import type { CategoryId, Dataset } from "@/domain/types";
+import { formatNumber } from "@/lib/format";
+import { companyInsights } from "./selectors";
+
+/** Globala målen som varje område främst bidrar till. Vägledande koppling, inte en certifiering. */
+export const categoryGoals: Record<CategoryId, { number: number; name: string }[]> = {
+  idrott: [{ number: 3, name: "Hälsa och välbefinnande" }, { number: 11, name: "Hållbara städer och samhällen" }],
+  lek: [{ number: 3, name: "Hälsa och välbefinnande" }, { number: 11, name: "Hållbara städer och samhällen" }],
+  natur: [{ number: 15, name: "Ekosystem och biologisk mångfald" }, { number: 3, name: "Hälsa och välbefinnande" }],
+  gemenskap: [{ number: 10, name: "Minskad ojämlikhet" }, { number: 11, name: "Hållbara städer och samhällen" }],
+  utbildning: [{ number: 4, name: "God utbildning för alla" }, { number: 10, name: "Minskad ojämlikhet" }],
+  halsa: [{ number: 3, name: "Hälsa och välbefinnande" }],
+  miljo: [{ number: 15, name: "Ekosystem och biologisk mångfald" }, { number: 13, name: "Bekämpa klimatförändringarna" }],
+};
+
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+function listSv(items: string[]): string {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} och ${items.at(-1)}`;
+}
+
+export function sustainabilityReport(d: Dataset, companyId: string, now: string) {
+  const i = companyInsights(d, companyId, now);
+  const yearRows = i.rows.filter((r) => r.sponsorship.createdAt.startsWith(i.year));
+  const goals = new Map<number, { number: number; name: string; categories: Set<string> }>();
+  for (const c of i.byCategory) {
+    for (const g of categoryGoals[c.categoryId]) {
+      const entry = goals.get(g.number) ?? { ...g, categories: new Set<string>() };
+      entry.categories.add(c.name);
+      goals.set(g.number, entry);
+    }
+  }
+  const municipalities = [...new Set(i.rows.map((r) => r.project.location.municipality))].sort((a, b) => a.localeCompare(b, "sv"));
+  const topImpact = i.impact.slice(0, 3).map((m) => `${lower(m.label)} (${formatNumber(m.attributed)} ${m.unit})`);
+  const summary =
+    `Under ${i.year} finansierade ${i.company.name} ${yearRows.length === 1 ? "ett lokalt samhällsprojekt" : `${yearRows.length} lokala samhällsprojekt`} via Avtryck med totalt ${formatSek(i.thisYearOre)}. ` +
+    `Sedan starten har företaget backat ${i.projectCount} projekt drivna av ${i.organizationCount} föreningar i ${listSv(municipalities)}, varav ${i.completed} är genomförda. ` +
+    (topImpact.length ? `Företagets andel av de rapporterade resultaten omfattar bland annat ${listSv(topImpact)}.` : "Resultaten rapporteras när projekten är genomförda.");
+  return {
+    ...i,
+    yearRows,
+    municipalityNames: municipalities,
+    goals: [...goals.values()].sort((a, b) => a.number - b.number).map((g) => ({ ...g, categories: [...g.categories] })),
+    summary,
+  };
+}
+
+export function employerBranding(d: Dataset, companyId: string, now: string) {
+  const i = companyInsights(d, companyId, now);
+  const name = i.company.name;
+  const areas = listSv(i.byCategory.slice(0, 3).map((c) => lower(c.name)));
+  const latest = i.rows.filter((r) => r.project.completedAt).sort((a, b) => b.project.completedAt!.localeCompare(a.project.completedAt!))[0];
+  const ongoing = i.rows.find((r) => !r.project.completedAt && r.project.executionStatus !== "cancelled");
+  const impact = i.impact[0];
+  const impactLine = impact ? ` Vår andel av resultaten hittills: ${lower(impact.label)}, ${formatNumber(impact.attributed)} ${impact.unit}.` : "";
+
+  return {
+    insights: i,
+    texts: [
+      {
+        id: "karriar",
+        channel: "Karriärsidan",
+        title: "Vi bygger mer än vår egen verksamhet",
+        body:
+          `På ${name} vill vi att orterna där vi verkar ska vara bra platser att växa upp, bo och arbeta på. ` +
+          `Därför finansierar vi lokala projekt som föreningar driver, inom ${areas}. ` +
+          `Hittills har vi backat ${i.projectCount} projekt i ${i.municipalities} kommuner, och ${i.completed} av dem är redan genomförda.${impactLine}`,
+      },
+      {
+        id: "intranat",
+        channel: "Intranätet",
+        title: latest ? `Nu står ${latest.project.name} klart` : "Våra samhällsprojekt",
+        body: latest
+          ? `${latest.project.name} är invigt, och vi är med som ${latest.tier.name}. ${latest.project.shortDescription} ` +
+            (ongoing ? `Nästa projekt på tur är ${ongoing.project.name} i ${ongoing.project.location.municipality}. ` : "") +
+            `Följ alla våra projekt i företagets översikt på Avtryck.`
+          : `Vi har backat ${i.projectCount} lokala projekt via Avtryck. Följ dem i företagets översikt.`,
+      },
+      {
+        id: "linkedin",
+        channel: "LinkedIn",
+        title: "Inlägg från företagets sida",
+        body:
+          `${i.projectCount} projekt, ${i.municipalities} kommuner och ${formatSekCompact(i.totalOre)} till lokala föreningar. ` +
+          `Vi är stolta över att vara med och skapa ${areas} där våra kunder och medarbetare bor. ` +
+          (latest ? `Senast invigdes ${latest.project.name}. ` : "") +
+          `Tack till alla eldsjälar som gör jobbet. #samhällsengagemang #Avtryck`,
+      },
+      {
+        id: "annons",
+        channel: "Platsannonser",
+        title: "Rad till varje annons",
+        body: `Hos oss blir du del av ett företag som tar ansvar lokalt. Vi har finansierat ${i.projectCount} samhällsprojekt i regionen.`,
+      },
+    ],
+  };
+}

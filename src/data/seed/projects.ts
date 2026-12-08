@@ -100,7 +100,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2024-09-01",
     closesAt: "2024-12-15",
     scenario: { kind: "completed", completedAt: "2025-06-12" },
-    anchors: [{ companyId: "c-nordvik", tone: "gold" }, { companyId: "c-grona-rum", tone: "platinum" }],
+    anchors: [{ companyId: "c-nordvik", tone: "gold" }, { companyId: "c-grona-rum", tone: "platinum" }, { companyId: "c-kustbygdens", tone: "silver" }],
   },
   {
     id: "p-utegym-delsjon",
@@ -139,7 +139,7 @@ export const projectDefs: ProjectDef[] = [
     closesAt: "2025-02-28",
     scenario: { kind: "completed", completedAt: "2025-09-06", overfund: 1.12 },
     surplusPlan: "Pengar över den högsta nivån går till belysning och ett tak över samlingsplatsen.",
-    anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-ekdala", tone: "platinum" }],
+    anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-ekdala", tone: "platinum" }, { companyId: "c-kustbygdens", tone: "gold" }],
   },
   {
     id: "p-simskola-rosengard",
@@ -196,7 +196,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2025-01-15",
     closesAt: "2025-03-31",
     scenario: { kind: "completed", completedAt: "2025-06-18" },
-    anchors: [{ companyId: "c-boras-textil", tone: "main" }, { companyId: "c-nordvik", tone: "silver" }],
+    anchors: [{ companyId: "c-boras-textil", tone: "main" }, { companyId: "c-nordvik", tone: "silver" }, { companyId: "c-kustbygdens", tone: "silver" }],
   },
   {
     id: "p-stadsodling-majorna",

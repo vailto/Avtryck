@@ -28,6 +28,8 @@ function accountLinks(p: Persona): { href: string; label: string }[] {
       return [
         { href: "/foretag", label: "Er översikt" },
         { href: "/foretag/material", label: "Marknadsföringsmaterial" },
+        { href: "/foretag/hallbarhetsrapport", label: "Hållbarhetsrapport" },
+        { href: "/foretag/employer-branding", label: "Employer branding" },
         { href: companyPath(p.companyId), label: "Offentlig profil" },
       ];
     case "initiator":

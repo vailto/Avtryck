@@ -6,6 +6,10 @@ import type { Category, Company, Organization } from "@/domain/types";
 export const DEMO_TODAY = "2026-12-08";
 export const MAIN_PROJECT_ID = "p-spontanidrott-goteborg";
 export const MAIN_COMPANY_ID = "c-nordvik";
+/** Andra demoföretaget: en lokal sparbank med mindre budget och kurerad historik. */
+export const SECOND_COMPANY_ID = "c-kustbygdens";
+/** Företag vars historik är handplockad och som aldrig slumpas in i seed-data. */
+export const CURATED_COMPANY_IDS = [MAIN_COMPANY_ID, SECOND_COMPANY_ID];
 
 export const categories: Category[] = [
   { id: "idrott", name: "Idrott och rörelse", description: "Planer, spontanidrott och anläggningar för fysisk aktivitet." },
@@ -83,7 +87,7 @@ export const companies: Company[] = [
   co("c-lindhamn", "Lindhamn Consulting", "Managementkonsult", "Göteborg", [VG, "Stockholm"], ["utbildning", "gemenskap"], 250_000, "Konsultbolag inom ledarskap och verksamhetsutveckling."),
   co("c-alvstrand", "Älvstrand Logistik", "Logistik", "Göteborg", [VG], ["idrott", "halsa"], 300_000, "Tredjepartslogistik med lager i Göteborgs hamn."),
   co("c-hisings-el", "Hisings El & Energi", "Elinstallation", "Göteborg", [VG], ["idrott", "natur"], 150_000, "Elinstallatör som specialiserat sig på belysning för idrottsanläggningar."),
-  co("c-kustbygdens", "Kustbygdens Sparbank", "Bank", "Kungsbacka", ["Halland", VG], ["natur", "gemenskap", "halsa"], 500_000, "Lokal sparbank som återinvesterar i bygden."),
+  co(SECOND_COMPANY_ID, "Kustbygdens Sparbank", "Bank", "Kungsbacka", ["Halland", VG], ["natur", "gemenskap", "halsa"], 500_000, "Lokal sparbank i Halland och södra Göteborgsregionen. Återinvesterar en del av överskottet i föreningslivet där kunderna bor."),
   co("c-savedal", "Sävedals Tandvård", "Vård", "Partille", [VG], ["halsa"], 60_000, "Familjetandvård med tre kliniker öster om Göteborg."),
   co("c-torslanda", "Torslanda Verkstad", "Industri", "Göteborg", [VG], ["idrott"], 120_000, "Underleverantör av precisionsdetaljer till fordonsindustrin."),
   co("c-bramaregarden", "Brämaregårdens Bil", "Bilhandel", "Göteborg", [VG], ["idrott", "gemenskap"], 90_000, "Bilhandlare och verkstad på Hisingen sedan 1968."),

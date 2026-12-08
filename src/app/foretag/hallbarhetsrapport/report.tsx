@@ -1,0 +1,187 @@
+"use client";
+
+import { Check, Copy, Printer } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { RequirePersona } from "@/components/demo/require-persona";
+import { Container } from "@/components/layout/container";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Stat } from "@/components/ui/stat";
+import { TierMark } from "@/components/ui/tier-mark";
+import { sustainabilityReport } from "@/data/reporting";
+import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
+import { categoryName } from "@/data/selectors";
+import { useDemoData } from "@/data/use-demo-data";
+import { measurementKindLabel } from "@/domain/impact";
+import { formatSek, formatSekCompact } from "@/domain/money";
+import { executionStatusLabel, fundingStatusLabel, isCompleted } from "@/domain/status";
+import { formatDate, formatNumber } from "@/lib/format";
+
+export function SustainabilityReport() {
+  return (
+    <RequirePersona role="company" fallback={{ role: "company", companyId: MAIN_COMPANY_ID }} title="Hållbarhetsrapporten är till för företag">
+      <Content />
+    </RequirePersona>
+  );
+}
+
+function Content() {
+  const { dataset, today, persona } = useDemoData();
+  const [copied, setCopied] = useState(false);
+  if (persona.role !== "company") return null;
+  const r = sustainabilityReport(dataset, persona.companyId, today);
+
+  return (
+    <Container className="flex max-w-4xl flex-col gap-12 py-12 print:py-0">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <Link href="/foretag" className="text-sm text-ink-muted hover:text-ink print:hidden">
+            {r.company.name} · Översikt
+          </Link>
+          <span className="eyebrow">Hållbarhetsrapport {r.year}</span>
+          <h1 className="text-4xl font-medium tracking-tight">Samhällsengagemang via Avtryck</h1>
+          <p className="text-ink-muted">
+            {r.company.name} · Underlag sammanställt {formatDate(today)}
+          </p>
+        </div>
+        <Button variant="secondary" onClick={() => window.print()} className="print:hidden">
+          <Printer aria-hidden /> Skriv ut eller spara som PDF
+        </Button>
+      </div>
+
+      <section className="grid grid-cols-2 gap-8 border-y border-line py-8 md:grid-cols-4">
+        <Stat size="lg" value={formatSekCompact(r.thisYearOre)} label={`Finansiering ${r.year}`} />
+        <Stat size="lg" value={formatSekCompact(r.totalOre)} label="Sedan start" />
+        <Stat size="lg" value={`${r.completed} av ${r.projectCount}`} label="Projekt genomförda" />
+        <Stat size="lg" value={r.municipalities} label="Kommuner" />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-medium">Sammanfattning</h2>
+        <p className="text-lg leading-relaxed">{r.summary}</p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start print:hidden"
+          onClick={() => {
+            void navigator.clipboard?.writeText(r.summary);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 2500);
+          }}
+        >
+          {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {copied ? "Kopierat" : "Kopiera texten"}
+        </Button>
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-medium">Resultat</h2>
+        <p className="text-ink-muted">
+          Företagets andel av resultaten från genomförda projekt, i proportion till hur stor del av varje projekt företaget finansierat. Bara rapporterade,
+          uppmätta eller verifierade värden räknas. Förväntade värden tas aldrig med.
+        </p>
+        {r.impact.length === 0 ? (
+          <p className="text-sm text-ink-muted">Inga resultat är rapporterade ännu.</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="border-b border-line-strong text-left text-xs text-ink-muted">
+              <tr>
+                <th className="py-2 font-medium">Resultat</th>
+                <th className="py-2 text-right font-medium">Er andel</th>
+                <th className="py-2 text-right font-medium">Projektens totalt</th>
+                <th className="py-2 pl-6 font-medium">Underlag</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {r.impact.map((m) => (
+                <tr key={`${m.key}-${m.unit}`}>
+                  <td className="py-2.5">{m.label}</td>
+                  <td className="tabular py-2.5 text-right font-medium">
+                    {formatNumber(m.attributed)} {m.unit}
+                  </td>
+                  <td className="tabular py-2.5 text-right text-ink-muted">
+                    {formatNumber(m.projectTotal)} {m.unit}
+                  </td>
+                  <td className="py-2.5 pl-6 text-ink-muted">{measurementKindLabel[m.weakestKind]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl font-medium">Projekt</h2>
+        <table className="w-full text-sm">
+          <thead className="border-b border-line-strong text-left text-xs text-ink-muted">
+            <tr>
+              <th className="py-2 font-medium">Projekt</th>
+              <th className="py-2 font-medium">Område</th>
+              <th className="py-2 font-medium">Nivå</th>
+              <th className="py-2 text-right font-medium">Belopp</th>
+              <th className="py-2 pl-6 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {r.rows.map((row) => {
+              const done = isCompleted(row.project.executionStatus);
+              return (
+                <tr key={row.sponsorship.id}>
+                  <td className="py-2.5">
+                    <div className="font-medium">{row.project.name}</div>
+                    <div className="text-xs text-ink-subtle">{row.project.location.municipality}</div>
+                  </td>
+                  <td className="py-2.5 text-ink-muted">{categoryName(dataset, row.project.categoryId)}</td>
+                  <td className="py-2.5">
+                    <TierMark tone={row.tier.tone} name={row.tier.name} className="font-normal" />
+                  </td>
+                  <td className="tabular py-2.5 text-right">{formatSek(row.sponsorship.amountOre)}</td>
+                  <td className="py-2.5 pl-6">
+                    <Badge tone={done ? "positive" : "neutral"}>
+                      {done
+                        ? "Genomfört"
+                        : row.project.executionStatus !== "not_started"
+                          ? executionStatusLabel[row.project.executionStatus]
+                          : fundingStatusLabel[row.funding.status]}
+                    </Badge>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <section className="grid gap-8 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-2xl font-medium">Koppling till Agenda 2030</h2>
+          <p className="text-sm text-ink-muted">Globala mål som projektens områden främst bidrar till. Kopplingen är vägledande.</p>
+          <ul className="flex flex-col gap-2.5">
+            {r.goals.map((g) => (
+              <li key={g.number} className="flex gap-3 text-sm">
+                <span className="tabular grid size-8 shrink-0 place-items-center rounded-md bg-forest-800 font-semibold text-white">{g.number}</span>
+                <span className="flex flex-col">
+                  <span className="font-medium">{g.name}</span>
+                  <span className="text-xs text-ink-muted">{g.categories.join(", ")}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-3">
+          <h2 className="text-2xl font-medium">Användning i redovisningen</h2>
+          <p className="text-sm leading-relaxed text-ink-muted">
+            Underlaget passar i avsnitt om påverkan på lokalsamhällen, till exempel ESRS S3 Berörda samhällen eller GRI 413 Lokalsamhällen, och i
+            årsredovisningens hållbarhetsrapport. Avtryck sammanställer data men ersätter inte er egen bedömning eller revisorns granskning.
+          </p>
+          <h3 className="mt-2 font-semibold">Så räknas siffrorna</h3>
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-muted">
+            <li>Belopp är det ni har åtagit er, inklusive Avtrycks avgift på 5 procent.</li>
+            <li>Er andel av ett resultat är er del av projektets finansiering.</li>
+            <li>Föreningen rapporterar resultaten och Avtryck följer upp efter sex månader.</li>
+          </ul>
+        </div>
+      </section>
+    </Container>
+  );
+}

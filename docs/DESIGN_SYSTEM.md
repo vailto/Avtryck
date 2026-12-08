@@ -23,6 +23,8 @@ Allt som hör till varumärket samlas så att en ny profil kan läggas in utan a
 
 Säljsidor byggs av blocken i `src/components/marketing/blocks.tsx`: `Section` (ton canvas, surface, sand eller dark), `BigStat`, `Quote`, `ValueColumn` och `CtaBand`.
 
+Grafer: `YearBars` och `CategoryBars` i `src/components/charts/charts.tsx` och `RegionMap` (schematisk karta över Västsverige) i `region-map.tsx`. En serie per graf i skogsgrönt, värdet alltid utskrivet och tooltip vid hovring.
+
 Komponenterna är skrivna i shadcn/ui-stil (cva + Tailwind) direkt i repot, eftersom shadcn-registret inte gick att nå från utvecklingsmiljön.
 
 ## Bilder

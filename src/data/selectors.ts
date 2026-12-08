@@ -236,3 +236,39 @@ export function businessStats(d: Dataset, now: string) {
     updates,
   };
 }
+
+/**
+ * Underlag för företagets grafer, karta och hållbarhetsrapport. Allt räknas fram ur sponsringarna,
+ * och resultat tas bara med när de är rapporterade, uppmätta eller verifierade.
+ */
+export function companyInsights(d: Dataset, companyId: string, now: string) {
+  const dash = companyDashboard(d, companyId, now);
+  const years = dash.rows.map((r) => Number(r.sponsorship.createdAt.slice(0, 4)));
+  const first = years.length ? Math.min(...years) : Number(dash.year);
+  const byYear: { year: string; ore: number; projects: number }[] = [];
+  for (let y = first; y <= Number(dash.year); y++) {
+    const rows = dash.rows.filter((r) => r.sponsorship.createdAt.startsWith(String(y)));
+    byYear.push({ year: String(y), ore: rows.reduce((s, r) => s + r.sponsorship.amountOre, 0), projects: rows.length });
+  }
+  const catMap = new Map<Project["categoryId"], { categoryId: Project["categoryId"]; name: string; ore: number; projects: number }>();
+  for (const r of dash.rows) {
+    const c = catMap.get(r.project.categoryId) ?? { categoryId: r.project.categoryId, name: categoryName(d, r.project.categoryId), ore: 0, projects: 0 };
+    c.ore += r.sponsorship.amountOre;
+    c.projects += 1;
+    catMap.set(r.project.categoryId, c);
+  }
+  const byCategory = [...catMap.values()].sort((a, b) => b.ore - a.ore || a.name.localeCompare(b.name, "sv"));
+  const places = dash.rows.map((r) => ({
+    project: r.project,
+    tier: r.tier,
+    amountOre: r.sponsorship.amountOre,
+    phase: r.project.completedAt ? ("done" as const) : r.funding.isOpenForSponsoring ? ("funding" as const) : ("building" as const),
+  }));
+  const organizations = new Set(dash.rows.map((r) => r.project.organizationId));
+  const coSponsors = new Set(
+    activeSponsorships(d.sponsorships, d.transactions)
+      .filter((s) => s.companyId !== companyId && dash.rows.some((r) => r.project.id === s.projectId))
+      .map((s) => s.companyId),
+  );
+  return { ...dash, byYear, byCategory, places, organizationCount: organizations.size, coSponsorCount: coSponsors.size };
+}

@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { CategoryBars } from "@/components/charts/charts";
+import { RegionMap } from "@/components/charts/region-map";
+import { PartnerBadge } from "@/components/profile/partner-badge";
 import { Container } from "@/components/layout/container";
 import { ImpactGrid } from "@/components/profile/impact-grid";
 import { ProfileHeader } from "@/components/profile/profile-header";
@@ -11,7 +14,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { TierMark } from "@/components/ui/tier-mark";
-import { categoryName, companyProfile, organizationById } from "@/data/selectors";
+import { categoryName, companyInsights, companyPath, companyProfile, organizationById } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { fundingStatusLabel } from "@/domain/status";
 
@@ -21,6 +24,7 @@ export function CompanyProfile({ slug }: { slug: string }) {
   if (!profile) return null;
   const { company: c } = profile;
   const isSelf = persona.role === "company" && persona.companyId === c.id;
+  const insights = companyInsights(dataset, c.id, today);
 
   if (!c.publicProfile && !isSelf) {
     return (
@@ -58,6 +62,16 @@ export function CompanyProfile({ slug }: { slug: string }) {
             Företagets andel av rapporterade resultat, i proportion till hur stor del av varje projekt företaget finansierat.
           </SectionHeading>
           <ImpactGrid rows={profile.impact.map((m) => ({ label: m.label, unit: m.unit, value: m.attributed }))} empty="Inga genomförda projekt med rapporterade resultat ännu." />
+        </section>
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="flex flex-col gap-5">
+            <SectionHeading title="Områden som företaget stöttar">
+              Antal projekt per område som företaget är med och finansierar.
+            </SectionHeading>
+            <CategoryBars data={[...insights.byCategory].sort((a, b) => b.projects - a.projects)} show="projects" />
+            <PartnerBadge name={c.name} projectCount={profile.projectCount} profileUrl={`https://avtryck.fly.dev${companyPath(c.id)}`} isSelf={isSelf} />
+          </div>
+          <RegionMap places={insights.places.map((p) => ({ project: p.project, phase: p.phase, label: p.tier.name }))} />
         </section>
         <section className="flex flex-col gap-5">
           <SectionHeading title="Projekt" />

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="64" viewBox="0 0 200 64" role="img" aria-label="Samhällspartner på Avtryck">
+  <rect x="0.75" y="0.75" width="198.5" height="62.5" rx="6" fill="#ffffff" stroke="#1f3a2e" stroke-width="1.5"/>
+  <g transform="translate(14 12)" fill="none" stroke="#1f3a2e" stroke-width="1.6" stroke-linecap="round">
+    <path d="M5 16a7 7 0 0 1 14 0"/><path d="M8 16a4 4 0 0 1 8 0"/><path d="M11 16a1 1 0 0 1 2 0"/><path d="M3 20h18"/>
+  </g>
+  <text x="42" y="31" font-family="Georgia, serif" font-size="20" font-weight="600" fill="#1c1f1d">Avtryck</text>
+  <text x="15" y="51" font-family="Arial, sans-serif" font-size="10" letter-spacing="1" fill="#1f3a2e">SAMHÄLLSPARTNER</text>
+</svg>
