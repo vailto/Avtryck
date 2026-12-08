@@ -60,7 +60,7 @@ function Overview() {
         </Panel>
 
         <Panel title="Insamlingar i riskzonen">
-          <p className="-mt-2 text-sm text-ink-muted">Under miniminivån och mindre än 120 dagar kvar.</p>
+          <p className="-mt-2 text-sm text-ink-muted">Under målet och mindre än 120 dagar kvar.</p>
           {o.atRisk.length === 0 ? (
             <p className="text-sm text-ink-muted">Inga insamlingar är i riskzonen just nu.</p>
           ) : (

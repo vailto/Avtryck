@@ -12,20 +12,21 @@ All logik finns i `src/domain/` och är testad i `src/domain/__tests__/`.
 - 5 % av **bruttobeloppet** som faktiskt samlats in (`platformFee`).
 - Ett projekts mål räknas fram ur nettobehovet: `grossFromNet(net) = net / 0,95`, avrundat uppåt till hel krona.
 - Exempel: 1 500 000 kr netto ger målet 1 578 948 kr.
-- Avgiften tas även när ett projekt bara når miniminivån (antagande, PO-fråga 1).
+- Avgiften tas på hela det insamlade beloppet, även den del som ligger över målet.
 
 ## Finansiering
 
 - Insamlat belopp lagras **aldrig** som ett fält. Det räknas fram ur transaktioner (`projectLedger`).
 - `pledge` räknas mot finansieringen. `pledge_cancelled` häver den.
 - Finansieringsstatus (`fundingSnapshot`) räknas fram ur transaktioner, granskningsstatus och datum.
-- Nivåer: miniminivå, ordinarie mål, extramål, tak (`max`). Ett projekt stängs för sponsring när taket nås.
+- Ett mål per projekt, allt eller inget (som Kickstarter). Insamlingen får gå över målet; överskottet ger projektet en större budget enligt föreningens plan (`surplusPlan`). Det finns inget tak, men sponsornivåernas platser begränsar antalet stora sponsorer.
+- Föreningen kan lägga till extramål medan insamlingen pågår, för att visa vad mer pengarna räcker till. Allt eller inget gäller bara målet.
 - En sponsringsnivå kan ha ett max antal platser. `checkSponsorship` stoppar fler, liksom belopp över taket.
 
 ## Avslut (`closeCampaign`)
 
-- **Nådd miniminivå:** varje utfästelse faktureras och betalas, avgiften dras och nettot betalas ut.
-- **Ej nådd miniminivå:** utfästelserna hävs. Inbetalda belopp återbetalas (`refund`) eller förs tillbaka till företagets samhällsbudget (`returned_to_budget`) beroende på projektets villkor. Standard är återbetalning.
+- **Nått mål:** varje utfästelse faktureras och betalas, avgiften dras och nettot betalas ut.
+- **Ej nått mål:** utfästelserna hävs. Inbetalda belopp återbetalas (`refund`) eller förs tillbaka till företagets samhällsbudget (`returned_to_budget`) beroende på projektets villkor. Standard är återbetalning.
 - Överskott flyttas aldrig automatiskt till andra projekt.
 
 ## Utanför demon

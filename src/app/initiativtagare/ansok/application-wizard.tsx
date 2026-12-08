@@ -17,7 +17,11 @@ import { cn } from "@/lib/cn";
 const steps: { id: ApplicationStep; title: string; intro: string }[] = [
   { id: "project", title: "Projektet", intro: "Beskriv vad ni vill göra och varför. Texterna visas på projektsidan och läses av företagen." },
   { id: "place", title: "Plats och ansvar", intro: "Var genomförs projektet, och vem ansvarar för det?" },
-  { id: "funding", title: "Finansiering", intro: "Ange vad projektet behöver netto. Avtrycks avgift på 5 % läggs på insamlingsmålet." },
+  {
+    id: "funding",
+    title: "Finansiering",
+    intro: "Ange vad projektet behöver netto. Målet är allt eller inget: når insamlingen inte målet blir projektet inte av och ingen betalar. Insamlingen får gå över målet.",
+  },
   { id: "plan", title: "Skötsel och skicka in", intro: "Avtryck granskar alla projekt innan de publiceras. Det tar normalt en till två veckor." },
 ];
 
@@ -173,15 +177,15 @@ function Field({ label, hint, error, children, className }: { label: string; hin
   );
 }
 
-function Text({ k, input, set, errors, ...rest }: StepProps & { k: "name" | "shortDescription" | "municipality" | "area" | "projectLead" | "stretchName"; placeholder?: string }) {
+function Text({ k, input, set, errors, ...rest }: StepProps & { k: "name" | "shortDescription" | "municipality" | "area" | "projectLead"; placeholder?: string }) {
   return <input value={input[k]} onChange={(e) => set(k, e.target.value)} aria-invalid={Boolean(errors[k])} className={cn(inputClass, "h-10")} {...rest} />;
 }
 
-function Area({ k, input, set, errors, rows = 4 }: StepProps & { k: "description" | "problem" | "beneficiaries" | "maintenancePlan"; rows?: number }) {
+function Area({ k, input, set, errors, rows = 4 }: StepProps & { k: "description" | "problem" | "beneficiaries" | "maintenancePlan" | "surplusPlan"; rows?: number }) {
   return <textarea value={input[k]} onChange={(e) => set(k, e.target.value)} rows={rows} aria-invalid={Boolean(errors[k])} className={cn(inputClass, "py-2")} />;
 }
 
-function Amount({ k, input, set, errors }: StepProps & { k: "minimumKr" | "goalKr" | "stretchKr" }) {
+function Amount({ k, input, set, errors }: StepProps & { k: "goalKr" }) {
   return (
     <div className="relative">
       <input
@@ -255,17 +259,8 @@ function FundingStep(p: StepProps) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Miniminivå, netto" hint="Det minsta som räcker för att genomföra projektet fullt ut." error={errors.minimumKr}>
-          <Amount k="minimumKr" {...p} />
-        </Field>
-        <Field label="Ordinarie mål, netto" hint={`Mellan ${APPLICATION_LIMITS.minGoalKr.toLocaleString("sv-SE")} och ${APPLICATION_LIMITS.maxGoalKr.toLocaleString("sv-SE")} kr.`} error={errors.goalKr}>
+        <Field label="Mål, netto" hint={`Vad projektet behöver. Mellan ${APPLICATION_LIMITS.minGoalKr.toLocaleString("sv-SE")} och ${APPLICATION_LIMITS.maxGoalKr.toLocaleString("sv-SE")} kr.`} error={errors.goalKr}>
           <Amount k="goalKr" {...p} />
-        </Field>
-        <Field label="Extramål, valfritt" hint="Vad mer kan göras om fler företag vill vara med?" error={errors.stretchName}>
-          <Text k="stretchName" {...p} placeholder="Till exempel: Belysning" />
-        </Field>
-        <Field label="Extramålets kostnad, netto" hint="Läggs ovanpå ordinarie mål." error={errors.stretchKr}>
-          <Amount k="stretchKr" {...p} />
         </Field>
         <Field label="Insamlingens längd" error={errors.campaignWeeks}>
           <select value={input.campaignWeeks} onChange={(e) => set("campaignWeeks", Number(e.target.value))} className={cn(inputClass, "h-10")}>
@@ -277,10 +272,10 @@ function FundingStep(p: StepProps) {
           </select>
         </Field>
         <fieldset className="flex flex-col gap-1.5 text-sm">
-          <legend className="mb-1.5 font-medium">Om miniminivån inte nås</legend>
+          <legend className="mb-1.5 font-medium">Om målet inte nås</legend>
           {(
             [
-              ["refund", "Sponsorerna får tillbaka pengarna"],
+              ["refund", "Ingen betalar och inget betalas ut"],
               ["return_to_budget", "Pengarna går tillbaka till företagens samhällsbudget"],
             ] as const
           ).map(([value, label]) => (
@@ -290,6 +285,9 @@ function FundingStep(p: StepProps) {
             </label>
           ))}
         </fieldset>
+        <Field label="Om ni får in mer än målet" hint="Valfritt. Vad blir bättre med en större budget?" error={errors.surplusPlan} className="sm:col-span-2">
+          <Area k="surplusPlan" {...p} rows={2} />
+        </Field>
       </div>
       {goalGross > 0 && (
         <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-md bg-sand-50 p-4 text-sm">

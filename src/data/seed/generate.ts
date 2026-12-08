@@ -3,7 +3,7 @@
  * Deterministiskt: samma frö ger alltid exakt samma data.
  * Alla belopp och statusar tas fram via domänlogiken, så att demodatan följer samma regler som appen.
  */
-import { closeCampaign, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
+import { closeCampaign, createSponsorship, fundingSnapshot } from "@/domain/funding";
 import { grossFromNet, kr, type Ore } from "@/domain/money";
 import type {
   Company,
@@ -43,41 +43,17 @@ export function addDays(date: string, days: number): string {
 
 const minDate = (a: string, b: string) => (a < b ? a : b);
 
-function roundKr(amountKr: number, step: number) {
-  return Math.round(amountKr / step) * step;
-}
 
 function buildLevels(def: ProjectDef): FundingLevel[] {
-  const levels: FundingLevel[] = [];
-  const minKr = def.id === MAIN_PROJECT_ID ? 1_200_000 : roundKr(def.netKr * 0.8, 10_000);
-  levels.push({
-    id: `${def.id}-min`,
-    kind: "minimum",
-    name: "Grundnivå",
-    netAmountOre: kr(minKr),
-    description: "Den minsta omfattning som går att genomföra fullt ut.",
-  });
-  levels.push({
-    id: `${def.id}-goal`,
-    kind: "goal",
-    name: "Ordinarie mål",
-    netAmountOre: kr(def.netKr),
-    description: "Projektet genomförs i sin planerade omfattning.",
-  });
-  let running = def.netKr;
-  (def.stretch ?? []).forEach((s, i) => {
-    running += s.addKr;
-    levels.push({ id: `${def.id}-x${i + 1}`, kind: "stretch", name: s.name, netAmountOre: kr(running), description: s.description });
-  });
-  const capKr = def.id === MAIN_PROJECT_ID ? 1_850_000 : roundKr(running * 1.08, 10_000);
-  levels.push({
-    id: `${def.id}-max`,
-    kind: "max",
-    name: "Underhållsreserv",
-    netAmountOre: kr(capKr),
-    description: "Taket för insamlingen. Överskjutande del går till underhåll av anläggningen.",
-  });
-  return levels;
+  return [
+    {
+      id: `${def.id}-goal`,
+      kind: "goal",
+      name: "Mål",
+      netAmountOre: kr(def.netKr),
+      description: "Projektet genomförs i sin planerade omfattning.",
+    },
+  ];
 }
 
 function mainProjectTiers(): SponsorshipTier[] {
@@ -146,7 +122,7 @@ export function generateDataset(): Dataset {
       image: def.image,
       reviewStatus: sc.kind === "submitted" ? "submitted" : sc.kind === "changes_requested" ? "changes_requested" : "approved",
       executionStatus: "not_started",
-      fundingModel: def.stretch?.length ? "scalable" : "all_or_nothing",
+      surplusPlan: def.surplusPlan,
       campaignOpensAt: def.opensAt,
       campaignClosesAt: def.closesAt,
       fundingLevels: buildLevels(def),
@@ -158,7 +134,6 @@ export function generateDataset(): Dataset {
       // Ansökningar under granskning är inskickade nyligen, aldrig efter demodatumet.
       createdAt: isApproved ? addDays(def.opensAt, -45) : minDate(addDays(def.opensAt, -45), addDays(DEMO_TODAY, sc.kind === "submitted" ? -4 : -18)),
     };
-    const targets = fundingTargets(project);
 
     reviews.push(reviewFor(project, sc.kind));
     if (!isApproved) {
@@ -171,7 +146,7 @@ export function generateDataset(): Dataset {
     // --- Hur mycket ska samlas in?
     let targetOre: Ore = 0;
     if (sc.kind === "open" || sc.kind === "unfunded") targetOre = Math.round(goalGross * sc.ratio);
-    else if (sc.kind === "completed" && sc.overfundTo === "stretch") targetOre = targets.stretch[0].grossOre;
+    else if (sc.kind === "completed" && sc.overfund) targetOre = Math.round(goalGross * sc.overfund);
     else if (sc.kind === "completed" || sc.kind === "in_progress" || sc.kind === "planning")
       targetOre = Math.round(goalGross * (1 + rand() * 0.03));
 
@@ -217,7 +192,7 @@ export function generateDataset(): Dataset {
 
     // Finansierade projekt måste nå hela målet: fyll på med Bronze-sponsorer.
     const mustReach = sc.kind === "completed" || sc.kind === "in_progress" || sc.kind === "planning";
-    while (mustReach && plannedOre < targetOre && plannedOre + bronze.amountOre <= targets.cap.grossOre) {
+    while (mustReach && plannedOre < targetOre) {
       const company = pickCompany(rand, project, usedCompanies);
       if (!company) break;
       planned.push({ companyId: company.id, tierId: bronze.id });

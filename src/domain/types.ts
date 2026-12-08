@@ -75,15 +75,13 @@ export type FundingStatus =
   | "not_published"
   | "upcoming"
   | "open"
-  | "minimum_reached"
   | "goal_reached"
-  | "cap_reached"
   | "closed_funded"
   | "closed_unfunded";
 
-export type FundingModel = "all_or_nothing" | "scalable";
 
-export type FundingLevelKind = "minimum" | "goal" | "stretch" | "max";
+/** Ett mål (allt eller inget) och eventuella extramål som läggs till under insamlingen. */
+export type FundingLevelKind = "goal" | "stretch";
 
 /**
  * En finansieringsnivå. Nettobeloppet är vad projektet behöver; bruttomålet
@@ -161,7 +159,6 @@ export interface Project {
   image: ProjectImage;
   reviewStatus: ReviewStatus;
   executionStatus: ExecutionStatus;
-  fundingModel: FundingModel;
   campaignOpensAt: IsoDate;
   campaignClosesAt: IsoDate;
   fundingLevels: FundingLevel[];
@@ -169,7 +166,9 @@ export interface Project {
   budget: BudgetItem[];
   impactMetrics: ImpactMetric[];
   milestones: Milestone[];
-  /** Vad som händer med sponsorernas pengar om miniminivån inte nås. */
+  /** Vad föreningen gör om insamlingen går över målet. Visas på projektsidan. */
+  surplusPlan?: string;
+  /** Vad som händer med sponsorernas pengar om målet inte nås. */
   underfundingPolicy: "refund" | "return_to_budget";
   createdAt: IsoDate;
   /** Satt när insamlingen avslutas i förtid, t.ex. när målet är nått. */
@@ -222,8 +221,8 @@ export type ProjectEventType =
   | "first_sponsor"
   | "sponsor_joined"
   | "funding_50"
-  | "minimum_reached"
   | "goal_reached"
+  | "stretch_reached"
   | "campaign_closed"
   | "status_changed"
   | "update"

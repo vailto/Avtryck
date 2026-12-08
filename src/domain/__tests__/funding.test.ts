@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addStretchGoal,
   checkSponsorship,
   closeCampaign,
   createSponsorship,
@@ -26,32 +27,33 @@ describe("finansieringsstatus", () => {
     expect(fundingSnapshot(p, [], now).status).toBe("not_published");
   });
 
-  it("går från pågående till miniminivå, mål och tak", () => {
+  it("går från pågående till nått mål och fortsätter över målet", () => {
     const p = makeProject();
     const t = fundingTargets(p);
-    const at = (ore: number) =>
-      fundingSnapshot(p, [{ id: "x", type: "pledge", projectId: p.id, amountOre: ore, at: now }], now).status;
-    expect(at(t.minimum.grossOre - 100)).toBe("open");
-    expect(at(t.minimum.grossOre)).toBe("minimum_reached");
-    expect(at(t.goal.grossOre)).toBe("goal_reached");
-    expect(at(t.cap.grossOre)).toBe("cap_reached");
+    const snap = (ore: number) => fundingSnapshot(p, [{ id: "x", type: "pledge", projectId: p.id, amountOre: ore, at: now }], now);
+    expect(snap(t.goal.grossOre - 100).status).toBe("open");
+    expect(snap(t.goal.grossOre).status).toBe("goal_reached");
+    const over = snap(t.goal.grossOre * 2);
+    expect(over.status).toBe("goal_reached");
+    expect(over.isOpenForSponsoring).toBe(true);
+    expect(over.ratioToGoal).toBeCloseTo(2);
   });
 
   it("visar vilka nivåer som är finansierade", () => {
     const p = makeProject();
     const t = fundingTargets(p);
     const s = fundingSnapshot(p, [{ id: "x", type: "pledge", projectId: p.id, amountOre: t.goal.grossOre, at: now }], now);
-    expect(s.levelsReached.map((l) => l.id)).toEqual(["min", "goal"]);
+    expect(s.levelsReached.map((l) => l.id)).toEqual(["goal"]);
     expect(s.nextLevel?.level.id).toBe("light");
   });
 
-  it("markerar avslutad insamling som underfinansierad under miniminivån", () => {
+  it("markerar avslutad insamling som underfinansierad under målet", () => {
     const p = makeProject({ campaignClosesAt: "2026-11-30" });
     expect(fundingSnapshot(p, [], now).status).toBe("closed_unfunded");
   });
 });
 
-describe("sponsringsnivåer och tak", () => {
+describe("sponsringsnivåer", () => {
   it("stoppar fler sponsorer än nivån har platser", () => {
     const p = makeProject();
     const a = pledge(p.id, "c1", "gold", 150_000);
@@ -61,19 +63,15 @@ describe("sponsringsnivåer och tak", () => {
     expect(tierUsage(p, [a.s, b.s], [a.t, b.t]).find((u) => u.tier.id === "gold")?.remaining).toBe(0);
   });
 
-  it("stoppar sponsring som skulle överskrida taket", () => {
+  it("tar emot sponsring även över målet", () => {
     const p = makeProject();
-    const cap = fundingTargets(p).cap.grossOre;
-    const big = { id: "x", type: "pledge" as const, projectId: p.id, amountOre: cap - kr(100_000), at: now };
-    const check = checkSponsorship({ project: p, tierId: "gold", companyId: "c9", sponsorships: [], transactions: [big], now });
-    expect(check).toMatchObject({ ok: false, reason: "exceeds_cap" });
+    const big = { id: "x", type: "pledge" as const, projectId: p.id, amountOre: fundingTargets(p).goal.grossOre * 3, at: now };
+    expect(checkSponsorship({ project: p, tierId: "gold", companyId: "c9", sponsorships: [], transactions: [big], now })).toEqual({ ok: true });
   });
 
-  it("stängs för sponsring när taket är nått", () => {
-    const p = makeProject();
-    const cap = fundingTargets(p).cap.grossOre;
-    const full = { id: "x", type: "pledge" as const, projectId: p.id, amountOre: cap, at: now };
-    expect(checkSponsorship({ project: p, tierId: "bronze", companyId: "c9", sponsorships: [], transactions: [full], now })).toMatchObject({ ok: false, reason: "not_open" });
+  it("stängs för sponsring när insamlingen avslutats i förtid", () => {
+    const p = makeProject({ fundingClosedAt: "2026-12-01" });
+    expect(checkSponsorship({ project: p, tierId: "bronze", companyId: "c9", sponsorships: [], transactions: [], now })).toMatchObject({ ok: false, reason: "not_open" });
   });
 
   it("skapar sponsring, utfästelse och tidslinjehändelser", () => {
@@ -114,5 +112,27 @@ describe("avslutad insamling", () => {
     const payout = out.transactions.find((x) => x.type === "payout")!.amountOre;
     expect(fee + payout).toBe(t.stretch[0].grossOre);
     expect(payout).toBeGreaterThanOrEqual(kr(1_700_000));
+  });
+});
+
+describe("extramål", () => {
+  it("läggs ovanpå det högsta målet och meddelar sponsorerna", () => {
+    const p = makeProject();
+    const out = addStretchGoal({ project: p, name: "Läktare", description: "", addNetOre: kr(100_000), transactions: [], now, newId });
+    const added = out.project.fundingLevels.at(-1)!;
+    expect(added).toMatchObject({ kind: "stretch", name: "Läktare", netAmountOre: kr(1_800_000) });
+    expect(out.events[0].title).toBe("Nytt extramål: Läktare");
+  });
+
+  it("ger en händelse när ett extramål nås", () => {
+    const p = makeProject();
+    const big = { id: "x", type: "pledge" as const, projectId: p.id, amountOre: fundingTargets(p).stretch[0].grossOre - kr(10_000), at: now };
+    const out = createSponsorship({ project: p, tierId: "bronze", companyId: "c1", companyName: "Test AB", sponsorships: [], transactions: [big], now, newId });
+    expect(out.events.map((e) => e.type)).toContain("stretch_reached");
+  });
+
+  it("kan inte läggas till efter insamlingen", () => {
+    const p = makeProject({ campaignClosesAt: "2026-11-30" });
+    expect(() => addStretchGoal({ project: p, name: "X", description: "", addNetOre: kr(1), transactions: [], now, newId })).toThrow();
   });
 });

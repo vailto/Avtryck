@@ -8,11 +8,12 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useEffect, useSyncExternalStore } from "react";
 import { addDays, changeExecutionStatus, markMilestone, publishUpdate, reportImpact } from "@/domain/execution";
-import { checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
+import { addStretchGoal, checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
 import type { Role } from "@/domain/status";
 import { decideReview, resubmit, validateApplication, type ApplicationInput, type ReviewDecision } from "@/domain/application";
 import type { Dataset, ExecutionStatus, ImpactMeasurement, Project, ProjectEvent, Review, ReviewCheckId, Sponsorship, Transaction } from "@/domain/types";
 import { projectFromApplication } from "./application";
+import { kr } from "@/domain/money";
 import { DEMO_TODAY, MAIN_COMPANY_ID } from "./seed/catalog";
 import { generateDataset } from "./seed/generate";
 import { companyById, matchScore, projectById } from "./selectors";
@@ -39,10 +40,12 @@ interface DemoState {
   advanceDays: (days: number) => void;
   /** Demoscenario: låter en insamling löpa ut i dag, med de konsekvenser villkoren anger. */
   expireCampaign: (projectId: string) => Result;
-  /** Demoscenario: fyller på med sponsorer tills ordinarie mål (eller första extramålet) är nått. */
-  fillToGoal: (projectId: string, level?: "goal" | "stretch") => Result;
+  /** Demoscenario: fyller på med sponsorer tills målet är nått, eller över målet med en viss andel. */
+  fillToGoal: (projectId: string, ratio?: number) => Result;
   /** Föreningen skickar in en ny projektansökan. Returnerar projektets slug. */
   submitApplication: (input: ApplicationInput) => Result & { slug?: string };
+  /** Föreningen lägger till ett extramål. Beloppet i hela kronor, netto. */
+  addStretchGoal: (projectId: string, name: string, description: string, addKr: number) => Result;
   resubmitApplication: (projectId: string) => Result;
   decideReview: (projectId: string, decision: ReviewDecision, checks: Review["checks"], comment: string) => Result;
   /** Demoscenario: tar projektet hela vägen till färdigställt med rapporterade resultat. */
@@ -140,14 +143,13 @@ export const useDemo = create<DemoState>()(
           if (!fundingSnapshot(p, d.transactions, today).isOpenForSponsoring) throw new Error("Insamlingen är redan avslutad.");
           const project: Project = { ...p, campaignClosesAt: addDays(today, -1), executionStatus: "cancelled" };
           const out = closeCampaign({ project, sponsorships: d.sponsorships, transactions: d.transactions, now: today, newId });
-          if (out.events[0]?.title.includes("med full")) throw new Error("Projektet har redan nått miniminivån.");
+          if (out.events[0]?.title.includes("målet är nått")) throw new Error("Projektet har redan nått målet.");
           return { project, ...out };
         }),
-      fillToGoal: (projectId, level = "goal") =>
+      fillToGoal: (projectId, ratio = 1) =>
         run((d, today, newId) => {
           const project = need(projectById(d, projectId));
-          const targets = fundingTargets(project);
-          const goal = level === "stretch" && targets.stretch[0] ? targets.stretch[0].grossOre : targets.goal.grossOre;
+          const goal = Math.round(fundingTargets(project).goal.grossOre * ratio);
           const patch: Required<Pick<Patch, "sponsorships" | "transactions" | "events">> = { sponsorships: [], transactions: [], events: [] };
           const sponsorsNow = () => [...d.sponsorships, ...patch.sponsorships];
           const txNow = () => [...d.transactions, ...patch.transactions];
@@ -168,7 +170,7 @@ export const useDemo = create<DemoState>()(
             patch.transactions.push(...out.transactions);
             patch.events.push(...out.events);
           }
-          if (patch.sponsorships.length === 0) throw new Error("Projektet är redan fullfinansierat eller tar inte emot fler sponsorer.");
+          if (patch.sponsorships.length === 0) throw new Error("Projektet har redan nått den nivån eller tar inte emot fler sponsorer.");
           return patch;
         }),
       fastForwardToCompleted: (projectId) => {
@@ -203,6 +205,10 @@ export const useDemo = create<DemoState>()(
         }
         return { ok: true };
       },
+      addStretchGoal: (projectId, name, description, addKr) =>
+        run((d, today, newId) =>
+          addStretchGoal({ project: need(projectById(d, projectId)), name, description, addNetOre: kr(addKr), transactions: d.transactions, now: today, newId }),
+        ),
       submitApplication: (input) => {
         const { persona } = get();
         if (persona.role !== "initiator") return { ok: false, message: "Byt till en förening för att söka finansiering." };

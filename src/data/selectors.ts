@@ -117,7 +117,7 @@ export function companyDashboard(d: Dataset, companyId: string, now: string) {
   const ongoing = rows.filter((r) => !r.project.completedAt && r.project.executionStatus !== "cancelled").length;
   const projectIds = new Set(rows.map((r) => r.project.id));
   const updates = d.events
-    .filter((e) => projectIds.has(e.projectId) && ["update", "completed", "goal_reached", "minimum_reached", "final_report_published", "impact_reported", "milestone_completed"].includes(e.type))
+    .filter((e) => projectIds.has(e.projectId) && ["update", "completed", "goal_reached", "stretch_reached", "final_report_published", "impact_reported", "milestone_completed"].includes(e.type))
     .slice()
     .reverse()
     .slice(0, 8)
@@ -145,7 +145,7 @@ export function adminOverview(d: Dataset, now: string) {
   const byReview = (s: Project["reviewStatus"]) => summaries.filter(({ project }) => project.reviewStatus === s);
   const open = summaries.filter(({ funding }) => funding.isOpenForSponsoring);
   const atRisk = open
-    .filter(({ project, funding }) => funding.committedOre < fundingTargets(project).minimum.grossOre && funding.daysLeft <= 120)
+    .filter(({ project, funding }) => funding.committedOre < fundingTargets(project).goal.grossOre && funding.daysLeft <= 120)
     .sort((a, b) => a.funding.daysLeft - b.funding.daysLeft);
   const feeOre = d.transactions.filter((t) => t.type === "platform_fee").reduce((sum, t) => sum + t.amountOre, 0);
   return {

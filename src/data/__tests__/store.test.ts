@@ -57,11 +57,15 @@ describe("ansökan och granskning", () => {
     expect(publishedProjects(useDemo.getState().dataset).some((x) => x.id === p.id)).toBe(true);
   });
 
-  it("kan fylla på till första extramålet", () => {
+  it("låter föreningen lägga till ett extramål som fler företag sedan når", () => {
     useDemo.getState().reset();
-    expect(useDemo.getState().fillToGoal("p-konstgras-tensta", "stretch")).toEqual({ ok: true });
+    useDemo.getState().setPersona({ role: "company", companyId: MAIN_COMPANY_ID });
+    useDemo.getState().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
+    expect(useDemo.getState().addStretchGoal(MAIN_PROJECT_ID, "Belysning", "", 100_000)).toEqual({ ok: true });
+    expect(useDemo.getState().fillToGoal(MAIN_PROJECT_ID, 1.1)).toEqual({ ok: true });
     const { dataset, today } = useDemo.getState();
-    const snap = fundingSnapshot(projectById(dataset, "p-konstgras-tensta")!, dataset.transactions, today);
+    const snap = fundingSnapshot(projectById(dataset, MAIN_PROJECT_ID)!, dataset.transactions, today);
+    expect(snap.ratioToGoal).toBeGreaterThanOrEqual(1.1);
     expect(snap.levelsReached.some((l) => l.kind === "stretch")).toBe(true);
   });
 });

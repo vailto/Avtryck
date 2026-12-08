@@ -76,9 +76,7 @@ export const fundingStatusLabel = {
   not_published: "Ej publicerat",
   upcoming: "Kommande",
   open: "Insamling pågår",
-  minimum_reached: "Miniminivå nådd",
-  goal_reached: "Fullfinansierat",
-  cap_reached: "Finansieringstak nått",
+  goal_reached: "Målet är nått",
   closed_funded: "Insamling avslutad",
   closed_unfunded: "Målet nåddes inte",
 } as const;

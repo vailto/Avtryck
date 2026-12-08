@@ -14,7 +14,7 @@ import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
 import { categoryName, companyPath, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
-import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
+import { budgetBreakdown, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
 import { formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel } from "@/domain/status";
@@ -54,7 +54,6 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const sponsors = projectSponsors(dataset, project.id);
   const usage = tierUsage(project, dataset.sponsorships, dataset.transactions);
   const budget = budgetBreakdown(project);
-  const targets = fundingTargets(project);
   const metrics = currentMetricValues(project, dataset.measurements);
   const events = projectEvents(dataset, project.id).slice().reverse();
   const completed = Boolean(project.completedAt);
@@ -139,8 +138,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
             <Block id="nivaer" title="Sponsringsnivåer">
               <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
                 {usage.map(({ tier, remaining, isFull }) => {
-                  const tooBig = tier.amountOre > funding.remainingToCapOre;
-                  const disabled = !funding.isOpenForSponsoring || isFull || tooBig || Boolean(ownSponsorship);
+                  const disabled = !funding.isOpenForSponsoring || isFull || Boolean(ownSponsorship);
                   return (
                     <li key={tier.id} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
                       <div className="flex flex-col gap-2">
@@ -193,8 +191,10 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </tr>
               </tfoot>
             </table>
-            {targets.stretch.length > 0 && (
-              <p className="text-xs text-ink-subtle">Extramål finansierar tillägg utöver den ordinarie budgeten. Taket för insamlingen är {formatSek(targets.cap.grossOre)}.</p>
+            {project.surplusPlan && (
+              <p className="text-sm text-ink-muted">
+                <span className="font-medium text-ink">Om insamlingen går över målet.</span> {project.surplusPlan}
+              </p>
             )}
           </Block>
 
@@ -213,7 +213,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               </ol>
             ) : (
               <p className="text-sm text-ink-muted">
-                Insamlingen pågår {formatDate(project.campaignOpensAt)} till {formatDate(project.campaignClosesAt)}. Byggstart planeras när miniminivån är nådd och insamlingen avslutad.
+                Insamlingen pågår {formatDate(project.campaignOpensAt)} till {formatDate(project.campaignClosesAt)}. Byggstart planeras när målet är nått och insamlingen avslutad.
               </p>
             )}
           </Block>
@@ -260,6 +260,21 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <a href="#nivaer" className="inline-flex h-12 items-center justify-center rounded-md bg-forest-800 font-medium text-white hover:bg-forest-900">
                 Backa projektet
               </a>
+            )}
+            {funding.isOpenForSponsoring && (
+              <p className="text-xs leading-relaxed text-ink-muted">
+                {funding.status === "goal_reached" ? (
+                  <>
+                    <span className="font-medium text-ink">Målet är nått.</span> Projektet blir av. Allt som kommer in till och med {formatDate(project.campaignClosesAt)} ger
+                    projektet en större budget.
+                  </>
+                ) : (
+                  <>
+                    <span className="font-medium text-ink">Allt eller inget.</span> Projektet genomförs bara om målet nås senast {formatDate(project.campaignClosesAt)}. Annars
+                    {project.underfundingPolicy === "refund" ? " betalas inget ut och ingen faktureras." : " går pengarna tillbaka till företagens samhällsbudget."}
+                  </>
+                )}
+              </p>
             )}
             {ownSponsorship && (
               <p className="rounded-md bg-forest-50 p-3 text-sm text-forest-800">

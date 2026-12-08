@@ -20,7 +20,7 @@ export function ProjectCard({ summary, categoryLabel, highlight }: { summary: Pr
           <span>
             {project.location.area}, {project.location.municipality}
           </span>
-          <Badge tone={project.completedAt || funding.status === "goal_reached" || funding.status === "cap_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
+          <Badge tone={project.completedAt || funding.status === "goal_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
             {project.completedAt ? "Genomfört" : fundingStatusLabel[funding.status]}
           </Badge>
         </div>

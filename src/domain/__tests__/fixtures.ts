@@ -17,14 +17,11 @@ export function makeProject(overrides: Partial<Project> = {}): Project {
     image: { alt: "", tone: "grass" },
     reviewStatus: "approved",
     executionStatus: "not_started",
-    fundingModel: "all_or_nothing",
     campaignOpensAt: "2026-10-01",
     campaignClosesAt: "2027-01-31",
     fundingLevels: [
-      { id: "min", kind: "minimum", name: "Grund", netAmountOre: kr(1_200_000), description: "" },
-      { id: "goal", kind: "goal", name: "Ordinarie", netAmountOre: kr(1_500_000), description: "" },
+      { id: "goal", kind: "goal", name: "Mål", netAmountOre: kr(1_500_000), description: "" },
       { id: "light", kind: "stretch", name: "Belysning", netAmountOre: kr(1_700_000), description: "" },
-      { id: "max", kind: "max", name: "Tak", netAmountOre: kr(1_800_000), description: "" },
     ],
     tiers: [
       { id: "bronze", name: "Bronze", amountOre: kr(25_000), description: "", benefits: [], maxSlots: null, exposure: 1, tone: "bronze" },

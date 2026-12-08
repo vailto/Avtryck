@@ -13,7 +13,7 @@ export type Scenario =
   | { kind: "changes_requested" }
   | { kind: "planning" }
   | { kind: "in_progress" }
-  | { kind: "completed"; completedAt: string; overfundTo?: "stretch" }
+  | { kind: "completed"; completedAt: string; /** Andel av målet som samlades in, t.ex. 1.12. */ overfund?: number }
   | { kind: "unfunded"; ratio: number };
 
 export interface ProjectDef {
@@ -33,7 +33,8 @@ export interface ProjectDef {
   opensAt: string;
   closesAt: string;
   scenario: Scenario;
-  stretch?: { name: string; addKr: number; description: string }[];
+  /** Vad föreningen gör med pengar över målet. */
+  surplusPlan?: string;
   underfundingPolicy?: "refund" | "return_to_budget";
   /** Företag som ska finnas bland sponsorerna, med nivå. */
   anchors?: { companyId: string; tone: "main" | "platinum" | "gold" | "silver" | "bronze" }[];
@@ -66,14 +67,11 @@ export const projectDefs: ProjectDef[] = [
     organizationId: "o-kvarnbacken",
     projectLead: "Sara Lindqvist",
     image: { alt: "Barn som spelar fotboll på en konstgräsplan i kvällsljus", tone: "grass" },
-    netKr: 1_500_000,
+    netKr: 1_200_000,
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
-    scenario: { kind: "open", ratio: 0.56 },
-    stretch: [
-      { name: "Belysning", addKr: 180_000, description: "LED-belysning som gör planen spelbar året runt, även kvällstid." },
-      { name: "Sittplatser och utrustning", addKr: 90_000, description: "Bänkar, avbytarbås och mål i två storlekar." },
-    ],
+    scenario: { kind: "open", ratio: 0.7 },
+    surplusPlan: "Allt över målet går i första hand till LED-belysning så att planen kan användas året runt, och därefter till bänkar och avbytarbås.",
     exclude: ["c-nordvik"],
   },
   {
@@ -130,8 +128,8 @@ export const projectDefs: ProjectDef[] = [
     netKr: 1_100_000,
     opensAt: "2024-10-01",
     closesAt: "2025-02-28",
-    scenario: { kind: "completed", completedAt: "2025-09-06", overfundTo: "stretch" },
-    stretch: [{ name: "Belysning och tak", addKr: 160_000, description: "Belysning och en överbyggd samlingsplats." }],
+    scenario: { kind: "completed", completedAt: "2025-09-06", overfund: 1.12 },
+    surplusPlan: "Pengar över målet går till belysning och ett tak över samlingsplatsen.",
     anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-ekdala", tone: "platinum" }],
   },
   {
@@ -303,7 +301,7 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-09-01",
     closesAt: "2027-01-15",
     scenario: { kind: "open", ratio: 0.82 },
-    stretch: [{ name: "Bollstaket", addKr: 60_000, description: "Bollstaket mot gångvägen så att spelet kan pågå utan avbrott." }],
+    surplusPlan: "Pengar över målet går till ett bollstaket mot gångvägen.",
     anchors: [{ companyId: "c-norrstrom", tone: "main" }],
   },
   {
@@ -384,7 +382,7 @@ export const projectDefs: ProjectDef[] = [
     slug: "pollinatorsangar-lund",
     name: "Pollinatörsängar i Lund",
     shortDescription: "Ängsmark och bihotell på tre gräsytor i stadsdelen.",
-    description: "Projektet skulle anlägga ängar för vildbin och fjärilar. Insamlingen nådde inte miniminivån.",
+    description: "Projektet skulle anlägga ängar för vildbin och fjärilar. Insamlingen nådde inte målet.",
     problem: "Kortklippta gräsmattor ger ingen föda åt pollinerande insekter.",
     beneficiaries: "Boende och skolor i Norra Fäladen.",
     categoryId: "miljo",

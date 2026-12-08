@@ -18,10 +18,10 @@ describe("projektansökan", () => {
     expect(e.landownerApproved).toBeTruthy();
   });
 
-  it("kontrollerar att miniminivån hänger ihop med målet", () => {
-    expect(validateApplication({ ...exampleApplication, minimumKr: 700_000 }).minimumKr).toMatch(/högre/);
-    expect(validateApplication({ ...exampleApplication, minimumKr: 100_000 }).minimumKr).toMatch(/halva/);
-    expect(validateApplication({ ...exampleApplication, stretchName: "" }).stretchName).toBeTruthy();
+  it("kontrollerar målets storlek", () => {
+    expect(validateApplication({ ...exampleApplication, goalKr: 10_000 }).goalKr).toBeTruthy();
+    expect(validateApplication({ ...exampleApplication, goalKr: 20_000_000 }).goalKr).toBeTruthy();
+    expect(validateApplication({ ...exampleApplication, surplusPlan: "" })).toEqual({});
   });
 
   it("visar bara fel för det aktuella steget", () => {

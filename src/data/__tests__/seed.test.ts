@@ -32,13 +32,12 @@ describe("demodata", () => {
     for (const e of data.events) expect(projectIds.has(e.projectId)).toBe(true);
   });
 
-  it("håller nivåernas platser och projektens tak", () => {
+  it("håller nivåernas platser", () => {
     for (const p of data.projects) {
       const active = activeSponsorships(data.sponsorships, data.transactions).filter((s) => s.projectId === p.id);
       for (const tier of p.tiers) {
         if (tier.maxSlots !== null) expect(active.filter((s) => s.tierId === tier.id).length).toBeLessThanOrEqual(tier.maxSlots);
       }
-      expect(projectLedger(p.id, data.transactions).committedOre).toBeLessThanOrEqual(fundingTargets(p).cap.grossOre);
     }
   });
 
@@ -68,10 +67,11 @@ describe("demodata", () => {
     expect(l.paidOre).toBeGreaterThan(0);
   });
 
-  it("visar ett överfinansierat projekt som nått sitt extramål", () => {
+  it("visar ett projekt som samlat in mer än målet", () => {
     const skate = data.projects.find((p) => p.id === "p-skatepark-angered")!;
     const s = fundingSnapshot(skate, data.transactions, DEMO_TODAY);
-    expect(s.levelsReached.some((l) => l.kind === "stretch")).toBe(true);
+    expect(s.ratioToGoal).toBeGreaterThan(1.05);
+    expect(s.status).toBe("closed_funded");
   });
 
   it("låter Nordvik backa huvudprojektet som Main Partner under demon", () => {
@@ -83,7 +83,7 @@ describe("demodata", () => {
     expect(companyTotals(MAIN_COMPANY_ID, data.sponsorships, data.transactions).projectCount).toBeGreaterThanOrEqual(5);
   });
 
-  it("når miniminivån när Nordvik backar huvudprojektet i demon", () => {
+  it("når målet när Nordvik backar huvudprojektet i demon", () => {
     const main = data.projects.find((p) => p.id === MAIN_PROJECT_ID)!;
     let n = 0;
     const out = createSponsorship({
@@ -97,7 +97,7 @@ describe("demodata", () => {
       newId: (p) => `${p}-t${++n}`,
     });
     const after = fundingSnapshot(main, [...data.transactions, ...out.transactions], DEMO_TODAY);
-    expect(after.status).toBe("minimum_reached");
-    expect(out.events.map((e) => e.type)).toContain("minimum_reached");
+    expect(after.status).toBe("goal_reached");
+    expect(out.events.map((e) => e.type)).toContain("goal_reached");
   });
 });

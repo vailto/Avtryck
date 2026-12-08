@@ -2,7 +2,7 @@
  * Gör en ansökan till ett projekt med standardmallarnas nivåer, budget och mätpunkter.
  * Projektet får granskningsstatus "submitted" och syns inte publikt förrän Avtryck godkänt det.
  */
-import { applicationLevels, uniqueSlug, type ApplicationInput } from "@/domain/application";
+import { uniqueSlug, type ApplicationInput } from "@/domain/application";
 import { addDays } from "@/domain/execution";
 import { grossFromNet, kr } from "@/domain/money";
 import type { CategoryId, Dataset, FundingLevel, Project, ProjectImage } from "@/domain/types";
@@ -33,21 +33,9 @@ export function projectFromApplication(args: {
 }): Project {
   const { dataset: d, input: a, organizationId, now, newId } = args;
   const id = newId("p");
-  const { minimumOre, goalOre, stretchOre } = applicationLevels(a);
+  const goalOre = kr(a.goalKr);
   const categoryId = a.categoryId as CategoryId;
-  const levels: FundingLevel[] = [
-    { id: `${id}-min`, kind: "minimum", name: "Grundnivå", netAmountOre: minimumOre, description: "Den minsta omfattning som går att genomföra fullt ut." },
-    { id: `${id}-goal`, kind: "goal", name: "Ordinarie mål", netAmountOre: goalOre, description: "Projektet genomförs i sin planerade omfattning." },
-  ];
-  if (stretchOre) levels.push({ id: `${id}-x1`, kind: "stretch", name: a.stretchName.trim(), netAmountOre: stretchOre, description: a.stretchName.trim() });
-  const top = stretchOre ?? goalOre;
-  levels.push({
-    id: `${id}-max`,
-    kind: "max",
-    name: "Underhållsreserv",
-    netAmountOre: kr(Math.round((top / 100) * 1.08 / 10_000) * 10_000),
-    description: "Taket för insamlingen. Överskjutande del går till underhåll av anläggningen.",
-  });
+  const levels: FundingLevel[] = [{ id: `${id}-goal`, kind: "goal", name: "Mål", netAmountOre: goalOre, description: "Projektet genomförs i sin planerade omfattning." }];
 
   return {
     id,
@@ -64,7 +52,7 @@ export function projectFromApplication(args: {
     image: { alt: a.name.trim(), tone: toneByCategory[categoryId] },
     reviewStatus: "submitted",
     executionStatus: "not_started",
-    fundingModel: stretchOre ? "scalable" : "all_or_nothing",
+    surplusPlan: a.surplusPlan.trim() || undefined,
     // Preliminära datum; insamlingen startar den dag Avtryck godkänner projektet.
     campaignOpensAt: now,
     campaignClosesAt: addDays(now, a.campaignWeeks * 7),
@@ -91,10 +79,8 @@ export const exampleApplication: ApplicationInput = {
   municipality: "Göteborg",
   area: "Backa, Hisingen",
   projectLead: "Sara Lindqvist",
-  minimumKr: 520_000,
   goalKr: 640_000,
-  stretchName: "Tak över halva banan",
-  stretchKr: 180_000,
+  surplusPlan: "Allt över målet går till ett tak över halva banan, så att den kan användas även när det regnar.",
   campaignWeeks: 8,
   underfundingPolicy: "refund",
   maintenancePlan: "Föreningens anläggningsgrupp sköter banan. Skolan ansvarar för snöröjning enligt avtal.",

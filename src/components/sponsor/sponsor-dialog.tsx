@@ -90,11 +90,11 @@ export function SponsorDialog({ project, tier, onClose }: { project: Project; ti
             <dt className="text-ink-muted">Villkor</dt>
             <dd>
               {project.underfundingPolicy === "refund"
-                ? "Nås inte miniminivån återbetalas beloppet i sin helhet."
-                : "Nås inte miniminivån förs beloppet tillbaka till er samhällsbudget."}
+                ? "Allt eller inget: nås inte målet faktureras ni inte."
+                : "Allt eller inget: nås inte målet förs beloppet tillbaka till er samhällsbudget."}
             </dd>
             <dt className="text-ink-muted">Fakturering</dt>
-            <dd>När insamlingen är avslutad och miniminivån nådd. Belopp exkl. moms.</dd>
+            <dd>När insamlingen är avslutad och målet nått. Belopp exkl. moms.</dd>
           </dl>
         ) : (
           <div className="flex flex-col gap-3 rounded-md bg-sand-50 p-4 text-sm">

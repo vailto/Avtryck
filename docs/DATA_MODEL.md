@@ -7,7 +7,7 @@ Typerna finns i `src/domain/types.ts`. Hela datamängden är en `Dataset`.
 | Organization | Initiativtagare |
 | Company | Företag. `annualBudgetOre` är en planeringssiffra |
 | Project | Tre statusar hålls isär: `reviewStatus` (lagras), `executionStatus` (lagras), finansieringsstatus (räknas fram) |
-| FundingLevel | Miniminivå, mål, extramål, tak. Lagras som netto; brutto räknas fram |
+| FundingLevel | Ett mål (allt eller inget) och extramål som föreningen lägger till under insamlingen. Lagras som netto; brutto räknas fram |
 | SponsorshipTier | Namn, belopp, motprestationer, platser, exponering |
 | BudgetItem | Summerar till ordinarie mål (testat) |
 | Sponsorship | Företag + projekt + nivå |

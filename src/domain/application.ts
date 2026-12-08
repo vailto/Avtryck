@@ -3,7 +3,6 @@
  * "submitted"; Avtryck granskar och publicerar, begär komplettering eller avslår.
  */
 import { addDays } from "./execution";
-import { kr } from "./money";
 import { canChangeReview, type Role } from "./status";
 import type { CategoryId, IsoDate, Project, ProjectEvent, Review, ReviewCheckId, ReviewStatus } from "./types";
 
@@ -17,11 +16,10 @@ export interface ApplicationInput {
   municipality: string;
   area: string;
   projectLead: string;
-  /** Belopp i hela kronor, som initiativtagaren skriver dem. */
-  minimumKr: number;
+  /** Vad projektet behöver netto, i hela kronor. Målet är allt eller inget. */
   goalKr: number;
-  stretchName: string;
-  stretchKr: number;
+  /** Vad föreningen gör om insamlingen går över målet. Valfritt. */
+  surplusPlan: string;
   campaignWeeks: number;
   underfundingPolicy: Project["underfundingPolicy"];
   maintenancePlan: string;
@@ -38,10 +36,8 @@ export const emptyApplication: ApplicationInput = {
   municipality: "",
   area: "",
   projectLead: "",
-  minimumKr: 0,
   goalKr: 0,
-  stretchName: "",
-  stretchKr: 0,
+  surplusPlan: "",
   campaignWeeks: 8,
   underfundingPolicy: "refund",
   maintenancePlan: "",
@@ -57,7 +53,7 @@ export const APPLICATION_LIMITS = { minGoalKr: 50_000, maxGoalKr: 10_000_000, mi
 const stepFields: Record<ApplicationStep, (keyof ApplicationInput)[]> = {
   project: ["name", "shortDescription", "description", "problem", "beneficiaries"],
   place: ["categoryId", "municipality", "area", "projectLead"],
-  funding: ["minimumKr", "goalKr", "stretchKr", "stretchName", "campaignWeeks"],
+  funding: ["goalKr", "surplusPlan", "campaignWeeks"],
   plan: ["maintenancePlan", "landownerApproved"],
 };
 
@@ -80,12 +76,8 @@ export function validateApplication(a: ApplicationInput, step?: ApplicationStep)
 
   const { minGoalKr, maxGoalKr, minWeeks, maxWeeks } = APPLICATION_LIMITS;
   if (!(a.goalKr >= minGoalKr && a.goalKr <= maxGoalKr))
-    e.goalKr = `Ordinarie mål ska vara mellan ${minGoalKr.toLocaleString("sv-SE")} och ${maxGoalKr.toLocaleString("sv-SE")} kr.`;
-  if (!(a.minimumKr > 0)) e.minimumKr = "Ange vad projektet minst behöver för att kunna genomföras.";
-  else if (a.minimumKr > a.goalKr) e.minimumKr = "Miniminivån kan inte vara högre än ordinarie mål.";
-  else if (a.minimumKr < a.goalKr * 0.5) e.minimumKr = "Miniminivån bör vara minst halva målet, annars blir projektet svårt att genomföra fullt ut.";
-  if (a.stretchKr > 0 && !a.stretchName.trim()) e.stretchName = "Beskriv vad extramålet ger.";
-  if (a.stretchKr < 0) e.stretchKr = "Beloppet kan inte vara negativt.";
+    e.goalKr = `Målet ska vara mellan ${minGoalKr.toLocaleString("sv-SE")} och ${maxGoalKr.toLocaleString("sv-SE")} kr.`;
+  if (a.surplusPlan.length > 300) e.surplusPlan = "Högst 300 tecken.";
   if (!(a.campaignWeeks >= minWeeks && a.campaignWeeks <= maxWeeks)) e.campaignWeeks = `Insamlingen ska pågå ${minWeeks}–${maxWeeks} veckor.`;
 
   need("maintenancePlan", "Beskriv vem som sköter anläggningen efteråt.");
@@ -123,7 +115,7 @@ export const reviewChecks: { id: ReviewCheckId; label: string }[] = [
   { id: "feasible", label: "Projektet går att genomföra med föreningens resurser" },
   { id: "permits", label: "Nödvändiga tillstånd finns eller är sökta" },
   { id: "landowner", label: "Markägaren har godkänt projektet" },
-  { id: "funding_levels", label: "Miniminivå och mål hänger ihop med budgeten" },
+  { id: "funding_levels", label: "Målet räcker för att genomföra projektet fullt ut" },
   { id: "maintenance_plan", label: "Det finns en plan för skötsel och underhåll" },
   { id: "follow_up_plan", label: "Resultaten kan följas upp och rapporteras" },
   { id: "benefits_deliverable", label: "Sponsornivåernas förmåner går att leverera" },
@@ -166,9 +158,4 @@ export function decideReview(args: {
 export function resubmit(args: { project: Project; role: Role }): Project {
   if (!canChangeReview(args.project.reviewStatus, "submitted", args.role)) throw new Error("Ansökan kan inte skickas in i sitt nuvarande läge.");
   return { ...args.project, reviewStatus: "submitted" };
-}
-
-/** Nettobelopp för nivåerna, i öre. Används när ansökan blir ett projekt. */
-export function applicationLevels(a: ApplicationInput) {
-  return { minimumOre: kr(a.minimumKr), goalOre: kr(a.goalKr), stretchOre: a.stretchKr > 0 ? kr(a.goalKr + a.stretchKr) : null };
 }
