@@ -13,22 +13,27 @@ export const journeyStages = [
 ] as const;
 
 export const exampleInitiative = {
-  name: "Belyst pulkabacke i Backa",
+  name: "Spontanidrott för alla – Göteborg",
   organization: "Kvarnbackens IF",
-  pitch: "Backen bakom Kvarnbacksskolan används av hundratals barn varje vinter, men är mörk redan vid tre. Vi vill sätta upp belysning och en trygg avåkningszon.",
+  pitch: "Vi har fler lag än träningstider, och de yngsta får bara träna en gång i veckan. Vi vill bygga en 7-manna konstgräsplan vid Backavallen som är öppen för skolor och spontanspel.",
+  quote: "Äntligen! Mina barn spelar på grusplanen varje dag. En riktig plan skulle betyda allt för området.",
   likes: 214,
   comments: 37,
   volunteers: 12,
   quotes: [
-    { id: "q1", supplier: "Backaby Mark AB", scope: "Markarbete, avåkningszon och kabeldragning", amountOre: kr(186_000), chosen: true },
-    { id: "q2", supplier: "Ljusverket Väst AB", scope: "Sex belysningsstolpar med LED och timer", amountOre: kr(142_000), chosen: true },
-    { id: "q3", supplier: "Elkraft Hisingen AB", scope: "Sex belysningsstolpar med LED", amountOre: kr(158_000), chosen: false },
+    { id: "q1", supplier: "Grönplan Konstgräs AB", scope: "Konstgräs för 7-manna inklusive installation", amountOre: kr(640_000), chosen: true },
+    { id: "q2", supplier: "Sportytor Väst AB", scope: "Konstgräs för 7-manna inklusive installation", amountOre: kr(695_000), chosen: false },
+    { id: "q3", supplier: "Backaby Mark AB", scope: "Markarbete och dränering", amountOre: kr(310_000), chosen: true },
+    { id: "q4", supplier: "Stängselteamet Hisingen AB", scope: "Staket, nät och två mål", amountOre: kr(190_000), chosen: true },
   ],
   /** Föreningens egna poster utöver offerterna. */
   otherCosts: [
-    { id: "o1", label: "Skyltar och skyddsnät", amountOre: kr(18_000) },
-    { id: "o2", label: "Invigning och information till skolan", amountOre: kr(6_000) },
+    { id: "o1", label: "Oförutsett", amountOre: kr(25_000) },
+    { id: "o2", label: "Skyltar och plakett", amountOre: kr(20_000) },
+    { id: "o3", label: "Invigning", amountOre: kr(15_000) },
   ],
+  /** Mottagare i exempelmailet. */
+  mailTo: "Grönplan Konstgräs AB",
 };
 
 /** Budgeten som blir grundnivå: valda offerter plus övriga poster, och vad som behöver samlas in brutto. */

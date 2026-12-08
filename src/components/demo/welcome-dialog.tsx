@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Route } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@/components/ui/dialog";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -21,33 +21,49 @@ export function WelcomeDialog() {
     router.push(tour.steps[0].href);
   };
 
+  const all = tours(dataset);
+  const chain = all.find((t) => t.id === "pitch");
+  const others = all.filter((t) => t.id !== "pitch");
+
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
       <p className="-mt-2 leading-relaxed text-ink-muted">
         Avtryck kopplar ihop företag som vill göra skillnad lokalt med föreningar som har konkreta projekt. Allt här fungerar på riktigt, men
-        projekt, företag och belopp är påhittade. Välj hur du vill utforska plattformen.
+        projekt, företag och belopp är påhittade.
       </p>
-      <ul className="flex flex-col gap-2">
-        {tours(dataset).map((tour) => {
-          const Icon = tourIcons[tour.icon];
-          return (
-            <li key={tour.id}>
-              <button
-                onClick={() => start(tour)}
-                className="group flex w-full items-center gap-4 rounded-lg border border-line p-4 text-left transition-colors hover:border-line-strong hover:bg-sand-50"
-              >
-                <Icon className="size-5 shrink-0 text-forest-700" aria-hidden />
-                <span className="flex flex-1 flex-col gap-0.5">
-                  <span className="font-medium">{tour.label}</span>
-                  <span className="text-sm text-ink-muted">{tour.pitch}</span>
-                </span>
-                <ArrowRight className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="text-xs text-ink-muted">Du kan byta perspektiv när som helst via Guide längst ner till höger.</p>
+      {chain && (
+        <button
+          onClick={() => start(chain)}
+          className="group flex w-full items-center gap-4 rounded-lg bg-forest-800 p-5 text-left text-white transition-colors hover:bg-forest-900"
+        >
+          <Route className="size-6 shrink-0" aria-hidden />
+          <span className="flex flex-1 flex-col gap-1">
+            <span className="font-semibold">{chain.label}</span>
+            <span className="text-sm text-white/80">{chain.pitch}</span>
+          </span>
+          <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </button>
+      )}
+      <div className="flex flex-col gap-2">
+        <span className="text-xs text-ink-muted">Eller utforska på egen hand</span>
+        <ul className="grid grid-cols-2 gap-2">
+          {others.map((tour) => {
+            const Icon = tourIcons[tour.icon];
+            return (
+              <li key={tour.id}>
+                <button
+                  onClick={() => start(tour)}
+                  className="flex w-full items-center gap-2.5 rounded-md border border-line px-3 py-2.5 text-left text-sm transition-colors hover:border-line-strong hover:bg-sand-50"
+                >
+                  <Icon className="size-4 shrink-0 text-forest-700" aria-hidden />
+                  {tour.short}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <p className="text-xs text-ink-muted">Guiden längst ner till höger visar var du är och tar dig till nästa steg.</p>
     </Dialog>
   );
 }

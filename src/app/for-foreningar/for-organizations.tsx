@@ -72,11 +72,11 @@ export function ForOrganizations() {
 
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Exempel" title={ex.name}>
-            Så här kan ett initiativ se ut när det har gått från idé till projektplan. Exemplet är påhittat och förhandsvisar kommande funktioner.
+            Så här såg fotbollsprojektet ut innan insamlingen startade. Idé och projektplan förhandsvisar kommande funktioner.
           </SectionHeading>
 
           <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
-            <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+            <article id="ide" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">Steg 1 · Idé</span>
                 <Badge tone="positive">
@@ -106,14 +106,16 @@ export function ForOrganizations() {
                 </li>
               </ul>
               <blockquote className="rounded-md bg-sand-100 p-4 text-sm leading-relaxed text-ink-muted">
-                ”Äntligen! Mina barn åker där varje dag men vi måste gå hem när det blir mörkt.” <span className="text-ink-subtle">· Förälder i Backa</span>
+                ”{ex.quote}” <span className="text-ink-subtle">· Förälder i Backa</span>
               </blockquote>
             </article>
 
-            <article className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+            <article id="plan" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">Steg 2 · Projektplan</span>
-                <Badge tone="warning">Pågår</Badge>
+                <Badge tone="positive">
+                  <Check className="size-3" aria-hidden /> Klar
+                </Badge>
               </div>
               <h3 className="font-semibold">Offerter</h3>
               <ul className="flex flex-col divide-y divide-line text-sm">
@@ -154,7 +156,7 @@ export function ForOrganizations() {
           </div>
         </section>
 
-        <section className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+        <section id="offerter" className="grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_1.4fr]">
           <SectionHeading eyebrow="Fler som kan bidra" title="Firmorna som lämnat offert bjuds in">
             När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta.
             Det påverkar inte vem som får uppdraget.
@@ -165,7 +167,7 @@ export function ForOrganizations() {
                 <Mail className="size-3.5" aria-hidden /> Förhandsvisning
               </span>
               <span>Från: Avtryck för {ex.organization}</span>
-              <span>Till: Ljusverket Väst AB</span>
+              <span>Till: {ex.mailTo}</span>
               <span className="text-ink">Ämne: Ni har lämnat offert på {ex.name}. Vill ni också vara med och finansiera?</span>
             </div>
             <div className="flex flex-col gap-3 p-5 text-sm leading-relaxed">
@@ -175,8 +177,8 @@ export function ForOrganizations() {
                 chansen att vara med som partner.
               </p>
               <p>
-                Som partner syns ert namn på projektsidan och på plaketten vid backen, och ni får färdiga inlägg för sociala medier när belysningen
-                tänds. Ni kan bidra med pengar eller med en del av arbetet.
+                Som partner syns ert namn på projektsidan och på plaketten vid planen, och ni får färdiga inlägg för sociala medier när planen
+                invigs. Ni kan bidra med pengar eller med en del av arbetet.
               </p>
               <p className="text-xs text-ink-muted">Erbjudandet går till alla som lämnat offert och påverkar inte valet av leverantör.</p>
               <span className="inline-flex items-center gap-2 self-start rounded-md bg-forest-800 px-4 py-2 text-white" aria-hidden>
@@ -189,14 +191,14 @@ export function ForOrganizations() {
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
           <h2 className="text-2xl font-semibold tracking-tight">Steg 3 och 4 finns redan</h2>
           <p className="max-w-2xl leading-relaxed text-white/80">
-            Finansiering och genomförande fungerar redan i plattformen. Se hur det ser ut för {main.name}, eller sök finansiering för ett eget projekt.
+            Finansiering och genomförande fungerar redan i plattformen. Se hur det går för {main.name} nu, eller sök finansiering för ett eget projekt.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/projekt/${main.slug}`}
               className="inline-flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-medium text-forest-900 hover:bg-sand-50"
             >
-              Se ett projekt i finansiering <ArrowRight className="size-4" />
+              Se projektet i finansiering <ArrowRight className="size-4" />
             </Link>
             <Button variant="inverted" onClick={apply} className="border border-white/40 bg-transparent text-white hover:bg-white/10">
               Sök finansiering

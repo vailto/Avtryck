@@ -96,6 +96,16 @@ const roadmap = [
   },
 ];
 
+/** Varför plattformen är värd att bygga. */
+const why = [
+  { title: "Båda sidor behöver varandra", body: "Föreningar har projekten men saknar pengar. Företag har pengar men saknar konkreta, lokala projekt att visa upp. Varje ny förening gör plattformen mer värd för företagen, och tvärtom." },
+  { title: "Intäkten följer nyttan", body: "Avtryck tjänar pengar när ett projekt blir av. Det håller kvaliteten uppe och gör affären lätt att förklara för båda sidor." },
+  { title: "Kunderna kommer tillbaka", body: "Företag har samhällsbudgetar som återkommer varje år. Den som backat ett projekt och fått material att visa vill göra det igen." },
+  { title: "Marknadsföringen är inbyggd", body: "Plaketter, inlägg och rapporter sprider Avtryck till nya företag och föreningar utan att vi betalar för det." },
+  { title: "Det skalar med automatisering", body: "Granskning, matchning och material är regelstyrda och byggs in i plattformen. Varje nytt projekt kostar mindre att hantera än det förra." },
+  { title: "Företagen behöver underlag", body: "Hållbarhetsrapporter och kommunikation kräver konkreta, mätbara exempel. Avtryck levererar dem färdiga, med siffror som går att följa upp." },
+];
+
 const trust = [
   {
     icon: ShieldCheck,
@@ -161,6 +171,19 @@ export function BehindTheScenes() {
       </section>
 
       <Container className="flex flex-col gap-20 py-16">
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Varför Avtryck" title="Därför är det här en bra plattform att bygga" />
+          <div className="grid gap-4 md:grid-cols-3">
+            {why.map((w, i) => (
+              <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-6">
+                <span className="text-xs text-ink-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-semibold">{w.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{w.body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section className="flex flex-col gap-8">
           <SectionHeading
             eyebrow="Affärsmodellen"

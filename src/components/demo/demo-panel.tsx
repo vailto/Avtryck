@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Compass, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, Compass, RotateCcw, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -23,7 +23,7 @@ export function DemoPanel() {
   const pathname = usePathname();
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
-  const { dataset, persona, today, guideOpen, tourId, setPersona, setGuideOpen, setWelcomed, setTourId, reset } = useDemo();
+  const { dataset, persona, today, guideOpen, tourId, tourStep, setPersona, setGuideOpen, setWelcomed, setTourId, setTourStep, reset } = useDemo();
   const store = useDemo.getState;
   const scenarios = [
     {
@@ -84,13 +84,32 @@ export function DemoPanel() {
 
   const allTours = tours(dataset);
   const tour = allTours.find((t) => t.id === tourId) ?? allTours.find((t) => t.id === persona.role);
-  const investor = tour?.id === "investor";
+  /** Kedjade rundturer byter roll själva och har en egen stegräknare. */
+  const chained = tour?.id === "pitch" || tour?.id === "investor";
+  const stepIndex = tour ? (chained ? Math.min(tourStep, tour.steps.length - 1) : tour.steps.findIndex((s) => pathname === s.href.split("#")[0])) : -1;
+  const current = tour && stepIndex >= 0 ? tour.steps[stepIndex] : undefined;
+  const isLast = !!tour && stepIndex === tour.steps.length - 1;
+  const actions = { nordvik: scenarios[0], complete: scenarios[3] };
   const toggle = () => setGuideOpen(!guideOpen);
+
+  const goTo = (i: number) => {
+    if (!tour) return;
+    const step = tour.steps[i];
+    setTourStep(i);
+    if (step.persona) setPersona(step.persona);
+    router.push(step.href);
+  };
+  const startTour = (id: string) => {
+    const t = allTours.find((x) => x.id === id)!;
+    setTourId(t.id);
+    setPersona(t.steps[0].persona ?? t.persona);
+    router.push(t.steps[0].href);
+  };
 
   return (
     <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3 print:hidden">
       {guideOpen && (
-        <section aria-label="Guide" className="max-h-[calc(100dvh-6rem)] w-80 overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-soft">
+        <section aria-label="Guide" className="max-h-[calc(100dvh-6rem)] w-[22rem] overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-soft">
           <header className="mb-4 flex items-center justify-between">
             <span className="eyebrow">Guide</span>
             <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="rounded p-1 text-ink-muted hover:bg-sand-100">
@@ -102,25 +121,22 @@ export function DemoPanel() {
             <span className="text-xs text-ink-muted">Rundtur</span>
             <select
               className="rounded-md border border-line bg-surface px-2.5 py-2"
-              value={investor ? "investor" : JSON.stringify(persona)}
+              value={chained ? `tour:${tour!.id}` : JSON.stringify(persona)}
               onChange={(e) => {
-                if (e.target.value === "investor") {
-                  const t = allTours.find((x) => x.id === "investor")!;
-                  setTourId("investor");
-                  setPersona(t.persona);
-                  router.push(t.steps[0].href);
-                  return;
-                }
+                if (e.target.value.startsWith("tour:")) return startTour(e.target.value.slice(5));
                 setTourId(null);
                 setPersona(JSON.parse(e.target.value) as Persona);
               }}
             >
-              <option value="investor">Investerare</option>
-              {personas.map((p) => (
-                <option key={JSON.stringify(p)} value={JSON.stringify(p)}>
-                  {personaName(dataset, p)}
-                </option>
-              ))}
+              <option value="tour:pitch">Från idé till invigning (hela kedjan)</option>
+              <option value="tour:investor">Investerare</option>
+              <optgroup label="Utforska som">
+                {personas.map((p) => (
+                  <option key={JSON.stringify(p)} value={JSON.stringify(p)}>
+                    {personaName(dataset, p)}
+                  </option>
+                ))}
+              </optgroup>
               <optgroup label="Andra företag">
                 {otherCompanies.map((c) => {
                   const p: Persona = { role: "company", companyId: c.id };
@@ -134,29 +150,114 @@ export function DemoPanel() {
             </select>
           </label>
 
-          {investor && <p className="-mt-2 mb-3 text-xs text-ink-muted">Du ser nu plattformen som {personaName(dataset, persona)}. Rollen byts automatiskt i varje steg.</p>}
-          {tour && (
+          {chained && current && (
+            <div className="mb-5 flex flex-col gap-3 rounded-md bg-sand-100 p-4">
+              <div className="flex items-center justify-between text-xs text-ink-muted">
+                <span>
+                  Steg {stepIndex + 1} av {tour!.steps.length}
+                </span>
+                <span>Visas som {personaName(dataset, persona)}</span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-sand-200">
+                <div className="h-full rounded-full bg-forest-700 transition-[width]" style={{ width: `${((stepIndex + 1) / tour!.steps.length) * 100}%` }} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="font-semibold">{current.title}</span>
+                <span className="text-xs leading-relaxed text-ink-muted">{current.text}</span>
+              </div>
+              {current.action && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    const sc = actions[current.action!.key];
+                    const res = sc.run();
+                    flash(res.ok ? sc.done : res.message);
+                  }}
+                >
+                  {current.action.label}
+                </Button>
+              )}
+              <div className="flex gap-2">
+                <Button size="sm" variant="ghost" disabled={stepIndex === 0} onClick={() => goTo(stepIndex - 1)}>
+                  <ArrowLeft /> Föregående
+                </Button>
+                {isLast ? (
+                  <Button size="sm" className="flex-1" onClick={() => setGuideOpen(false)}>
+                    Klart
+                  </Button>
+                ) : (
+                  <Button size="sm" className="flex-1" onClick={() => goTo(stepIndex + 1)}>
+                    Nästa <ArrowRight />
+                  </Button>
+                )}
+              </div>
+              {!isLast && <p className="text-xs text-ink-muted">Härnäst: {tour!.steps[stepIndex + 1].title}</p>}
+              {isLast && (
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  Det var hela kedjan. Vill du visa den igen öppnar du Spela upp händelser nedan och väljer Börja om från början.
+                </p>
+              )}
+            </div>
+          )}
+
+          {tour && !chained && (
             <ol className="mb-5 flex flex-col gap-1">
               {tour.steps.map((step, i) => {
-                const here = pathname === step.href.split("#")[0];
+                const here = i === stepIndex;
                 return (
                   <li key={step.title}>
                     <Link
                       href={step.href}
-                      onClick={() => step.persona && setPersona(step.persona)}
-                      aria-current={here ? "page" : undefined}
+                      onClick={() => {
+                        setTourStep(i);
+                        if (step.persona) setPersona(step.persona);
+                      }}
+                      aria-current={here ? "step" : undefined}
                       className={cn("flex gap-3 rounded-md p-2 hover:bg-sand-100", here && "bg-sand-100")}
                     >
                       <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums", here && "border-ink bg-ink text-white")}>{i + 1}</span>
                       <span className="flex flex-col gap-0.5">
                         <span className="font-medium">{step.title}</span>
-                        <span className="text-xs leading-relaxed text-ink-muted">{step.text}</span>
+                        {!chained && <span className="text-xs leading-relaxed text-ink-muted">{step.text}</span>}
                       </span>
                     </Link>
                   </li>
                 );
               })}
             </ol>
+          )}
+          {tour && chained && (
+            <details className="group mb-5">
+              <summary className="flex cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-ink-muted hover:text-ink">
+                Alla steg
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+            <ol className="mb-5 flex flex-col gap-1">
+              {tour.steps.map((step, i) => {
+                const here = i === stepIndex;
+                return (
+                  <li key={step.title}>
+                    <Link
+                      href={step.href}
+                      onClick={() => {
+                        setTourStep(i);
+                        if (step.persona) setPersona(step.persona);
+                      }}
+                      aria-current={here ? "step" : undefined}
+                      className={cn("flex gap-3 rounded-md p-2 hover:bg-sand-100", here && "bg-sand-100")}
+                    >
+                      <span className={cn("mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-line text-xs tabular-nums", here && "border-ink bg-ink text-white")}>{i + 1}</span>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="font-medium">{step.title}</span>
+                        {!chained && <span className="text-xs leading-relaxed text-ink-muted">{step.text}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+            </details>
           )}
 
           <details className="group rounded-md border border-line">
@@ -205,13 +306,21 @@ export function DemoPanel() {
           </button>
         </section>
       )}
-      <button
-        onClick={toggle}
-        className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-soft hover:bg-sand-100"
-        aria-expanded={guideOpen}
-      >
-        <Compass className="size-4" aria-hidden /> Guide
-      </button>
+      <div className="flex items-center overflow-hidden rounded-full border border-line bg-surface text-sm font-medium text-ink shadow-soft">
+        <button onClick={toggle} className="flex items-center gap-2 px-4 py-2.5 hover:bg-sand-100" aria-expanded={guideOpen}>
+          <Compass className="size-4" aria-hidden /> Guide
+          {chained && stepIndex >= 0 && (
+            <span className="text-xs font-normal text-ink-muted tabular-nums">
+              {stepIndex + 1}/{tour!.steps.length}
+            </span>
+          )}
+        </button>
+        {chained && !guideOpen && !isLast && (
+          <button onClick={() => goTo(stepIndex + 1)} className="flex items-center gap-1.5 border-l border-line bg-forest-800 px-4 py-2.5 text-white hover:bg-forest-900">
+            Nästa <ArrowRight className="size-4" aria-hidden />
+          </button>
+        )}
+      </div>
       <WelcomeDialog />
     </div>
   );
