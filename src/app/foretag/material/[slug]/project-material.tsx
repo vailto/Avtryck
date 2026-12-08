@@ -7,13 +7,15 @@ import { RequirePersona } from "@/components/demo/require-persona";
 import { Container } from "@/components/layout/container";
 import { Certificate, FramedCertificate } from "@/components/material/certificate";
 import { FilmPreview } from "@/components/material/film-preview";
-import { downloadCertificatePdf, downloadReportPdf, downloadSvg } from "@/components/material/pdf/download";
+import { downloadCertificatePdf, downloadReportPdf, downloadSvg, downloadText } from "@/components/material/pdf/download";
 import { Plaque } from "@/components/material/plaque";
-import { linkedInText, SomeCard, someFormats } from "@/components/material/some";
+import { PhoneFeed, ReceptionScene, WallScene } from "@/components/material/scenes";
+import { linkedInText, SomeCard, someFormats, Template } from "@/components/material/some";
 import { useOrigin } from "@/components/material/use-origin";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { certificateFor, plaqueFor, reportFor } from "@/data/materials";
+import { pressReleaseFor, pressReleaseText } from "@/data/press";
 import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
 import { projectBySlug } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
@@ -27,6 +29,7 @@ const sections = [
   { id: "plakett", label: "Plakett" },
   { id: "film", label: "Projektfilm" },
   { id: "some", label: "SoMe-paket" },
+  { id: "press", label: "Press" },
   { id: "rapport", label: "Slutrapport" },
 ];
 
@@ -72,17 +75,26 @@ function Content({ slug }: { slug: string }) {
   const plaqueRef = useRef<SVGSVGElement>(null);
   const { busy, run } = useBusy();
   const [copied, setCopied] = useState(false);
+  const [pressCopied, setPressCopied] = useState(false);
 
   const project = projectBySlug(dataset, slug);
   if (persona.role !== "company" || !project) return null;
   const cert = certificateFor(dataset, project.id, persona.companyId);
   const report = reportFor(dataset, project.id, persona.companyId);
   const plaque = plaqueFor(dataset, project.id);
+  const press = pressReleaseFor(dataset, project.id, persona.companyId);
 
-  if (!cert || !report || !plaque) {
+  if (!cert || !report || !plaque || !press) {
     return (
       <Container className="py-20">
-        <EmptyState title="Materialet är inte klart ännu" action={<ButtonLink href={`/projekt/${slug}`} variant="secondary">Till projektet</ButtonLink>}>
+        <EmptyState
+          title="Materialet är inte klart ännu"
+          action={
+            <ButtonLink href={`/projekt/${slug}`} variant="secondary">
+              Till projektet
+            </ButtonLink>
+          }
+        >
           Diplom, plakett, film, SoMe-paket och slutrapport skapas när projektet är färdigställt.
         </EmptyState>
       </Container>
@@ -109,7 +121,11 @@ function Content({ slug }: { slug: string }) {
           </div>
           <nav className="-mb-px flex gap-6 overflow-x-auto text-sm" aria-label="Material">
             {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="border-b-2 border-transparent pb-3 whitespace-nowrap text-ink-muted hover:border-line-strong hover:text-ink">
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                className="border-b-2 border-transparent pb-3 whitespace-nowrap text-ink-muted hover:border-line-strong hover:text-ink"
+              >
                 {s.label}
               </a>
             ))}
@@ -134,9 +150,11 @@ function Content({ slug }: { slug: string }) {
               <span className="text-xs text-ink-subtle">Digitalt diplom</span>
             </div>
             {physical && (
-              <div className="flex flex-col gap-2 rounded-lg bg-sand-100 p-10">
-                <FramedCertificate data={cert} origin={origin} />
-                <span className="mt-4 text-xs text-ink-muted">Tryckt diplom i ram, 40 × 30 cm. Skickas till er reception.</span>
+              <div className="flex flex-col gap-2">
+                <ReceptionScene>
+                  <FramedCertificate data={cert} origin={origin} />
+                </ReceptionScene>
+                <span className="text-xs text-ink-subtle">Tryckt diplom i ram, 40 × 30 cm. Skickas till er reception.</span>
               </div>
             )}
           </div>
@@ -156,42 +174,124 @@ function Content({ slug }: { slug: string }) {
             </Button>
           }
         >
-          <div className="rounded-lg bg-[#d9d3c7] p-6 sm:p-12">
-            <div className="mx-auto max-w-3xl drop-shadow-[0_14px_24px_rgb(0_0_0/0.25)]">
-              <Plaque ref={plaqueRef} data={plaque} origin={origin} />
-            </div>
-          </div>
+          <WallScene className="mx-auto w-full max-w-5xl">
+            <Plaque ref={plaqueRef} data={plaque} origin={origin} />
+          </WallScene>
           <p className="text-xs text-ink-subtle">Förhandsvisning, 600 × 400 mm. Tillverkning och montering sker efter godkännande från markägaren.</p>
         </Section>
 
-        <Section id="film" title="Projektfilm" lead="Gemensam projektfilm från plats till invigning. Företagsanpassade versioner för LinkedIn, rekrytering och internkommunikation kan beställas som tillval.">
+        <Section
+          id="film"
+          title="Projektfilm"
+          lead="Gemensam projektfilm från plats till invigning. Företagsanpassade versioner för LinkedIn, rekrytering och internkommunikation kan beställas som tillval."
+        >
           <div className="max-w-4xl">
             <FilmPreview report={report} />
           </div>
         </Section>
 
-        <Section id="some" title="SoMe-paket" lead="Färdiga bilder i rätt format och en text att utgå från. Siffrorna hämtas från projektets rapporterade resultat.">
+        <Section
+          id="some"
+          title="SoMe-paket"
+          lead="Färdiga bilder i rätt format och en text att utgå från. Siffrorna hämtas från projektets rapporterade resultat."
+        >
+          <div className="grid items-center gap-10 rounded-lg bg-sand-100 p-8 md:grid-cols-[300px_minmax(0,1fr)]">
+            <figure className="flex flex-col gap-3">
+              <PhoneFeed company={cert.company.name} initials={cert.company.logoInitials} text={text}>
+                <div
+                  style={{
+                    width: 1080,
+                    height: 1080,
+                    transform: `scale(${280 / 1080})`,
+                    transformOrigin: "top left",
+                  }}
+                >
+                  <Template id="linkedin" cert={cert} report={report} />
+                </div>
+              </PhoneFeed>
+              <figcaption className="text-center text-xs text-ink-subtle">Så ser inlägget ut i flödet</figcaption>
+            </figure>
+            <div className="flex max-w-2xl flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">Förslag på LinkedIn-text</span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(text);
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 2000);
+                  }}
+                >
+                  {copied ? <Check /> : <Copy />} {copied ? "Kopierad" : "Kopiera"}
+                </Button>
+              </div>
+              <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{text}</p>
+            </div>
+          </div>
           <div className="flex flex-wrap items-start gap-8">
             {someFormats.map((f) => (
               <SomeCard key={f.id} format={f} cert={cert} report={report} previewWidth={f.h > f.w ? 200 : 320} />
             ))}
           </div>
-          <div className="flex max-w-3xl flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Förslag på LinkedIn-text</span>
+        </Section>
+
+        <Section
+          id="press"
+          title="Pressmaterial"
+          lead="Ett färdigt pressmeddelande till lokala medier, med faktaruta. Citaten är exempel som ni och föreningen ersätter med egna innan utskick."
+          actions={
+            <>
               <Button
-                size="sm"
-                variant="ghost"
+                variant="secondary"
                 onClick={() => {
-                  void navigator.clipboard?.writeText(text);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
+                  void navigator.clipboard?.writeText(pressReleaseText(press));
+                  setPressCopied(true);
+                  window.setTimeout(() => setPressCopied(false), 2000);
                 }}
               >
-                {copied ? <Check /> : <Copy />} {copied ? "Kopierad" : "Kopiera"}
+                {pressCopied ? <Check /> : <Copy />} {pressCopied ? "Kopierat" : "Kopiera"}
               </Button>
-            </div>
-            <p className="text-sm leading-relaxed whitespace-pre-line text-ink-muted">{text}</p>
+              <Button onClick={() => downloadText(pressReleaseText(press), `pressmeddelande-${project.slug}.txt`)}>
+                <Download /> Ladda ner
+              </Button>
+            </>
+          }
+        >
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-8">
+              <span className="eyebrow">Pressmeddelande</span>
+              <h3 className="font-serif text-2xl leading-snug">{press.headline}</h3>
+              <p className="font-medium">{press.lead}</p>
+              {press.body.map((b) => (
+                <p key={b} className="leading-relaxed text-ink-muted">
+                  {b}
+                </p>
+              ))}
+              {press.quotes.map((q) => (
+                <blockquote key={q.role} className="border-l-2 border-forest-700 pl-4">
+                  <p className="font-serif text-lg italic">”{q.text}”</p>
+                  <footer className="mt-1 text-sm text-ink-muted">
+                    {q.name}, {q.role} <span className="ml-1 rounded bg-sand-100 px-1.5 py-0.5 text-[11px] text-ink-subtle">Exempelcitat</span>
+                  </footer>
+                </blockquote>
+              ))}
+              <div className="mt-2 border-t border-line pt-4 text-sm text-ink-muted">
+                <span className="font-semibold text-ink">Om Avtryck. </span>
+                {press.about}
+              </div>
+            </article>
+            <aside className="flex h-fit flex-col gap-3 rounded-lg bg-sand-100 p-6">
+              <span className="font-semibold">Fakta</span>
+              <dl className="flex flex-col gap-3 text-sm">
+                {press.facts.map((f) => (
+                  <div key={f.label} className="flex flex-col">
+                    <dt className="text-xs text-ink-subtle">{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </aside>
           </div>
         </Section>
 

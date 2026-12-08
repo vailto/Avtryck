@@ -17,10 +17,12 @@ export const Plaque = forwardRef<SVGSVGElement, { data: PlaqueData; origin: stri
     for (let i = 0; i < names.length; i += perLine) out.push(names.slice(i, i + perLine).join("   ·   "));
     return out;
   };
+  // Många partners: tätare rader så att texten inte når QR-koden i hörnet.
+  const dense = data.main.length + Math.ceil(data.featured.length / 3) + Math.ceil(data.partners.length / 4) > 5;
   for (const n of data.main) lines.push({ text: n, size: 20, weight: 600, gap: 28 });
-  for (const l of col(data.featured, 3)) lines.push({ text: l, size: 12.5, weight: 500, gap: 20 });
-  for (const l of col(data.partners, 4)) lines.push({ text: l, size: 10, weight: 400, gap: 16, color: "#bfae84" });
-  let y = 218;
+  for (const l of col(data.featured, 3)) lines.push({ text: l, size: 12.5, weight: 500, gap: dense ? 18 : 20 });
+  for (const l of col(data.partners, 4)) lines.push({ text: l, size: 10, weight: 400, gap: dense ? 14 : 16, color: "#bfae84" });
+  let y = dense ? 204 : 218;
 
   return (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Plakett för ${data.project.name}`} className="h-auto w-full" fontFamily="Inter, sans-serif">

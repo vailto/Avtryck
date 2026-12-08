@@ -101,3 +101,16 @@ export function employerBranding(d: Dataset, companyId: string, now: string) {
     ],
   };
 }
+
+/** Årlig impact report för kunder och medarbetare: samma siffror som hållbarhetsrapporten, med årets höjdpunkter. */
+export function annualImpactReport(d: Dataset, companyId: string, now: string) {
+  const r = sustainabilityReport(d, companyId, now);
+  const completedThisYear = r.rows.filter((row) => row.project.completedAt?.startsWith(r.year));
+  const ongoing = r.rows.filter((row) => !row.project.completedAt && row.project.executionStatus !== "cancelled");
+  const highlights = (completedThisYear.length ? completedThisYear : r.rows.filter((row) => row.project.completedAt).slice(0, 3)).map((row) => ({
+    project: row.project,
+    tier: row.tier.name,
+    organization: d.organizations.find((o) => o.id === row.project.organizationId)?.name ?? "",
+  }));
+  return { ...r, completedThisYear, ongoing, highlights };
+}

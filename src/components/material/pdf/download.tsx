@@ -1,6 +1,7 @@
 "use client";
 
 import type { CertificateData, ReportData } from "@/data/materials";
+import type { AnnualReportData } from "./annual-report-pdf";
 
 function save(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -37,4 +38,19 @@ export async function downloadReportPdf(data: ReportData, origin: string) {
 export function downloadSvg(svg: SVGSVGElement, filename: string) {
   const text = new XMLSerializer().serializeToString(svg);
   save(new Blob([text], { type: "image/svg+xml" }), filename);
+}
+
+export async function downloadAnnualReportPdf(data: AnnualReportData, origin: string, profilePath: string) {
+  const [{ pdf }, { AnnualReportPdf }, { registerPdfFonts }] = await Promise.all([
+    import("@react-pdf/renderer"),
+    import("./annual-report-pdf"),
+    import("./fonts"),
+  ]);
+  registerPdfFonts(origin);
+  const blob = await pdf(<AnnualReportPdf data={data} origin={origin} profilePath={profilePath} />).toBlob();
+  save(blob, `impact-report-${data.year}-${data.company.id}.pdf`);
+}
+
+export function downloadText(text: string, filename: string) {
+  save(new Blob([text], { type: "text/plain;charset=utf-8" }), filename);
 }

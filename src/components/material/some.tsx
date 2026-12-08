@@ -51,7 +51,7 @@ function Results({ cert, report }: { cert: CertificateData; report: ReportData }
             <div key={m.metric.id} className="flex items-baseline gap-6 border-t border-white/20 pt-6">
               <span className="tabular text-[84px] leading-none font-semibold">{formatNumber(m.value)}</span>
               <span className="text-[28px] text-white/70">
-                {m.metric.unit} · {m.metric.label.toLowerCase()}
+                {metricPhrase(m.metric.unit, m.metric.label)}
               </span>
             </div>
           ))}
@@ -86,7 +86,7 @@ function Story({ cert }: { cert: CertificateData }) {
   );
 }
 
-function Template({ id, cert, report }: { id: string; cert: CertificateData; report: ReportData }) {
+export function Template({ id, cert, report }: { id: string; cert: CertificateData; report: ReportData }) {
   if (id === "resultat") return <Results cert={cert} report={report} />;
   if (id === "story") return <Story cert={cert} />;
   return <Post cert={cert} />;

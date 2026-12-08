@@ -31,4 +31,5 @@ Efter demon: riktig databas (PostgreSQL) och inloggning, kartvy, matchning, part
 - **Marknadsföring för initiativtagare.** Föreningen kan köpa till marknadsföring av sitt projekt för att nå fler sponsorer.
 - **Sponsorpaket för företag.** Företagen kan köpa till olika sponsorpaket.
 - Båda är intäkter för Avtryck och marknadsför samtidigt Avtryck: kunden betalar för reklamen, och reklamen bär Avtrycks namn.
+- **Före och efter i biblioteket.** Jämförelse per projekt mellan platsen före och det som byggdes. Väntar på riktiga foton från PO.
 - **Initiativresan.** Idéstadie med gillningar och engagemang, projektplan med offerter och budget, sedan insamling. Firmor som lämnat offert bjuds in som partners. Förhandsvisas på `/for-foreningar`.
