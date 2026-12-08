@@ -1,0 +1,12 @@
+# Beslut
+
+| Datum | Beslut | Varför |
+| --- | --- | --- |
+| 2026-12-08 | Ingen databas i demon. Deterministisk seed-data + localStorage, "Återställ demo" rensar | Snabbast, inga konton eller nycklar, demon ser likadan ut varje gång |
+| 2026-12-08 | Affärslogik som rena funktioner i `src/domain`, testade med Vitest | Gränssnittet räknar aldrig själv; samma regler i seed-data och app |
+| 2026-12-08 | Belopp i öre som heltal | Inga avrundningsfel |
+| 2026-12-08 | Tre separata statusar: granskning, finansiering (framräknad), genomförande | 18 statusar i ett fält blir svårt att hålla konsekvent |
+| 2026-12-08 | Bygg det gyllene flödet (demosteg 1–20) före bredd | En visningsbar demo tidigt, marknadsföringspaketet byggs i fas 3 |
+| 2026-12-08 | Komponenter i shadcn-stil skrivs direkt i repot | shadcn-registret blockerat i utvecklingsmiljön |
+| 2026-12-08 | Typsnitt via @fontsource (Inter, Newsreader) | Ingen nätverkshämtning vid build |
+| 2026-12-08 | Antaganden för PO-frågor: 5 % även vid miniminivå; återbetalning som standard; samhällsbudget är planeringssiffra; moms och ränta utanför demon; ingen kartvy i första demon | Planen godkänd med dessa standardval |

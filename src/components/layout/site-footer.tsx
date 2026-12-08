@@ -1,0 +1,20 @@
+import { Logo } from "@/components/brand/logo";
+import { Container } from "./container";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 bg-forest-900 text-white/70">
+      <Container className="flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between">
+        <div className="flex max-w-sm flex-col gap-4">
+          <Logo inverted />
+          <p className="text-sm leading-relaxed">
+            Avtryck gör det enkelt för företag att finansiera konkreta samhällsprojekt, och för föreningar att genomföra dem.
+          </p>
+        </div>
+        <p className="max-w-sm text-xs leading-relaxed text-white/50">
+          Detta är en demo. Alla projekt, föreningar, företag, belopp och resultat är fiktiva och inga riktiga betalningar görs.
+        </p>
+      </Container>
+    </footer>
+  );
+}

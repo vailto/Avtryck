@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/*
+ * Avtrycks designtokens. Ljus, varm och neutral bas med en enda grön accent.
+ * Nivåfärgerna (brons, silver, guld, platina) används bara för sponsringsnivåer och diplom.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+
+  --color-canvas: #f7f4ee;
+  --color-surface: #ffffff;
+  --color-sand-50: #faf7f1;
+  --color-sand-100: #f1ece2;
+  --color-sand-200: #e6dfd1;
+  --color-sand-300: #d6ccb9;
+  --color-line: #e4ded3;
+  --color-line-strong: #cfc7b8;
+
+  --color-ink: #1c1f1d;
+  --color-ink-muted: #5b605c;
+  --color-ink-subtle: #868b86;
+
+  --color-forest-50: #eef3ef;
+  --color-forest-100: #d9e5dc;
+  --color-forest-300: #8fae98;
+  --color-forest-500: #3e6b4f;
+  --color-forest-700: #24432f;
+  --color-forest-800: #1f3a2e;
+  --color-forest-900: #142a20;
+
+  --color-bronze: #a26a3c;
+  --color-silver: #8c9196;
+  --color-gold: #b38a2e;
+  --color-platinum: #6f7f86;
+  --color-main: #1f3a2e;
+
+  --color-positive: #2f6b45;
+  --color-warning: #a8691b;
+  --color-critical: #a33a2f;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --shadow-soft: 0 1px 2px rgb(28 31 29 / 0.04), 0 4px 16px rgb(28 31 29 / 0.05);
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-forest-100);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest-500);
+    outline-offset: 2px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}

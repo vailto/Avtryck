@@ -1,0 +1,31 @@
+# Avtryck
+
+*Gör skillnad. Lämna avtryck.*
+
+Interaktiv demo av Avtryck: en plattform där företag finansierar konkreta samhällsprojekt som föreningar genomför. All data är fiktiv och inga riktiga betalningar görs.
+
+## Kom igång
+
+Kräver Node 20+ och pnpm.
+
+```bash
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm test       # affärslogik och demodata
+pnpm build
+```
+
+Ingen databas, inga API-nycklar. Använd knappen **Demoläge** nere till höger för att byta roll, köra scenarier och återställa demon.
+
+## Struktur
+
+```
+src/domain/      affärslogik och typer (rena funktioner, testade)
+src/data/seed/   deterministisk demodata
+src/data/        selectors och demons tillstånd
+src/components/  designsystem och komponenter
+src/app/         sidor (Next.js App Router)
+docs/            produkt, regler, datamodell, design, beslut, färdplan
+```
+
+Se `AGENTS.md` för utvecklingsregler och `docs/ROADMAP.md` för faserna.
