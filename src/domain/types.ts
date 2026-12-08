@@ -172,6 +172,8 @@ export interface Project {
   /** Vad som händer med sponsorernas pengar om miniminivån inte nås. */
   underfundingPolicy: "refund" | "return_to_budget";
   createdAt: IsoDate;
+  /** Satt när insamlingen avslutas i förtid, t.ex. när målet är nått. */
+  fundingClosedAt?: IsoDate;
   completedAt?: IsoDate;
 }
 

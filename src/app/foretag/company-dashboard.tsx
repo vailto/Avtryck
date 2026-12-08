@@ -53,9 +53,12 @@ export function CompanyDashboard() {
                 <h1 className="text-3xl font-semibold tracking-tight">{d.company.name}</h1>
               </div>
             </div>
-            <ButtonLink href="/projekt" variant="secondary">
-              Hitta nya projekt
-            </ButtonLink>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href="/foretag/material" variant="secondary">
+                Marknadsföringsbibliotek
+              </ButtonLink>
+              <ButtonLink href="/projekt">Hitta nya projekt</ButtonLink>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
@@ -111,7 +114,7 @@ export function CompanyDashboard() {
 
         <section className="flex flex-col gap-6">
           <SectionHeading eyebrow="Projekt" title="Era projekt" />
-          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+          <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
             <table className="w-full min-w-[720px] text-sm">
               <thead className="bg-sand-50 text-left text-xs text-ink-muted">
                 <tr>
@@ -120,6 +123,7 @@ export function CompanyDashboard() {
                   <th className="px-5 py-3 text-right font-medium">Belopp</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 text-right font-medium">Datum</th>
+                  <th className="px-5 py-3 font-medium"><span className="sr-only">Material</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -146,6 +150,13 @@ export function CompanyDashboard() {
                         <Badge tone={done ? "positive" : "neutral"}>{status}</Badge>
                       </td>
                       <td className="tabular px-5 py-3.5 text-right text-ink-muted">{formatDate(r.sponsorship.createdAt)}</td>
+                      <td className="px-5 py-3.5 text-right">
+                        {r.project.completedAt && (
+                          <Link href={`/foretag/material/${r.project.slug}`} className="text-xs font-medium text-forest-700 hover:underline">
+                            Diplom och material
+                          </Link>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}

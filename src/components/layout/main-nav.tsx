@@ -11,7 +11,13 @@ export function MainNav() {
   const items = [
     { href: "/projekt", label: "Upptäck projekt" },
     { href: "/#sa-fungerar-det", label: "Så fungerar det" },
-    ...(hydrated && persona.role === "company" ? [{ href: "/foretag", label: "Er översikt" }] : []),
+    ...(hydrated && persona.role === "company"
+      ? [
+          { href: "/foretag", label: "Er översikt" },
+          { href: "/foretag/material", label: "Material" },
+        ]
+      : []),
+    ...(hydrated && persona.role === "initiator" ? [{ href: "/initiativtagare", label: "Projektportal" }] : []),
   ];
   return (
     <nav className="hidden items-center gap-7 text-sm md:flex" aria-label="Huvudmeny">

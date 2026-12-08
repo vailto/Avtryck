@@ -143,7 +143,11 @@ export function fundingSnapshot(
   let status: FundingStatus;
   if (project.reviewStatus !== "approved") status = "not_published";
   else if (now < project.campaignOpensAt) status = "upcoming";
-  else if (now <= project.campaignClosesAt && project.executionStatus !== "cancelled") {
+  else if (
+    now <= project.campaignClosesAt &&
+    !(project.fundingClosedAt && now >= project.fundingClosedAt) &&
+    project.executionStatus !== "cancelled"
+  ) {
     if (committedOre >= targets.cap.grossOre) status = "cap_reached";
     else if (committedOre >= targets.goal.grossOre) status = "goal_reached";
     else if (committedOre >= targets.minimum.grossOre) status = "minimum_reached";
@@ -412,4 +416,23 @@ export function budgetBreakdown(project: Project) {
     platformFeeOre: targets.goal.grossOre - targets.goal.level.netAmountOre,
     goalNetOre: targets.goal.level.netAmountOre,
   };
+}
+
+/**
+ * Avslutar insamlingen i förtid. Tillåtet när miniminivån är nådd, så att genomförandet kan börja.
+ */
+export function closeFundingEarly(input: {
+  project: Project;
+  sponsorships: Sponsorship[];
+  transactions: Transaction[];
+  now: IsoDate;
+  newId: (prefix: string) => string;
+}): NewRecords & { project: Project } {
+  const snapshot = fundingSnapshot(input.project, input.transactions, input.now);
+  if (!snapshot.isOpenForSponsoring) throw new Error("Insamlingen är inte öppen");
+  if (!snapshot.levelsReached.some((l) => l.kind === "minimum" || l.kind === "goal")) {
+    throw new Error("Insamlingen kan avslutas först när miniminivån är nådd");
+  }
+  const project: Project = { ...input.project, fundingClosedAt: input.now };
+  return { project, ...closeCampaign({ ...input, project }) };
 }

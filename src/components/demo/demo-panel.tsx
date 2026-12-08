@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { useDemo, useDemoHydration, type Persona } from "@/data/store";
 import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/format";
 import { personaIcon, personaName } from "./persona-label";
 
 /**
@@ -16,7 +17,29 @@ export function DemoPanel() {
   const hydrated = useDemoHydration();
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const { dataset, persona, setPersona, reset } = useDemo();
+  const { dataset, persona, today, setPersona, reset } = useDemo();
+  const store = useDemo.getState;
+  const scenarios = [
+    {
+      label: "Nordvik backar som Main Partner",
+      done: "Nordvik Fastigheter backar nu fotbollsprojektet som Main Partner.",
+      run: () => {
+        setPersona({ role: "company", companyId: MAIN_COMPANY_ID });
+        return store().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
+      },
+    },
+    { label: "Fyll på till fullfinansierat", done: "Fler företag har anslutit och projektet är fullfinansierat.", run: () => store().fillToGoal(MAIN_PROJECT_ID) },
+    {
+      label: "Snabbspola till färdigställt",
+      done: "Projektet är byggt, invigt och har rapporterat sina resultat. Materialet finns i Nordviks bibliotek.",
+      run: () => store().fastForwardToCompleted(MAIN_PROJECT_ID),
+    },
+    {
+      label: "Simulera underfinansiering (Råslätt)",
+      done: "Insamlingen för Grönare skolgård på Råslätt stängdes under miniminivån. Utfästelserna har hävts.",
+      run: () => store().expireCampaign("p-skolgard-raslatt"),
+    },
+  ];
 
   if (!hydrated) return null;
 
@@ -78,19 +101,21 @@ export function DemoPanel() {
             </select>
           </label>
 
-          <h3 className="mb-2 font-medium text-white">Scenarier</h3>
-          <div className="mb-5 flex flex-col gap-2">
-            <button
-              className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"
-              onClick={() => {
-                setPersona({ role: "company", companyId: MAIN_COMPANY_ID });
-                const res = useDemo.getState().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
-                flash(res.ok ? "Nordvik Fastigheter backar nu fotbollsprojektet som Main Partner." : res.message);
-              }}
-            >
-              Nordvik backar fotbollsprojektet som Main Partner
-            </button>
-            <p className="text-xs text-white/50">Fler scenarier kommer i nästa fas: fullfinansiering, byggstart, färdigställande och underfinansiering.</p>
+          <h3 className="mb-2 font-medium text-white">Fotbollsprojektet</h3>
+          <div className="mb-5 flex flex-col gap-1.5">
+            {scenarios.map((sc) => (
+              <button
+                key={sc.label}
+                className="rounded-md border border-white/15 px-2.5 py-2 text-left hover:bg-white/10"
+                onClick={() => {
+                  const res = sc.run();
+                  flash(res.ok ? sc.done : res.message);
+                }}
+              >
+                {sc.label}
+              </button>
+            ))}
+            <p className="pt-1 text-xs text-white/50">Demodatum: {formatDate(today)}</p>
           </div>
 
           <Button

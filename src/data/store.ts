@@ -7,11 +7,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useEffect, useSyncExternalStore } from "react";
-import { createSponsorship } from "@/domain/funding";
-import type { Dataset } from "@/domain/types";
+import { addDays, changeExecutionStatus, markMilestone, publishUpdate, reportImpact } from "@/domain/execution";
+import { checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
+import type { Role } from "@/domain/status";
+import type { Dataset, ExecutionStatus, ImpactMeasurement, Project, ProjectEvent, Sponsorship, Transaction } from "@/domain/types";
 import { DEMO_TODAY, MAIN_COMPANY_ID } from "./seed/catalog";
 import { generateDataset } from "./seed/generate";
-import { companyById, projectById } from "./selectors";
+import { companyById, matchScore, projectById } from "./selectors";
 
 export type Persona =
   | { role: "visitor" }
@@ -26,12 +28,50 @@ interface DemoState {
   /** Räknare för id:n som skapas under demon. */
   seq: number;
   setPersona: (persona: Persona) => void;
-  sponsor: (projectId: string, tierId: string) => { ok: true } | { ok: false; message: string };
+  sponsor: (projectId: string, tierId: string) => Result;
+  publishUpdate: (projectId: string, title: string, body: string) => Result;
+  closeFunding: (projectId: string) => Result;
+  changeStatus: (projectId: string, to: ExecutionStatus, role?: Role) => Result;
+  markMilestone: (projectId: string, milestoneId: string) => Result;
+  reportImpact: (projectId: string, values: Record<string, number>) => Result;
+  advanceDays: (days: number) => void;
+  /** Demoscenario: låter en insamling löpa ut i dag, med de konsekvenser villkoren anger. */
+  expireCampaign: (projectId: string) => Result;
+  /** Demoscenario: fyller på med sponsorer tills ordinarie mål är nått. */
+  fillToGoal: (projectId: string) => Result;
+  /** Demoscenario: tar projektet hela vägen till färdigställt med rapporterade resultat. */
+  fastForwardToCompleted: (projectId: string) => Result;
   reset: () => void;
 }
 
+export type Result = { ok: true } | { ok: false; message: string };
+
+interface Patch {
+  project?: Project;
+  sponsorships?: Sponsorship[];
+  transactions?: Transaction[];
+  events?: ProjectEvent[];
+  measurements?: ImpactMeasurement[];
+}
+
+function applyPatch(d: Dataset, p: Patch): Dataset {
+  return {
+    ...d,
+    projects: p.project ? d.projects.map((x) => (x.id === p.project!.id ? p.project! : x)) : d.projects,
+    sponsorships: p.sponsorships?.length ? [...d.sponsorships, ...p.sponsorships] : d.sponsorships,
+    transactions: p.transactions?.length ? [...d.transactions, ...p.transactions] : d.transactions,
+    events: p.events?.length ? [...d.events, ...p.events] : d.events,
+    measurements: p.measurements?.length ? [...d.measurements, ...p.measurements] : d.measurements,
+  };
+}
+
 const STORAGE_KEY = "avtryck-demo";
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
+
+function need<T>(x: T | undefined): T {
+  if (x === undefined) throw new Error("Posten hittades inte");
+  return x;
+}
 
 function initialState() {
   return {
@@ -42,51 +82,126 @@ function initialState() {
   };
 }
 
+/** Demoklockan flyttas fram vid varje statusbyte så att datumen i portal och rapport blir realistiska. */
+const STATUS_LEAD_DAYS: Partial<Record<ExecutionStatus, number>> = { planning: 7, in_progress: 30, completed: 45, final_report_submitted: 14 };
+
 export const useDemo = create<DemoState>()(
   persist(
-    (set, get) => ({
-      ...initialState(),
-      setPersona: (persona) => set({ persona }),
-      sponsor: (projectId, tierId) => {
-        const { dataset, persona, today } = get();
-        if (persona.role !== "company") return { ok: false, message: "Välj ett företag för att backa projektet." };
-        const project = projectById(dataset, projectId);
-        const company = companyById(dataset, persona.companyId);
-        if (!project || !company) return { ok: false, message: "Projektet eller företaget hittades inte." };
+    (set, get) => {
+      /** Kör en domänfunktion mot aktuell data och sparar resultatet, eller returnerar felet. */
+      const run = (fn: (d: Dataset, today: string, newId: (prefix: string) => string) => Patch, leadDays = 0): Result => {
+        const { dataset } = get();
+        const today = addDays(get().today, leadDays);
         let seq = get().seq;
         const newId = (prefix: string) => `${prefix}-demo-${++seq}`;
         try {
-          const out = createSponsorship({
-            project,
-            tierId,
-            companyId: company.id,
-            companyName: company.name,
-            sponsorships: dataset.sponsorships,
-            transactions: dataset.transactions,
-            now: today,
-            newId,
-          });
-          set({
-            seq,
-            dataset: {
-              ...dataset,
-              sponsorships: [...dataset.sponsorships, ...out.sponsorships],
-              transactions: [...dataset.transactions, ...out.transactions],
-              events: [...dataset.events, ...out.events],
-            },
-          });
+          const patch = fn(dataset, today, newId);
+          set({ seq, today, dataset: applyPatch(dataset, patch) });
           return { ok: true };
         } catch (e) {
           return { ok: false, message: (e as Error).message };
         }
+      };
+      return {
+      ...initialState(),
+      setPersona: (persona) => set({ persona }),
+      sponsor: (projectId, tierId) => {
+        const { persona } = get();
+        if (persona.role !== "company") return { ok: false, message: "Välj ett företag för att backa projektet." };
+        return run((d, today, newId) => {
+          const project = need(projectById(d, projectId));
+          const company = need(companyById(d, persona.companyId));
+          return createSponsorship({ project, tierId, companyId: company.id, companyName: company.name, sponsorships: d.sponsorships, transactions: d.transactions, now: today, newId });
+        });
+      },
+      publishUpdate: (projectId, title, body) =>
+        run((d, today, newId) => ({ events: [publishUpdate({ project: need(projectById(d, projectId)), title, body, now: today, newId })] })),
+      closeFunding: (projectId) =>
+        run((d, today, newId) => closeFundingEarly({ project: need(projectById(d, projectId)), sponsorships: d.sponsorships, transactions: d.transactions, now: today, newId })),
+      changeStatus: (projectId, to, role = "initiator") =>
+        run((d, today, newId) => changeExecutionStatus({ project: need(projectById(d, projectId)), to, role, now: today, newId }), STATUS_LEAD_DAYS[to] ?? 0),
+      markMilestone: (projectId, milestoneId) =>
+        run((d, today, newId) => markMilestone({ project: need(projectById(d, projectId)), milestoneId, now: today, newId }), 14),
+      reportImpact: (projectId, values) =>
+        run((d, today, newId) => reportImpact({ project: need(projectById(d, projectId)), values, now: today, newId }), 30),
+      advanceDays: (days) => set({ today: addDays(get().today, days) }),
+      expireCampaign: (projectId) =>
+        run((d, today, newId) => {
+          const p = need(projectById(d, projectId));
+          if (!fundingSnapshot(p, d.transactions, today).isOpenForSponsoring) throw new Error("Insamlingen är redan avslutad.");
+          const project: Project = { ...p, campaignClosesAt: addDays(today, -1), executionStatus: "cancelled" };
+          const out = closeCampaign({ project, sponsorships: d.sponsorships, transactions: d.transactions, now: today, newId });
+          if (out.events[0]?.title.includes("med full")) throw new Error("Projektet har redan nått miniminivån.");
+          return { project, ...out };
+        }),
+      fillToGoal: (projectId) =>
+        run((d, today, newId) => {
+          const project = need(projectById(d, projectId));
+          const goal = fundingTargets(project).goal.grossOre;
+          const patch: Required<Pick<Patch, "sponsorships" | "transactions" | "events">> = { sponsorships: [], transactions: [], events: [] };
+          const sponsorsNow = () => [...d.sponsorships, ...patch.sponsorships];
+          const txNow = () => [...d.transactions, ...patch.transactions];
+          const candidates = d.companies
+            .filter((c) => c.id !== MAIN_COMPANY_ID && !d.sponsorships.some((s) => s.projectId === projectId && s.companyId === c.id))
+            .sort((a, b) => matchScore(b, project) - matchScore(a, project) || a.name.localeCompare(b.name, "sv"));
+          const tiers = [...project.tiers].sort((a, b) => b.amountOre - a.amountOre);
+          for (const company of candidates) {
+            const committed = fundingSnapshot(project, txNow(), today).committedOre;
+            if (committed >= goal) break;
+            const missing = goal - committed;
+            const tier =
+              tiers.find((t) => t.amountOre <= missing && checkSponsorship({ project, tierId: t.id, companyId: company.id, sponsorships: sponsorsNow(), transactions: txNow(), now: today }).ok) ??
+              [...tiers].reverse().find((t) => checkSponsorship({ project, tierId: t.id, companyId: company.id, sponsorships: sponsorsNow(), transactions: txNow(), now: today }).ok);
+            if (!tier) break;
+            const out = createSponsorship({ project, tierId: tier.id, companyId: company.id, companyName: company.name, sponsorships: sponsorsNow(), transactions: txNow(), now: today, newId });
+            patch.sponsorships.push(...out.sponsorships);
+            patch.transactions.push(...out.transactions);
+            patch.events.push(...out.events);
+          }
+          if (patch.sponsorships.length === 0) throw new Error("Projektet är redan fullfinansierat eller tar inte emot fler sponsorer.");
+          return patch;
+        }),
+      fastForwardToCompleted: (projectId) => {
+        const steps: (() => Result)[] = [];
+        const s = get();
+        const project = projectById(s.dataset, projectId);
+        if (!project) return { ok: false, message: "Projektet hittades inte." };
+        const snap = fundingSnapshot(project, s.dataset.transactions, s.today);
+        if (snap.isOpenForSponsoring && !snap.levelsReached.some((l) => l.kind === "goal")) steps.push(() => get().fillToGoal(projectId));
+        if (snap.isOpenForSponsoring) steps.push(() => get().closeFunding(projectId));
+        const order: ExecutionStatus[] = ["planning", "in_progress", "completed"];
+        for (const to of order) {
+          steps.push(() => {
+            const p = projectById(get().dataset, projectId)!;
+            if (order.indexOf(p.executionStatus as ExecutionStatus) >= order.indexOf(to) || p.completedAt) return { ok: true };
+            if (to === "completed") {
+              for (const m of projectById(get().dataset, projectId)!.milestones.slice(1, -1)) {
+                get().markMilestone(projectId, m.id);
+              }
+            }
+            return get().changeStatus(projectId, to, "initiator");
+          });
+        }
+        steps.push(() => {
+          const p = projectById(get().dataset, projectId)!;
+          if (get().dataset.measurements.some((m) => m.projectId === projectId)) return { ok: true };
+          return get().reportImpact(projectId, Object.fromEntries(p.impactMetrics.map((m) => [m.id, Math.round(m.expectedValue * 1.08)])));
+        });
+        for (const step of steps) {
+          const res = step();
+          if (!res.ok) return res;
+        }
+        return { ok: true };
       },
       reset: () => set(initialState()),
-    }),
+    };
+    },
     {
       name: STORAGE_KEY,
       version: STORAGE_VERSION,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      migrate: () => initialState(),
       partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq }),
     },
   ),
