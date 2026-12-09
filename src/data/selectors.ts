@@ -272,3 +272,33 @@ export function companyInsights(d: Dataset, companyId: string, now: string) {
   );
   return { ...dash, byYear, byCategory, places, organizationCount: organizations.size, coSponsorCount: coSponsors.size };
 }
+
+/**
+ * Nyckeltal för investerarvyn, framräknade ur demodatan. Inga prognoser: bara det som har hänt i datan.
+ */
+export function investorMetrics(d: Dataset, now: string) {
+  const biz = businessStats(d, now);
+  const snaps = publishedProjects(d).map((p) => ({ p, s: fundingSnapshot(p, d.transactions, now) }));
+  const closed = snaps.filter(({ s }) => s.status === "closed_funded" || s.status === "closed_unfunded");
+  const funded = closed.filter(({ s }) => s.status === "closed_funded");
+  const active = activeSponsorships(d.sponsorships, d.transactions);
+  const perCompany = new Map<string, number>();
+  for (const s of active) perCompany.set(s.companyId, (perCompany.get(s.companyId) ?? 0) + 1);
+  const repeat = [...perCompany.values()].filter((n) => n >= 2).length;
+  const fundedGross = funded.map(({ s }) => s.committedOre).sort((a, b) => a - b);
+  const median = fundedGross.length ? fundedGross[Math.floor(fundedGross.length / 2)] : 0;
+  const sponsorsPerFunded = funded.length ? funded.reduce((sum, { p }) => sum + projectSponsors(d, p.id).length, 0) / funded.length : 0;
+  return {
+    ...biz,
+    closedCount: closed.length,
+    fundedCount: funded.length,
+    /** Andel avslutade insamlingar som nådde grundnivån. */
+    successRate: closed.length ? funded.length / closed.length : 0,
+    /** Andel backande företag som har backat mer än ett projekt. */
+    repeatRate: perCompany.size ? repeat / perCompany.size : 0,
+    repeatCompanies: repeat,
+    sponsorsPerFunded,
+    /** Ett typiskt finansierat projekt: medianen av insamlat belopp. */
+    unit: { grossOre: median, feeOre: platformFee(median), netOre: median - platformFee(median) },
+  };
+}
