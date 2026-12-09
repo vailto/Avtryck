@@ -6,7 +6,11 @@ import { grossFromNet, kr, type Ore } from "@/domain/money";
  */
 
 export const journeyStages = [
-  { id: "idea", title: "Idé", body: "Föreningen presenterar initiativet. Grannar, medlemmar och företag gillar, kommenterar och anmäler att de vill hjälpa till." },
+  {
+    id: "idea",
+    title: "Idé",
+    body: "Föreningen presenterar initiativet. Grannar, medlemmar och företag gillar, kommenterar och anmäler att de vill hjälpa till.",
+  },
   { id: "plan", title: "Projektplan", body: "Med stödet i ryggen tar föreningen in offerter och gör en budget. Avtryck granskar planen." },
   { id: "funding", title: "Finansiering", body: "Budgeten blir grundnivån. Insamlingen startar, och de som lämnat offert bjuds in att vara med." },
   { id: "done", title: "Genomfört", body: "Projektet byggs, invigs och rapporterar resultat. Partners får plakett, diplom och material." },
@@ -15,7 +19,8 @@ export const journeyStages = [
 export const exampleInitiative = {
   name: "Spontanidrott för alla – Göteborg",
   organization: "Kvarnbackens IF",
-  pitch: "Vi har fler lag än träningstider, och de yngsta får bara träna en gång i veckan. Vi vill bygga en 7-manna konstgräsplan vid Backavallen som är öppen för skolor och spontanspel.",
+  pitch:
+    "Vi har fler lag än träningstider, och de yngsta får bara träna en gång i veckan. Vi vill bygga en 7-manna konstgräsplan vid Backavallen som är öppen för skolor och spontanspel.",
   quote: "Äntligen! Mina barn spelar på grusplanen varje dag. En riktig plan skulle betyda allt för området.",
   likes: 214,
   comments: 37,
@@ -32,6 +37,10 @@ export const exampleInitiative = {
     { id: "o2", label: "Skyltar och plakett", amountOre: kr(20_000) },
     { id: "o3", label: "Invigning", amountOre: kr(15_000) },
   ],
+  /** Vad som behövs, i en mening. Inleder beskrivningen som företagen får. */
+  need: "En 7-manna konstgräsplan med mål, staket och dränering vid Backavallen, öppen för föreningen, två skolor och spontanspel.",
+  /** Delar av planen som ett företag kan ta på sig, utifrån offerterna. */
+  fundableParts: "konstgräset, markarbetet eller staketet och målen",
   /** Mottagare i exempelmailet. */
   mailTo: "Grönplan Konstgräs AB",
 };

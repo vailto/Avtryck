@@ -10,7 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SponsorBriefCard } from "@/components/sponsor/sponsor-brief";
 import { TierMark } from "@/components/ui/tier-mark";
+import { companyBriefs } from "@/data/reporting";
 import { MAIN_COMPANY_ID, SECOND_COMPANY_ID } from "@/data/seed/catalog";
 import { companyById, companyInsights, companyPath } from "@/data/selectors";
 import { useDemo } from "@/data/store";
@@ -42,6 +44,7 @@ export function CompanyDashboard() {
   }
 
   const d = companyInsights(dataset, persona.companyId, today);
+  const briefs = companyBriefs(dataset, persona.companyId, today);
   const demoCompanies = [MAIN_COMPANY_ID, SECOND_COMPANY_ID].map((id) => companyById(dataset, id)!);
   const budgetUsed = d.company.annualBudgetOre > 0 ? Math.min(1, d.thisYearOre / d.company.annualBudgetOre) : 0;
 
@@ -241,7 +244,17 @@ export function CompanyDashboard() {
         </section>
 
         <section className="flex flex-col gap-6">
-          <SectionHeading eyebrow="Senaste nytt" title="Uppdateringar från era projekt" />
+          <SectionHeading eyebrow="Senaste nytt" title="Uppdateringar från era projekt">
+            Föreningen skriver uppdateringen en gång. Ni får den med ert eget bidrag och projektets resultat, klar att dela internt.
+          </SectionHeading>
+          {briefs.length > 0 && (
+            <div data-tour="sammanstallning" className="grid gap-4 lg:grid-cols-2">
+              {briefs.map((b) => (
+                <SponsorBriefCard key={b.project.id} brief={b} />
+              ))}
+            </div>
+          )}
+          <h3 className="text-sm font-medium text-ink-muted">Alla händelser</h3>
           <ol className="flex flex-col divide-y divide-line">
             {d.updates.map(({ event, project }) => (
               <li key={event.id} className="grid gap-1 py-4 sm:grid-cols-[140px_1fr]">

@@ -44,6 +44,12 @@ export interface ProjectDef {
   underfundingPolicy?: "refund" | "return_to_budget";
   /** Företag som ska finnas bland sponsorerna, med nivå. */
   anchors?: { companyId: string; tone: "main" | "platinum" | "gold" | "silver" | "bronze" }[];
+  /** Mindre initiativ: vad som behövs och vad stödet gör möjligt. Visas på projektkortet. */
+  smallInitiative?: { need: string; enables: string };
+  /** Egen budget i hela kronor, netto. Ersätter standardmallen, som är gjord för byggprojekt. */
+  budget?: { label: string; kr: number }[];
+  /** Egna mätpunkter. Ersätter standardmallen. */
+  metrics?: { key: string; label: string; unit: string; expectedValue: number }[];
   /** Företag som inte får slumpas in (t.ex. för att de backar projektet under demon). */
   exclude?: string[];
 }
@@ -101,12 +107,20 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Mölndal", "Krokslätt", VG, 57.6716, 12.0042),
     organizationId: "o-molndal-lek",
     projectLead: "Emma Nilsson",
-    image: { src: "/images/foto/lekplats.webp", alt: "Barn leker på en lekplats med klätterborg och rutschkana medan föräldrar sitter på en bänk", tone: "sand" },
+    image: {
+      src: "/images/foto/lekplats.webp",
+      alt: "Barn leker på en lekplats med klätterborg och rutschkana medan föräldrar sitter på en bänk",
+      tone: "sand",
+    },
     netKr: 850_000,
     opensAt: "2024-09-01",
     closesAt: "2024-12-15",
     scenario: { kind: "completed", completedAt: "2025-06-12" },
-    anchors: [{ companyId: "c-nordvik", tone: "gold" }, { companyId: "c-grona-rum", tone: "platinum" }, { companyId: "c-kustbygdens", tone: "silver" }],
+    anchors: [
+      { companyId: "c-nordvik", tone: "gold" },
+      { companyId: "c-grona-rum", tone: "platinum" },
+      { companyId: "c-kustbygdens", tone: "silver" },
+    ],
   },
   {
     id: "p-utegym-delsjon",
@@ -136,7 +150,8 @@ export const projectDefs: ProjectDef[] = [
     slug: "skatepark-angered",
     name: "Skatepark Angered",
     shortDescription: "En betongskatepark mitt i Angered centrum, byggd tillsammans med de unga som använder den.",
-    description: "Angereds Skateförening har byggt en 900 kvadratmeter stor skatepark i betong. Insamlingen gick över målet och gav även belysning och en överbyggd samlingsplats.",
+    description:
+      "Angereds Skateförening har byggt en 900 kvadratmeter stor skatepark i betong. Insamlingen gick över målet och gav även belysning och en överbyggd samlingsplats.",
     problem: "Unga i Angered saknade en trygg och gratis mötesplats för skate och street.",
     beneficiaries: "Unga 10–25 år i nordöstra Göteborg.",
     categoryId: "idrott",
@@ -149,7 +164,11 @@ export const projectDefs: ProjectDef[] = [
     closesAt: "2025-02-28",
     scenario: { kind: "completed", completedAt: "2025-09-06", overfund: 1.12 },
     surplusPlan: "Pengar över den högsta nivån går till belysning och ett tak över samlingsplatsen.",
-    anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-ekdala", tone: "platinum" }, { companyId: "c-kustbygdens", tone: "gold" }],
+    anchors: [
+      { companyId: "c-nordvik", tone: "main" },
+      { companyId: "c-ekdala", tone: "platinum" },
+      { companyId: "c-kustbygdens", tone: "gold" },
+    ],
   },
   {
     id: "p-simskola-rosengard",
@@ -206,7 +225,11 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2025-01-15",
     closesAt: "2025-03-31",
     scenario: { kind: "completed", completedAt: "2025-06-18" },
-    anchors: [{ companyId: "c-boras-textil", tone: "main" }, { companyId: "c-nordvik", tone: "silver" }, { companyId: "c-kustbygdens", tone: "silver" }],
+    anchors: [
+      { companyId: "c-boras-textil", tone: "main" },
+      { companyId: "c-nordvik", tone: "silver" },
+      { companyId: "c-kustbygdens", tone: "silver" },
+    ],
   },
   {
     id: "p-stadsodling-majorna",
@@ -263,7 +286,10 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-03-01",
     closesAt: "2026-05-31",
     scenario: { kind: "in_progress" },
-    anchors: [{ companyId: "c-nordvik", tone: "main" }, { companyId: "c-vastkust-teknik", tone: "platinum" }],
+    anchors: [
+      { companyId: "c-nordvik", tone: "main" },
+      { companyId: "c-vastkust-teknik", tone: "platinum" },
+    ],
   },
   {
     id: "p-delagarden-linkoping",
@@ -301,7 +327,11 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-05-15",
     closesAt: "2026-09-15",
     scenario: { kind: "planning" },
-    anchors: [{ companyId: "c-kustbygdens", tone: "main" }, { companyId: "c-halmstad-hamn", tone: "platinum" }, { companyId: "c-nordvik", tone: "gold" }],
+    anchors: [
+      { companyId: "c-kustbygdens", tone: "main" },
+      { companyId: "c-halmstad-hamn", tone: "platinum" },
+      { companyId: "c-nordvik", tone: "gold" },
+    ],
   },
   {
     id: "p-konstgras-tensta",
@@ -450,5 +480,87 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2027-03-01",
     closesAt: "2027-05-31",
     scenario: { kind: "changes_requested" },
+  },
+  // --- Mindre initiativ: korta exempel på vad en förening kan genomföra redan den här terminen.
+  {
+    id: "p-barnloppet-umea",
+    slug: "gratis-start-i-barnloppet-umea",
+    name: "Gratis start i barnloppet",
+    shortDescription: "Föreningen söker stöd till tidtagning och nummerlappar så att barnen kan delta gratis.",
+    description:
+      "Föreningen Aktiva Norr arrangerar ett barnlopp i Nydalaskogen i maj. Med stöd till tidtagning och nummerlappar kan loppet vara gratis för alla barn som vill springa.",
+    problem: "Startavgiften gör att en del familjer avstår, och det är ofta samma barn som redan rör sig minst.",
+    beneficiaries: "Barn 4–12 år i Umeå och deras familjer.",
+    categoryId: "idrott",
+    location: loc("Umeå", "Nydala", "Västerbotten", 63.8167, 20.3367),
+    organizationId: "o-aktiva-norr",
+    projectLead: "Magnus Lund",
+    image: { src: "/images/foto/barnloppet.webp", alt: "Barn med nummerlappar startar ett lopp på en grusväg.", tone: "forest" },
+    netKr: 18_000,
+    opensAt: "2026-11-20",
+    closesAt: "2027-03-31",
+    scenario: { kind: "open", ratio: 0.4 },
+    smallInitiative: { need: "Tidtagning och nummerlappar", enables: "Alla barn kan springa loppet gratis." },
+    budget: [
+      { label: "Tidtagning med chip", kr: 12_500 },
+      { label: "Nummerlappar och säkerhetsnålar", kr: 5_500 },
+    ],
+    metrics: [
+      { key: "participants", label: "Barn som springer", unit: "barn", expectedValue: 300 },
+      { key: "volunteer_hours", label: "Ideella arbetstimmar", unit: "timmar", expectedValue: 120 },
+    ],
+  },
+  {
+    id: "p-fotbollsskor-tensta",
+    slug: "fotbollsskor-att-lana-tensta",
+    name: "Fotbollsskor att låna",
+    shortDescription: "Föreningen vill köpa in skor i flera storlekar så att barn kan prova på fotboll innan familjen behöver köpa egna.",
+    description:
+      "IK Järvastjärnan vill ha ett lånelager med fotbollsskor i storlek 28–42. Barn som vill prova på lånar ett par på träningen och lämnar tillbaka dem efteråt.",
+    problem:
+      "Många barn kommer till sin första träning i vanliga skor. En del kommer inte tillbaka, för att familjen inte vill köpa skor innan de vet om barnet trivs.",
+    beneficiaries: "Barn 6–14 år i Tensta som vill prova på fotboll.",
+    categoryId: "idrott",
+    location: loc("Stockholm", "Tensta", "Stockholm", 59.3946, 17.9035),
+    organizationId: "o-jarvastjarnan",
+    projectLead: "Fatima Ali",
+    image: { src: "/images/foto/fotbollsskor.webp", alt: "En ung spelare tar emot ett par fotbollsskor i klubbhuset.", tone: "grass" },
+    netKr: 24_000,
+    opensAt: "2026-11-25",
+    closesAt: "2027-02-28",
+    scenario: { kind: "open", ratio: 0.6 },
+    smallInitiative: { need: "60 par fotbollsskor i storlek 28–42", enables: "Barn kan prova på fotboll innan familjen köper egna skor." },
+    budget: [
+      { label: "Fotbollsskor, 60 par", kr: 21_000 },
+      { label: "Hylla och märkning", kr: 3_000 },
+    ],
+    metrics: [
+      { key: "participants", label: "Barn som lånar skor per år", unit: "barn", expectedValue: 80 },
+      { key: "volunteer_hours", label: "Ideella arbetstimmar", unit: "timmar", expectedValue: 30 },
+    ],
+  },
+  {
+    id: "p-ledarkvall-kortedala",
+    slug: "utbildningskvall-for-ungdomsledare-kortedala",
+    name: "Utbildningskväll för ungdomsledare",
+    shortDescription: "Stöd till kursavgiften gör att fler av föreningens ideella ledare kan delta.",
+    description: "Föreningen Unga Kortedala vill skicka tolv ideella ungdomsledare på en utbildningskväll om ledarskap och trygga miljöer för barn och unga.",
+    problem: "Kursavgiften betalar ledarna ofta själva, så bara några få går. Föreningen vill att alla ledare ska ha samma grund.",
+    beneficiaries: "Tolv ideella ledare och de unga som kommer till föreningens aktiviteter.",
+    categoryId: "utbildning",
+    location: loc("Göteborg", "Kortedala", VG, 57.7539, 12.0386),
+    organizationId: "o-unga-kortedala",
+    projectLead: "Leila Hassan",
+    image: { src: "/images/foto/ungdomsledare.webp", alt: "Ungdomsledare går igenom en övning runt ett bord i klubbhuset.", tone: "sand" },
+    netKr: 14_400,
+    opensAt: "2026-12-01",
+    closesAt: "2027-02-15",
+    scenario: { kind: "open", ratio: 0.25 },
+    smallInitiative: { need: "Kursavgift för tolv ideella ledare", enables: "Fler ledare kan gå utbildningen, inte bara de som kan betala själva." },
+    budget: [{ label: "Kursavgift, 12 ledare à 1 200 kr", kr: 14_400 }],
+    metrics: [
+      { key: "participants", label: "Ledare som går utbildningen", unit: "ledare", expectedValue: 12 },
+      { key: "course_hours", label: "Utbildningstimmar", unit: "timmar", expectedValue: 36 },
+    ],
   },
 ];

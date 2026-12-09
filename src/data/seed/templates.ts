@@ -14,7 +14,12 @@ export const tierBenefits = {
   silver: ["Allt i Bronze", "Logotyp på fysisk plakett där det är möjligt", "Färdigt SoMe-paket"],
   gold: ["Allt i Silver", "Fysiskt projektdiplom", "Utökad exponering på projektsidan", "Tillgång till projektfilm", "Företagsanpassade bilder"],
   platinum: ["Allt i Gold", "Framträdande placering på plakett och projektsida", "Utökat marknadsföringspaket", "Medverkan vid invigningen"],
-  main: ["Huvudpartnerskap i projektets namn och kommunikation", "Mest framträdande exponering", "Individuellt kommunikationspaket", "Företagsanpassad projektfilm"],
+  main: [
+    "Huvudpartnerskap i projektets namn och kommunikation",
+    "Mest framträdande exponering",
+    "Individuellt kommunikationspaket",
+    "Företagsanpassad projektfilm",
+  ],
 };
 
 /** Standardnivåer utifrån projektets ordinarie bruttomål. */
@@ -46,13 +51,61 @@ export function standardTiers(projectKey: string, goalGrossOre: Ore): Sponsorshi
 }
 
 const budgetShares: Record<CategoryId, [string, number][]> = {
-  idrott: [["Markarbete", 0.22], ["Material och konstgräs", 0.38], ["Byggnation och montering", 0.2], ["Tillstånd och projektering", 0.04], ["Plakett, dokumentation och film", 0.03], ["Underhållsfond, tre år", 0.06], ["Oförutsett", 0.07]],
-  lek: [["Markarbete och fallskydd", 0.25], ["Lekutrustning", 0.45], ["Montering", 0.15], ["Plakett och dokumentation", 0.03], ["Underhållsfond", 0.05], ["Oförutsett", 0.07]],
-  natur: [["Material", 0.35], ["Transporter", 0.12], ["Arbetskostnader", 0.3], ["Skyltning och plakett", 0.06], ["Underhåll", 0.08], ["Oförutsett", 0.09]],
-  gemenskap: [["Lokal och inredning", 0.4], ["Aktiviteter och material", 0.3], ["Samordnare, deltid", 0.2], ["Dokumentation", 0.04], ["Oförutsett", 0.06]],
-  utbildning: [["Utrustning", 0.35], ["Kursledare", 0.4], ["Lokaler", 0.12], ["Dokumentation", 0.05], ["Oförutsett", 0.08]],
-  halsa: [["Utrustning och anläggning", 0.5], ["Instruktörer", 0.25], ["Tillstånd", 0.05], ["Dokumentation och plakett", 0.05], ["Underhåll", 0.07], ["Oförutsett", 0.08]],
-  miljo: [["Växter och material", 0.4], ["Markarbete", 0.25], ["Arbetsdagar och verktyg", 0.15], ["Skyltning", 0.06], ["Skötsel, två år", 0.08], ["Oförutsett", 0.06]],
+  idrott: [
+    ["Markarbete", 0.22],
+    ["Material och konstgräs", 0.38],
+    ["Byggnation och montering", 0.2],
+    ["Tillstånd och projektering", 0.04],
+    ["Plakett, dokumentation och film", 0.03],
+    ["Underhållsfond, tre år", 0.06],
+    ["Oförutsett", 0.07],
+  ],
+  lek: [
+    ["Markarbete och fallskydd", 0.25],
+    ["Lekutrustning", 0.45],
+    ["Montering", 0.15],
+    ["Plakett och dokumentation", 0.03],
+    ["Underhållsfond", 0.05],
+    ["Oförutsett", 0.07],
+  ],
+  natur: [
+    ["Material", 0.35],
+    ["Transporter", 0.12],
+    ["Arbetskostnader", 0.3],
+    ["Skyltning och plakett", 0.06],
+    ["Underhåll", 0.08],
+    ["Oförutsett", 0.09],
+  ],
+  gemenskap: [
+    ["Lokal och inredning", 0.4],
+    ["Aktiviteter och material", 0.3],
+    ["Samordnare, deltid", 0.2],
+    ["Dokumentation", 0.04],
+    ["Oförutsett", 0.06],
+  ],
+  utbildning: [
+    ["Utrustning", 0.35],
+    ["Kursledare", 0.4],
+    ["Lokaler", 0.12],
+    ["Dokumentation", 0.05],
+    ["Oförutsett", 0.08],
+  ],
+  halsa: [
+    ["Utrustning och anläggning", 0.5],
+    ["Instruktörer", 0.25],
+    ["Tillstånd", 0.05],
+    ["Dokumentation och plakett", 0.05],
+    ["Underhåll", 0.07],
+    ["Oförutsett", 0.08],
+  ],
+  miljo: [
+    ["Växter och material", 0.4],
+    ["Markarbete", 0.25],
+    ["Arbetsdagar och verktyg", 0.15],
+    ["Skyltning", 0.06],
+    ["Skötsel, två år", 0.08],
+    ["Oförutsett", 0.06],
+  ],
 };
 
 /** Budgetposter som summerar exakt till nettobudgeten. */

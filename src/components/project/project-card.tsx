@@ -8,12 +8,17 @@ import { ProjectVisual } from "./project-visual";
 
 export function ProjectCard({ summary, categoryLabel, highlight }: { summary: ProjectSummary; categoryLabel: string; highlight?: string }) {
   const { project, organization, funding, sponsorCount } = summary;
+  const small = project.smallInitiative;
+  const label = highlight ?? (small ? "Mindre initiativ" : undefined);
   const closed = funding.status === "closed_funded" || funding.status === "closed_unfunded";
   return (
-    <Link href={`/projekt/${project.slug}`} className="group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-soft">
+    <Link
+      href={`/projekt/${project.slug}`}
+      className="group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-shadow hover:shadow-soft"
+    >
       <div className="relative">
         <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[16/10] w-full" />
-        {highlight && <span className="absolute top-3 left-3 rounded-sm bg-surface/95 px-2 py-1 text-xs font-medium text-forest-700">{highlight}</span>}
+        {label && <span className="absolute top-3 left-3 rounded-sm bg-surface/95 px-2 py-1 text-xs font-medium text-forest-700">{label}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-3 text-xs text-ink-muted">
@@ -26,7 +31,20 @@ export function ProjectCard({ summary, categoryLabel, highlight }: { summary: Pr
         </div>
         <div className="flex flex-col gap-1.5">
           <h3 className="text-lg leading-snug font-semibold tracking-tight group-hover:text-forest-700">{project.name}</h3>
-          <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">{project.shortDescription}</p>
+          {small ? (
+            <dl className="flex flex-col gap-1.5 text-sm leading-relaxed">
+              <div>
+                <dt className="text-xs text-ink-muted">Behövs</dt>
+                <dd>{small.need}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink-muted">Stödet gör möjligt</dt>
+                <dd>{small.enables}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="line-clamp-2 text-sm leading-relaxed text-ink-muted">{project.shortDescription}</p>
+          )}
         </div>
         <div className="mt-auto flex flex-col gap-3">
           <FundingBar project={project} funding={funding} variant="compact" />

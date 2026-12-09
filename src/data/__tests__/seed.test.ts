@@ -12,7 +12,7 @@ describe("demodata", () => {
   });
 
   it("har rätt storlek", () => {
-    expect(data.projects.length).toBe(20);
+    expect(data.projects.length).toBe(23);
     expect(data.companies.length).toBe(30);
     expect(data.organizations.length).toBeGreaterThanOrEqual(10);
   });

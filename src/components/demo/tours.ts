@@ -65,7 +65,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Projektplanen",
-          text: "Med stödet i ryggen tar föreningen in offerter. Budgeten blir projektets grundnivå: det som måste in för att planen ska bli av.",
+          text: "Med stödet i ryggen tar föreningen in offerter. Budgeten blir grundnivån, och Avtryck gör planen till en kort beskrivning för företagen: vad som behövs, vad det kostar och vad de kan vara med och finansiera.",
           href: "/for-foreningar#plan",
           persona: visitor,
           stage: "start",
@@ -115,7 +115,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Föreningen bygger",
-          text: "Föreningen för projektet framåt med uppdateringar och delmål, och partnerna får veta hur det går. Spola fram till invigningen.",
+          text: "Föreningen skriver sina uppdateringar en gång. Varje partner får dem tillsammans med sitt eget bidrag och projektets resultat. Spola fram till invigningen.",
           href: manageHref,
           persona: initiator,
           stage: "backed",
@@ -173,7 +173,11 @@ export function tours(d: Dataset): Tour[] {
       label: "Jag driver en förening",
       pitch: "Sök finansiering, följ insamlingen och rapportera vad projektet ledde till.",
       steps: [
-        { title: "Resan från idé", text: "Idé, projektplan med offerter, finansiering och genomförande. De två första stegen är på väg.", href: "/for-foreningar" },
+        {
+          title: "Resan från idé",
+          text: "Idé, projektplan med offerter, finansiering och genomförande. De två första stegen är på väg.",
+          href: "/for-foreningar",
+        },
         { title: "Föreningens portal", text: "Era projekt och ansökningar samlade på ett ställe.", href: "/initiativtagare" },
         { title: "Driv ett projekt", text: "Skicka uppdateringar till partners, lägg till nivåer och för projektet vidare till färdigt.", href: manageHref },
         { title: "Sök finansiering", text: "Ansökan steg för steg, med grundnivå och utbyggnadsnivåer.", href: "/initiativtagare/ansok" },
@@ -189,13 +193,32 @@ export function tours(d: Dataset): Tour[] {
       pitch: "Affärsmodellen, spridningen och hela plattformen från både föreningens och företagets håll.",
       steps: [
         { title: "Bakom kulisserna", text: "Affärsmodell, hur varje projekt sprider Avtryck och vägen framåt.", href: "/bakom-kulisserna" },
-        { title: "Föreningens resa", text: "Från idé med engagemang, via offerter och budget, till insamling. Firmor som lämnat offert bjuds in som partners.", href: "/for-foreningar" },
-        { title: "Föreningen söker", text: "Så enkelt är det för en förening att söka finansiering, med grundnivå och utbyggnadsnivåer.", href: "/initiativtagare/ansok", persona: initiator },
+        {
+          title: "Föreningens resa",
+          text: "Från idé med engagemang, via offerter och budget, till insamling. Firmor som lämnat offert bjuds in som partners.",
+          href: "/for-foreningar",
+        },
+        {
+          title: "Föreningen söker",
+          text: "Så enkelt är det för en förening att söka finansiering, med grundnivå och utbyggnadsnivåer.",
+          href: "/initiativtagare/ansok",
+          persona: initiator,
+        },
         { title: "Avtryck granskar", text: "Kvalitetskontrollen som gör att företag vågar lita på projekten.", href: "/admin", persona: { role: "admin" } },
         { title: "Företaget backar", text: "Projektsidan som föreningen delar. Här väljer företaget partnernivå.", href: mainHref, persona: company },
-        { title: "Det företaget får", text: "Säljsidan mot företag: plakett, diplom, sociala medier och partnernivåer.", href: "/for-foretag", persona: company },
+        {
+          title: "Det företaget får",
+          text: "Säljsidan mot företag: plakett, diplom, sociala medier och partnernivåer.",
+          href: "/for-foretag",
+          persona: company,
+        },
         { title: "Värdet för företaget", text: "Översikten som får företaget att komma tillbaka och backa fler projekt.", href: "/foretag", persona: company },
-        { title: "Materialet som sprids", text: "Diplom, LinkedIn-bilder och slutrapport som marknadsför Avtryck i företagens nätverk.", href: "/foretag/material", persona: company },
+        {
+          title: "Materialet som sprids",
+          text: "Diplom, LinkedIn-bilder och slutrapport som marknadsför Avtryck i företagens nätverk.",
+          href: "/foretag/material",
+          persona: company,
+        },
         { title: "Föreningen rapporterar", text: "Uppdateringar och resultat som blir referenser för nästa projekt.", href: manageHref, persona: initiator },
       ],
     },
@@ -208,7 +231,11 @@ export function tours(d: Dataset): Tour[] {
       pitch: "Översikt över alla projekt, ansökningar som väntar och projekt som riskerar att inte nå målet.",
       steps: [
         { title: "Översikt", text: "Insamlat, aktiva projekt och projekt som behöver uppmärksamhet.", href: "/admin" },
-        { title: "Granska en ansökan", text: "Elva kontrollpunkter innan ett projekt får publiceras. Öppna en ansökan under Ansökningar att granska.", href: "/admin" },
+        {
+          title: "Granska en ansökan",
+          text: "Elva kontrollpunkter innan ett projekt får publiceras. Öppna en ansökan under Ansökningar att granska.",
+          href: "/admin",
+        },
       ],
     },
     {

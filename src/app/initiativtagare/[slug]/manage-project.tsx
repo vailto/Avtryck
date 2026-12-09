@@ -11,8 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
+import { SponsorBriefCard } from "@/components/sponsor/sponsor-brief";
 import { TierMark } from "@/components/ui/tier-mark";
 import { useAction } from "@/components/ui/use-action";
+import { sponsorBrief } from "@/data/reporting";
 import { projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
@@ -72,12 +74,8 @@ function Manage({ slug }: { slug: string }) {
               Visa offentlig projektsida <ArrowUpRight className="size-4" />
             </Link>
           </div>
-          <PhaseStepper
-            current={project.completedAt ? 4 : project.executionStatus !== "not_started" ? 2 : funding.isOpenForSponsoring ? 1 : 2}
-          />
-          {project.completedAt && project.beforeAfter && (
-            <BeforeAfter pair={project.beforeAfter} initial="after" className="mt-4 max-w-3xl" />
-          )}
+          <PhaseStepper current={project.completedAt ? 4 : project.executionStatus !== "not_started" ? 2 : funding.isOpenForSponsoring ? 1 : 2} />
+          {project.completedAt && project.beforeAfter && <BeforeAfter pair={project.beforeAfter} initial="after" className="mt-4 max-w-3xl" />}
         </Container>
       </section>
 
@@ -101,6 +99,7 @@ function Manage({ slug }: { slug: string }) {
               </ol>
             )}
           </Panel>
+          {updates.length > 0 && sponsors.length > 0 && <SponsorPreview project={project} />}
           <ImpactPanel project={project} />
         </div>
 
@@ -334,6 +333,36 @@ function UpdateForm({ project }: { project: Project }) {
         </Button>
         {node}
       </form>
+    </Panel>
+  );
+}
+
+/**
+ * Förhandsvisning av vad sponsorerna får. Föreningen skriver uppdateringen en gång, och varje sponsor får den
+ * tillsammans med sitt eget bidrag och projektets resultat.
+ */
+function SponsorPreview({ project }: { project: Project }) {
+  const { dataset, today } = useDemoData();
+  const sponsors = [...new Map(projectSponsors(dataset, project.id).map((s) => [s.companyId, s])).values()].sort((a, b) => b.amountOre - a.amountOre);
+  const [companyId, setCompanyId] = useState(sponsors[0]?.companyId ?? "");
+  const brief = sponsorBrief(dataset, project.id, companyId, today) ?? sponsorBrief(dataset, project.id, sponsors[0]?.companyId ?? "", today);
+  if (!brief) return null;
+  return (
+    <Panel title="Så får sponsorerna uppdateringen">
+      <p className="text-sm text-ink-muted">
+        Ni skriver en gång. Var och en av de {sponsors.length} sponsorerna får den senaste uppdateringen med sitt eget bidrag och projektets resultat.
+      </p>
+      <label className="flex flex-col gap-1.5 text-sm sm:max-w-xs">
+        <span className="font-medium">Visa som</span>
+        <select value={brief.company.id} onChange={(e) => setCompanyId(e.target.value)} className="h-10 rounded-md border border-line-strong bg-surface px-3">
+          {sponsors.map((s) => (
+            <option key={s.companyId} value={s.companyId}>
+              {s.company.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <SponsorBriefCard brief={brief} className="bg-sand-50" />
     </Panel>
   );
 }

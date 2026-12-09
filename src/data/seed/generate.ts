@@ -43,7 +43,6 @@ export function addDays(date: string, days: number): string {
 
 const minDate = (a: string, b: string) => (a < b ? a : b);
 
-
 function buildLevels(def: ProjectDef): FundingLevel[] {
   return [
     {
@@ -53,12 +52,21 @@ function buildLevels(def: ProjectDef): FundingLevel[] {
       netAmountOre: kr(def.netKr),
       description: def.baseDescription ?? "Projektet genomförs i sin planerade omfattning.",
     },
-    ...(def.levels ?? []).map((l, i): FundingLevel => ({ id: `${def.id}-n${i + 1}`, kind: "stretch", name: l.name, netAmountOre: kr(l.totalKr), description: l.description })),
+    ...(def.levels ?? []).map(
+      (l, i): FundingLevel => ({ id: `${def.id}-n${i + 1}`, kind: "stretch", name: l.name, netAmountOre: kr(l.totalKr), description: l.description }),
+    ),
   ];
 }
 
 function mainProjectTiers(): SponsorshipTier[] {
-  const t = (tone: SponsorshipTier["tone"], name: string, amountKr: number, maxSlots: number | null, exposure: SponsorshipTier["exposure"], description: string): SponsorshipTier => ({
+  const t = (
+    tone: SponsorshipTier["tone"],
+    name: string,
+    amountKr: number,
+    maxSlots: number | null,
+    exposure: SponsorshipTier["exposure"],
+    description: string,
+  ): SponsorshipTier => ({
     id: `${MAIN_PROJECT_ID}-${tone}`,
     name,
     amountOre: kr(amountKr),
@@ -130,8 +138,13 @@ export function generateDataset(): Dataset {
       campaignClosesAt: def.closesAt,
       fundingLevels: buildLevels(def),
       tiers: def.id === MAIN_PROJECT_ID ? mainProjectTiers() : standardTiers(def.id, goalGross),
-      budget: standardBudget(def.id, def.categoryId, kr(def.netKr)),
-      impactMetrics: standardMetrics(def.id, def.categoryId, kr(def.netKr)),
+      budget: def.budget
+        ? def.budget.map((b, i) => ({ id: `${def.id}-b${i + 1}`, label: b.label, amountOre: kr(b.kr) }))
+        : standardBudget(def.id, def.categoryId, kr(def.netKr)),
+      impactMetrics: def.metrics
+        ? def.metrics.map((m, i) => ({ id: `${def.id}-m${i + 1}`, ...m, aggregatable: true }))
+        : standardMetrics(def.id, def.categoryId, kr(def.netKr)),
+      smallInitiative: def.smallInitiative,
       milestones: [],
       underfundingPolicy: def.underfundingPolicy ?? "refund",
       // Ansökningar under granskning är inskickade nyligen, aldrig efter demodatumet.
@@ -150,8 +163,7 @@ export function generateDataset(): Dataset {
     let targetOre: Ore = 0;
     if (sc.kind === "open" || sc.kind === "unfunded") targetOre = Math.round(goalGross * sc.ratio);
     else if (sc.kind === "completed" && sc.overfund) targetOre = Math.round(goalGross * sc.overfund);
-    else if (sc.kind === "completed" || sc.kind === "in_progress" || sc.kind === "planning")
-      targetOre = Math.round(goalGross * (1 + rand() * 0.03));
+    else if (sc.kind === "completed" || sc.kind === "in_progress" || sc.kind === "planning") targetOre = Math.round(goalGross * (1 + rand() * 0.03));
 
     // --- Sponsringar: först förankrade företag, sedan slumpade utifrån region och fokus.
     const lastDate = minDate(addDays(def.closesAt, -3), addDays(DEMO_TODAY, -1));
@@ -175,12 +187,7 @@ export function generateDataset(): Dataset {
     let guard = 0;
     while (targetOre - plannedOre >= bronze.amountOre && guard++ < 80) {
       const remaining = targetOre - plannedOre;
-      const fitting = sortedTiers.filter(
-        (t) =>
-          slotsLeft.get(t.id)! > 0 &&
-          t.amountOre <= remaining &&
-          !(def.id === MAIN_PROJECT_ID && t.tone === "main"),
-      );
+      const fitting = sortedTiers.filter((t) => slotsLeft.get(t.id)! > 0 && t.amountOre <= remaining && !(def.id === MAIN_PROJECT_ID && t.tone === "main"));
       if (fitting.length === 0) break;
       let idx = 0;
       while (idx < fitting.length - 1 && rand() < 0.2) idx++;
@@ -310,8 +317,22 @@ export function generateDataset(): Dataset {
 
     if (def.id === MAIN_PROJECT_ID) {
       events.push(
-        { id: newId("ev"), projectId: project.id, type: "update", at: "2026-11-04", title: "Markundersökningen är klar", body: "Marken håller för konstgräs utan extra dränering, vilket sparar cirka 80 000 kr i oförutsedda kostnader." },
-        { id: newId("ev"), projectId: project.id, type: "update", at: "2026-11-26", title: "Bygglovet är beviljat", body: "Göteborgs Stad har godkänt bygglovet. Vi kan börja bygga så snart finansieringen är klar." },
+        {
+          id: newId("ev"),
+          projectId: project.id,
+          type: "update",
+          at: "2026-11-04",
+          title: "Markundersökningen är klar",
+          body: "Marken håller för konstgräs utan extra dränering, vilket sparar cirka 80 000 kr i oförutsedda kostnader.",
+        },
+        {
+          id: newId("ev"),
+          projectId: project.id,
+          type: "update",
+          at: "2026-11-26",
+          title: "Bygglovet är beviljat",
+          body: "Göteborgs Stad har godkänt bygglovet. Vi kan börja bygga så snart finansieringen är klar.",
+        },
       );
     }
 
@@ -336,9 +357,7 @@ function pickCompany(rand: () => number, project: Project, used: Set<string>): C
   // Demoföretagen har en kurerad historik och slumpas aldrig in.
   const candidates = companies.filter((c) => !used.has(c.id) && !CURATED_COMPANY_IDS.includes(c.id));
   if (candidates.length === 0) return undefined;
-  const weights = candidates.map(
-    (c) => 1 + (c.regions.includes(project.location.region) ? 6 : 0) + (c.focusCategories.includes(project.categoryId) ? 2 : 0),
-  );
+  const weights = candidates.map((c) => 1 + (c.regions.includes(project.location.region) ? 6 : 0) + (c.focusCategories.includes(project.categoryId) ? 2 : 0));
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rand() * total;
   for (let i = 0; i < candidates.length; i++) {

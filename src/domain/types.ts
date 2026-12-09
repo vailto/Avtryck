@@ -3,14 +3,7 @@ import type { Ore } from "./money";
 /** ISO-datum, t.ex. "2026-03-14". */
 export type IsoDate = string;
 
-export type CategoryId =
-  | "idrott"
-  | "lek"
-  | "natur"
-  | "gemenskap"
-  | "utbildning"
-  | "halsa"
-  | "miljo";
+export type CategoryId = "idrott" | "lek" | "natur" | "gemenskap" | "utbildning" | "halsa" | "miljo";
 
 export interface Category {
   id: CategoryId;
@@ -52,12 +45,7 @@ export interface Company {
   publicProfile: boolean;
 }
 
-export type ReviewStatus =
-  | "draft"
-  | "submitted"
-  | "changes_requested"
-  | "approved"
-  | "rejected";
+export type ReviewStatus = "draft" | "submitted" | "changes_requested" | "approved" | "rejected";
 
 export type ExecutionStatus =
   | "not_started"
@@ -71,14 +59,7 @@ export type ExecutionStatus =
   | "cancelled";
 
 /** Beräknas alltid ur transaktioner och datum, lagras aldrig. */
-export type FundingStatus =
-  | "not_published"
-  | "upcoming"
-  | "open"
-  | "goal_reached"
-  | "closed_funded"
-  | "closed_unfunded";
-
+export type FundingStatus = "not_published" | "upcoming" | "open" | "goal_reached" | "closed_funded" | "closed_unfunded";
 
 /** Grundnivån (allt eller inget) och utbyggnadsnivåer ovanpå den. */
 export type FundingLevelKind = "goal" | "stretch";
@@ -161,6 +142,8 @@ export interface Project {
   gallery?: { src: string; alt: string }[];
   /** Samma plats före bygget och efter invigningen, från samma vinkel. */
   beforeAfter?: { before: { src: string; alt: string }; after: { src: string; alt: string } };
+  /** Mindre initiativ: vad som behövs och vad stödet gör möjligt. Visas på projektkortet. */
+  smallInitiative?: { need: string; enables: string };
   reviewStatus: ReviewStatus;
   executionStatus: ExecutionStatus;
   campaignOpensAt: IsoDate;

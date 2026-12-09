@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Heart, Mail, MessageCircle, Users } from "lucide-react";
+import { ArrowRight, Check, FileText, Heart, Mail, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
@@ -158,6 +158,7 @@ export function ForOrganizations() {
                   <dd className="tabular font-semibold">{formatSek(budget.grossOre)}</dd>
                 </div>
               </dl>
+              <ProjectBrief />
             </article>
           </div>
         </section>
@@ -224,6 +225,50 @@ export function ForOrganizations() {
           </div>
         </section>
       </Container>
+    </div>
+  );
+}
+
+/**
+ * Den korta beskrivningen som Avtryck sätter ihop av idén, offerterna och budgeten. Det är den föreningen skickar till företag.
+ * Partnernivåerna hämtas från projektet, så beloppen är desamma som på projektsidan.
+ */
+function ProjectBrief() {
+  const { dataset } = useDemo();
+  const main = projectById(dataset, MAIN_PROJECT_ID)!;
+  const budget = exampleBudget();
+  const amounts = main.tiers.map((t) => t.amountOre);
+  const chosen = ex.quotes.filter((q) => q.chosen);
+  return (
+    <div className="flex flex-col gap-3 rounded-md border border-forest-100 p-4 text-sm">
+      <div className="flex flex-col gap-1">
+        <span className="flex items-center gap-2 font-semibold text-forest-900">
+          <FileText className="size-4" aria-hidden /> Beskrivningen till företagen
+        </span>
+        <span className="text-xs leading-relaxed text-ink-muted">
+          Avtryck sätter ihop idén, offerterna och budgeten till en kort text som föreningen kan skicka vidare.
+        </span>
+      </div>
+      <dl className="flex flex-col divide-y divide-line">
+        <div className="flex flex-col gap-0.5 py-2.5 first:pt-0">
+          <dt className="text-xs text-ink-muted">Vad som behövs</dt>
+          <dd className="leading-relaxed">{ex.need}</dd>
+        </div>
+        <div className="flex flex-col gap-0.5 py-2.5">
+          <dt className="text-xs text-ink-muted">Vad det kostar</dt>
+          <dd className="leading-relaxed">
+            <span className="tabular font-medium">{formatSek(budget.netOre)}</span> enligt {chosen.length} offerter och föreningens egna poster. Med Avtrycks
+            avgift samlas <span className="tabular">{formatSek(budget.grossOre)}</span> in.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-0.5 py-2.5 last:pb-0">
+          <dt className="text-xs text-ink-muted">Vad ett företag kan vara med och finansiera</dt>
+          <dd className="leading-relaxed">
+            Hela planen tillsammans med andra, eller en tydlig del som {ex.fundableParts}. Som partner från{" "}
+            <span className="tabular">{formatSek(Math.min(...amounts))}</span> upp till <span className="tabular">{formatSek(Math.max(...amounts))}</span>.
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }

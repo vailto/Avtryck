@@ -59,6 +59,18 @@ const roadmap = [
 ];
 
 /** Varför plattformen är värd att bygga. */
+/** Källor till texten Varför Avtryck finns. Kontrollerade mot utgivarnas egna sidor. */
+const sources = [
+  {
+    label: "Folkhälsomyndigheten: Skolbarn som är fysiskt aktiva rapporterar bättre psykisk hälsa (2021)",
+    href: "https://www.folkhalsomyndigheten.se/publikationer-och-material/publikationsarkiv/s/skolbarn-som-ar-fysiskt-aktiva-rapporterar-battre-psykisk-halsa-/",
+  },
+  {
+    label: "Riksidrottsförbundet: Vår idrott – eller deras? Unga idrottares perspektiv på delaktighet (FoU-rapport 2022:2)",
+    href: "https://www.rf.se/download/18.7e76e6bd183a68d7b71148a/1664975790750/FOU2022_2%20V%C3%A5r%20idrott%20%E2%80%93%20eller%20deras.pdf",
+  },
+];
+
 const why = [
   {
     title: "Båda sidor behöver varandra",
@@ -130,6 +142,37 @@ export function BehindTheScenes() {
         </Container>
       </section>
 
+      <section id="varfor" aria-labelledby="varfor-rubrik" className="scroll-mt-24 border-b border-line">
+        <Container className="grid gap-8 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-16">
+          <h2 id="varfor-rubrik" className="text-2xl leading-tight tracking-tight md:text-3xl">
+            Varför Avtryck finns
+          </h2>
+          <div className="flex max-w-2xl flex-col gap-5 text-lg leading-relaxed text-ink">
+            <p>
+              Vi tror att det är lättare att röra på sig när det också är ett sätt att umgås. För en del är veckans träning ett tillfälle att träffa kompisarna.
+              För andra börjar det med att någon frågar om man ska gå ut en stund. Båda delarna behöver få plats där barn och unga bor.
+            </p>
+            <p>
+              Svensk forskning visar att barn som rör sig mer också uppger att de mår bättre. När unga själva berättar vad de uppskattar med idrotten återkommer
+              vänskapen och känslan av att höra till.
+            </p>
+            <p>
+              Med Avtryck vill vi göra det lättare för den som ser en möjlighet i sitt närområde att hitta företag som vill bidra. En lokal idé kan då bli en
+              plats att gå till, något att göra tillsammans och en anledning att komma tillbaka.
+            </p>
+            <ul aria-label="Källor" className="flex flex-col gap-1.5 border-t border-line pt-4 text-sm text-ink-muted">
+              {sources.map((src) => (
+                <li key={src.href}>
+                  <a href={src.href} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-4 hover:text-ink">
+                    {src.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
       <section aria-label="Plattformen i siffror" className="border-b border-line bg-surface">
         <Container className="flex flex-col gap-8 py-12">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -158,7 +201,7 @@ export function BehindTheScenes() {
 
       <Container className="flex flex-col gap-20 py-16">
         <section className="flex flex-col gap-8">
-          <SectionHeading eyebrow="Varför Avtryck" title="Därför är det här en bra plattform att bygga" />
+          <SectionHeading eyebrow="Som affär" title="Därför är det här en bra plattform att bygga" />
           <div className="grid gap-4 md:grid-cols-3">
             {why.map((w, i) => (
               <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-6">

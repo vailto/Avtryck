@@ -4,18 +4,38 @@
  */
 import { formatSek, formatSekCompact } from "@/domain/money";
 import type { CategoryId, Dataset } from "@/domain/types";
-import { formatNumber } from "@/lib/format";
-import { companyInsights } from "./selectors";
+import { activeSponsorships, fundingSnapshot } from "@/domain/funding";
+import { currentMetricValues } from "@/domain/impact";
+import { formatDate, formatNumber } from "@/lib/format";
+import { companyById, companyInsights, organizationById, projectById } from "./selectors";
 
 /** Globala målen som varje område främst bidrar till. Vägledande koppling, inte en certifiering. */
 export const categoryGoals: Record<CategoryId, { number: number; name: string }[]> = {
-  idrott: [{ number: 3, name: "Hälsa och välbefinnande" }, { number: 11, name: "Hållbara städer och samhällen" }],
-  lek: [{ number: 3, name: "Hälsa och välbefinnande" }, { number: 11, name: "Hållbara städer och samhällen" }],
-  natur: [{ number: 15, name: "Ekosystem och biologisk mångfald" }, { number: 3, name: "Hälsa och välbefinnande" }],
-  gemenskap: [{ number: 10, name: "Minskad ojämlikhet" }, { number: 11, name: "Hållbara städer och samhällen" }],
-  utbildning: [{ number: 4, name: "God utbildning för alla" }, { number: 10, name: "Minskad ojämlikhet" }],
+  idrott: [
+    { number: 3, name: "Hälsa och välbefinnande" },
+    { number: 11, name: "Hållbara städer och samhällen" },
+  ],
+  lek: [
+    { number: 3, name: "Hälsa och välbefinnande" },
+    { number: 11, name: "Hållbara städer och samhällen" },
+  ],
+  natur: [
+    { number: 15, name: "Ekosystem och biologisk mångfald" },
+    { number: 3, name: "Hälsa och välbefinnande" },
+  ],
+  gemenskap: [
+    { number: 10, name: "Minskad ojämlikhet" },
+    { number: 11, name: "Hållbara städer och samhällen" },
+  ],
+  utbildning: [
+    { number: 4, name: "God utbildning för alla" },
+    { number: 10, name: "Minskad ojämlikhet" },
+  ],
   halsa: [{ number: 3, name: "Hälsa och välbefinnande" }],
-  miljo: [{ number: 15, name: "Ekosystem och biologisk mångfald" }, { number: 13, name: "Bekämpa klimatförändringarna" }],
+  miljo: [
+    { number: 15, name: "Ekosystem och biologisk mångfald" },
+    { number: 13, name: "Bekämpa klimatförändringarna" },
+  ],
 };
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -41,7 +61,9 @@ export function sustainabilityReport(d: Dataset, companyId: string, now: string)
   const summary =
     `Under ${i.year} finansierade ${i.company.name} ${yearRows.length === 1 ? "ett lokalt samhällsprojekt" : `${yearRows.length} lokala samhällsprojekt`} via Avtryck med totalt ${formatSek(i.thisYearOre)}. ` +
     `Sedan starten har företaget backat ${i.projectCount} projekt drivna av ${i.organizationCount} föreningar i ${listSv(municipalities)}, varav ${i.completed} är genomförda. ` +
-    (topImpact.length ? `Företagets andel av de rapporterade resultaten omfattar bland annat ${listSv(topImpact)}.` : "Resultaten rapporteras när projekten är genomförda.");
+    (topImpact.length
+      ? `Företagets andel av de rapporterade resultaten omfattar bland annat ${listSv(topImpact)}.`
+      : "Resultaten rapporteras när projekten är genomförda.");
   return {
     ...i,
     yearRows,
@@ -113,4 +135,74 @@ export function annualImpactReport(d: Dataset, companyId: string, now: string) {
     organization: d.organizations.find((o) => o.id === row.project.organizationId)?.name ?? "",
   }));
   return { ...r, completedThisYear, ongoing, highlights };
+}
+
+/**
+ * Sammanställningen som en sponsor får när initiativtagaren publicerar en uppdatering. Föreningen skriver uppdateringen
+ * en gång; varje sponsor får den tillsammans med sitt eget bidrag och projektets gemensamma resultat. Resultat visas bara
+ * när de är rapporterade eller uppmätta, aldrig som förväntade värden.
+ */
+export function sponsorBrief(d: Dataset, projectId: string, companyId: string, now: string) {
+  const project = projectById(d, projectId);
+  const company = companyById(d, companyId);
+  if (!project || !company) return null;
+  const own = activeSponsorships(d.sponsorships, d.transactions).filter((s) => s.projectId === projectId && s.companyId === companyId);
+  if (own.length === 0) return null;
+  const update = d.events.filter((e) => e.projectId === projectId && e.type === "update").at(-1);
+  if (!update) return null;
+  const funding = fundingSnapshot(project, d.transactions, now);
+  const amountOre = own.reduce((s, x) => s + x.amountOre, 0);
+  const tierName = project.tiers.find((t) => t.id === own[0].tierId)?.name ?? "";
+  const partners = new Set(
+    activeSponsorships(d.sponsorships, d.transactions)
+      .filter((s) => s.projectId === projectId)
+      .map((s) => s.companyId),
+  ).size;
+  const results = currentMetricValues(project, d.measurements)
+    .filter((m) => m.kind !== "expected" && m.metric.aggregatable)
+    .map((m) => ({ label: m.metric.label, value: m.value, unit: m.metric.unit, kind: m.kind }));
+  const organization = organizationById(d, project.organizationId);
+  return {
+    project,
+    company,
+    organization,
+    update,
+    amountOre,
+    tierName,
+    share: funding.committedOre > 0 ? amountOre / funding.committedOre : 0,
+    totalOre: funding.committedOre,
+    partners,
+    results,
+  };
+}
+
+export type SponsorBrief = NonNullable<ReturnType<typeof sponsorBrief>>;
+
+/** Sammanställningen som ren text, att klistra in i ett mail eller internt forum. */
+export function sponsorBriefText(b: SponsorBrief, url: string): string {
+  const lines = [
+    `${b.project.name}, ${b.organization?.name ?? ""}`.replace(/, $/, ""),
+    "",
+    `Senaste nytt (${formatDate(b.update.at)}): ${b.update.title}.${b.update.body ? ` ${b.update.body}` : ""}`,
+    "",
+    `Vårt bidrag: ${formatSek(b.amountOre)} som ${b.tierName}, ${Math.round(b.share * 100)} % av det som samlats in.`,
+    `Projektet totalt: ${formatSek(b.totalOre)} från ${b.partners} företag.`,
+  ];
+  if (b.results.length > 0) lines.push(`Resultat hittills: ${listSv(b.results.map((r) => `${formatNumber(r.value)} ${r.unit} (${lower(r.label)})`))}.`);
+  lines.push("", `Mer om projektet: ${url}`);
+  return lines.join("\n");
+}
+
+/** Sammanställningar från de projekt företaget backat, senast uppdaterade först. */
+export function companyBriefs(d: Dataset, companyId: string, now: string, limit = 2): SponsorBrief[] {
+  const projectIds = new Set(
+    activeSponsorships(d.sponsorships, d.transactions)
+      .filter((s) => s.companyId === companyId)
+      .map((s) => s.projectId),
+  );
+  return [...projectIds]
+    .map((id) => sponsorBrief(d, id, companyId, now))
+    .filter((b): b is SponsorBrief => b !== null)
+    .sort((a, b) => b.update.at.localeCompare(a.update.at) || b.update.id.localeCompare(a.update.id))
+    .slice(0, limit);
 }

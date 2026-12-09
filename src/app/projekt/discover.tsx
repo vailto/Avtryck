@@ -7,6 +7,7 @@ import { ProjectCard } from "@/components/project/project-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { categoryName, companyById, matchScore, projectSummary, publishedProjects, regions } from "@/data/selectors";
+import { FEATURED_SMALL_PROJECT_ID } from "@/data/seed/catalog";
 import { useDemoData } from "@/data/use-demo-data";
 import type { CategoryId } from "@/domain/types";
 import { cn } from "@/lib/cn";
@@ -34,7 +35,7 @@ export function Discover() {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return publishedProjects(dataset)
+    const sorted = publishedProjects(dataset)
       .map((p) => projectSummary(dataset, p, today))
       .filter(({ project: p, funding: f, organization: o }) => {
         if (category !== "all" && p.categoryId !== category) return false;
@@ -63,6 +64,10 @@ export function Discover() {
         const match = (s: typeof a) => (company ? matchScore(company, s.project) : 0);
         return open(b) - open(a) || match(b) - match(a) || b.funding.ratioToGoal - a.funding.ratioToGoal;
       });
+    // I standardsorteringen står ett mindre initiativ bredvid det första, större projektet, så att båda syns direkt.
+    const featured = sorted.findIndex((s) => s.project.id === FEATURED_SMALL_PROJECT_ID);
+    if (sort === "recommended" && featured > 1) sorted.splice(1, 0, ...sorted.splice(featured, 1));
+    return sorted;
   }, [dataset, today, query, category, region, status, sort, company]);
 
   const reset = () => {
