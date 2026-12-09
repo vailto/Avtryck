@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CheckCircle2, Circle } from "lucide-react";
+import { ArrowUpRight, Check, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
@@ -71,6 +71,9 @@ function Manage({ slug }: { slug: string }) {
               Visa offentlig projektsida <ArrowUpRight className="size-4" />
             </Link>
           </div>
+          <PhaseStepper
+            current={project.completedAt ? 4 : project.executionStatus !== "not_started" ? 2 : funding.isOpenForSponsoring ? 1 : 2}
+          />
         </Container>
       </section>
 
@@ -422,5 +425,38 @@ function ImpactPanel({ project }: { project: Project }) {
         <p className="text-xs text-ink-subtle">Resultaten rapporteras när projektet är färdigställt.</p>
       )}
     </Panel>
+  );
+}
+
+const PHASES = ["Projektidé", "Finansiering", "Genomförande", "Färdigställt"];
+
+/** Var projektet befinner sig. `current` är index för pågående fas; 4 betyder att allt är klart. */
+function PhaseStepper({ current }: { current: number }) {
+  return (
+    <ol className="mt-4 grid grid-cols-4" aria-label="Projektets faser">
+      {PHASES.map((label, i) => {
+        const done = i < current;
+        const active = i === current;
+        return (
+          <li key={label} className="relative flex flex-col items-center gap-2 text-center" aria-current={active ? "step" : undefined}>
+            {i > 0 && (
+              <span aria-hidden className={cn("absolute top-3.5 right-1/2 h-0.5 w-full -translate-y-1/2", i <= current ? "bg-forest-800" : "bg-line-strong")} />
+            )}
+            <span
+              className={cn(
+                "relative z-10 flex size-7 items-center justify-center rounded-full border-2",
+                done ? "border-forest-800 bg-forest-800 text-white" : active ? "border-forest-800 bg-surface" : "border-line-strong bg-surface",
+              )}
+            >
+              {done ? <Check className="size-4" aria-hidden /> : active ? <span className="size-2.5 rounded-full bg-forest-800" /> : null}
+            </span>
+            <span className={cn("text-xs sm:text-sm", active ? "font-semibold text-ink" : done ? "text-ink" : "text-ink-subtle")}>
+              {label}
+              <span className="sr-only">{done ? " (klar)" : active ? " (pågår)" : ""}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

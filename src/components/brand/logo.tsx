@@ -9,7 +9,7 @@ export function Logo({ className, inverted }: { className?: string; inverted?: b
   const src = inverted ? brand.logoSrcInverted || brand.logoSrc : brand.logoSrc;
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={brand.name} className={cn("h-9 w-auto", className)} />;
+    return <img src={src} alt={brand.name} className={cn("h-9 w-auto self-start object-contain object-left", className)} />;
   }
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>

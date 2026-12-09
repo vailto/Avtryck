@@ -37,6 +37,15 @@ export function Library() {
   );
 }
 
+const MATERIAL_KINDS = [
+  { title: "Impact report", format: "PDF · hela året", src: "/images/material/impact.webp", tab: "year" },
+  { title: "Projektfilm", format: "MP4 · per projekt", src: "/images/material/film.webp", tab: "projects" },
+  { title: "Diplom", format: "PDF · utskriftsklart", src: "/images/material/diplom.webp", tab: "projects" },
+  { title: "Plakett", format: "Skylt på plats", src: "/images/material/plakett.webp", tab: "projects" },
+  { title: "SoMe-paket", format: "Inlägg, bilder, texter", src: "/images/material/some.webp", tab: "projects" },
+  { title: "Slutrapport", format: "PDF · per projekt", src: "/images/material/slutrapport.webp", tab: "projects" },
+] as const;
+
 function Content() {
   const { dataset, today, persona } = useDemoData();
   const [tab, setTab] = useState<"year" | "projects">("year");
@@ -58,7 +67,26 @@ function Content() {
         </p>
       </div>
 
-      <div className="-mt-6 flex gap-6 border-b border-line text-sm" role="tablist" aria-label="Material">
+      <ul className="-mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" aria-label="Material som ingår">
+        {MATERIAL_KINDS.map((m) => (
+          <li key={m.title}>
+            <button
+              type="button"
+              onClick={() => setTab(m.tab)}
+              className="group flex w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-left transition-shadow hover:shadow-soft"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={m.src} alt="" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              <span className="flex flex-col gap-0.5 p-3">
+                <span className="text-sm font-semibold">{m.title}</span>
+                <span className="text-xs text-ink-subtle">{m.format}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="-mt-4 flex gap-6 border-b border-line text-sm" role="tablist" aria-label="Material">
         {(
           [
             ["year", `För hela året ${dash.year}`],
