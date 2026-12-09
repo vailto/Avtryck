@@ -40,7 +40,7 @@ export function Dialog({
       {open && (
         <div className="flex flex-col gap-6 p-6 sm:p-8">
           <header className="flex items-start justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+            <h2 className="text-xl tracking-tight">{title}</h2>
             <button onClick={onClose} aria-label="Stäng" className="-m-1 rounded p-1 text-ink-muted hover:bg-sand-100">
               <X className="size-5" />
             </button>

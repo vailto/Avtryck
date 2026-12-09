@@ -35,10 +35,10 @@ export function ForOrganizations() {
       <section className="border-b border-line">
         <Container className="flex flex-col gap-6 py-16 md:py-20">
           <span className="eyebrow">För föreningar</span>
-          <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">Från idé till invigning, ett steg i taget.</h1>
+          <h1 className="max-w-3xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">Från idé till invigning, ett steg i taget.</h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-            Börja med idén och se om den får stöd. Gör sedan en plan med riktiga offerter, och samla in pengarna när budgeten är klar. Avtryck hjälper
-            er hela vägen.
+            Börja med idén och se om den får stöd. Gör sedan en plan med riktiga offerter, och samla in pengarna när budgeten är klar. Avtryck hjälper er hela
+            vägen.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" onClick={apply}>
@@ -62,10 +62,7 @@ export function ForOrganizations() {
           </div>
           <ol className="grid gap-4 md:grid-cols-4">
             {journeyStages.map((s, i) => (
-              <li
-                key={s.id}
-                className={cn("flex flex-col gap-2 border-t-2 pt-4", i <= CURRENT ? "border-forest-700" : "border-line-strong")}
-              >
+              <li key={s.id} className={cn("flex flex-col gap-2 border-t-2 pt-4", i <= CURRENT ? "border-forest-700" : "border-line-strong")}>
                 <span className="flex items-center gap-2 text-xs text-ink-subtle">
                   Steg {i + 1}
                   {i < 2 && <Badge tone="outline">Kommande</Badge>}
@@ -165,8 +162,8 @@ export function ForOrganizations() {
 
         <section id="offerter" className="grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_1.4fr]">
           <SectionHeading eyebrow="Fler som kan bidra" title="Firmorna som lämnat offert bjuds in">
-            När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta.
-            Det påverkar inte vem som får uppdraget.
+            När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta. Det
+            påverkar inte vem som får uppdraget.
           </SectionHeading>
           <figure className="overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
             <div className="flex flex-col gap-1 border-b border-line bg-sand-50 px-5 py-3 text-xs text-ink-muted">
@@ -180,12 +177,12 @@ export function ForOrganizations() {
             <div className="flex flex-col gap-3 p-5 text-sm leading-relaxed">
               <p>Hej!</p>
               <p>
-                Tack för er offert till {ex.organization}. Nu startar insamlingen för {ex.name}, och som en av dem som lämnat offert vill vi ge er
-                chansen att vara med som partner.
+                Tack för er offert till {ex.organization}. Nu startar insamlingen för {ex.name}, och som en av dem som lämnat offert vill vi ge er chansen att
+                vara med som partner.
               </p>
               <p>
-                Som partner syns ert namn på projektsidan och på plaketten vid planen, och ni får färdiga inlägg för sociala medier när planen
-                invigs. Ni kan bidra med pengar eller med en del av arbetet.
+                Som partner syns ert namn på projektsidan och på plaketten vid planen, och ni får färdiga inlägg för sociala medier när planen invigs. Ni kan
+                bidra med pengar eller med en del av arbetet.
               </p>
               <p className="text-xs text-ink-muted">Erbjudandet går till alla som lämnat offert och påverkar inte valet av leverantör.</p>
               <span className="inline-flex items-center gap-2 self-start rounded-md bg-forest-800 px-4 py-2 text-white" aria-hidden>
@@ -199,7 +196,7 @@ export function ForOrganizations() {
         <Givebacks />
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
-          <h2 className="text-2xl font-semibold tracking-tight">Steg 3 och 4 finns redan</h2>
+          <h2 className="text-2xl tracking-tight">Steg 3 och 4 finns redan</h2>
           <p className="max-w-2xl leading-relaxed text-white/80">
             Finansiering och genomförande fungerar redan i plattformen. Se hur det går för {main.name} nu, eller sök finansiering för ett eget projekt.
           </p>

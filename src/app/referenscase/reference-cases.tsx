@@ -56,7 +56,7 @@ export function ReferenceCases() {
                   <span className="eyebrow">
                     {c.organization.name} · {c.project.location.municipality} · Invigt {formatDate(c.project.completedAt!)}
                   </span>
-                  <h2 className="text-3xl leading-tight font-medium text-balance md:text-4xl">{c.headline}</h2>
+                  <h2 className="text-3xl leading-tight text-balance md:text-4xl">{c.headline}</h2>
                   <p className="text-lg leading-relaxed text-ink-muted">{c.project.shortDescription}</p>
                 </div>
                 <CaseStats story={c} className="border-y border-line py-6 md:grid-cols-2" />
@@ -74,7 +74,8 @@ export function ReferenceCases() {
                 )}
                 <div className="flex flex-col gap-2 text-sm text-ink-muted">
                   <span>
-                    {c.mainPartner?.tier}: <span className="font-medium text-ink">{c.mainPartner?.company.name}</span>, tillsammans med {c.sponsors.length - 1} andra företag
+                    {c.mainPartner?.tier}: <span className="font-medium text-ink">{c.mainPartner?.company.name}</span>, tillsammans med {c.sponsors.length - 1}{" "}
+                    andra företag
                   </span>
                 </div>
                 <ButtonLink href={`/projekt/${c.project.slug}#resultat`} className="self-start">
@@ -91,7 +92,10 @@ export function ReferenceCases() {
           <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {others.map((p) => (
               <li key={p.id}>
-                <Link href={`/projekt/${p.slug}#resultat`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:shadow-soft">
+                <Link
+                  href={`/projekt/${p.slug}#resultat`}
+                  className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:shadow-soft"
+                >
                   <ProjectVisual image={p.image} categoryId={p.categoryId} className="aspect-[16/9] w-full" />
                   <span className="flex flex-col gap-1 p-5">
                     <span className="text-xs text-ink-muted">

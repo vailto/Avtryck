@@ -41,7 +41,7 @@ export function Section({
         {(eyebrow || title || intro) && (
           <div className="flex max-w-3xl flex-col gap-4">
             {eyebrow && <span className={cn("eyebrow", dark && "text-white/60!")}>{eyebrow}</span>}
-            {title && <h2 className="text-3xl leading-tight font-medium text-balance md:text-[2.5rem]">{title}</h2>}
+            {title && <h2 className="text-3xl leading-tight text-balance md:text-[2.5rem]">{title}</h2>}
             {intro && <p className={cn("text-lg leading-relaxed", dark ? "text-white/75" : "text-ink-muted")}>{intro}</p>}
           </div>
         )}
@@ -64,7 +64,7 @@ export function BigStat({ value, label, dark }: { value: ReactNode; label: strin
 export function Quote({ children, name, role, className }: { children: ReactNode; name: string; role: string; className?: string }) {
   return (
     <figure className={cn("flex flex-col gap-5", className)}>
-      <blockquote className="font-serif text-2xl leading-snug text-balance md:text-[1.75rem]">”{children}”</blockquote>
+      <blockquote className="font-display font-semibold text-2xl leading-snug text-balance md:text-[1.75rem]">”{children}”</blockquote>
       <figcaption className="text-sm text-ink-muted">
         <span className="font-medium text-ink">{name}</span> · {role}
       </figcaption>
@@ -92,7 +92,7 @@ export function ValueColumn({
     <article className={cn("flex flex-col gap-6 rounded-xl p-8 md:p-10", dark ? "bg-forest-800 text-white" : "border border-line bg-surface")}>
       <span className={cn("eyebrow", dark && "text-white/60!")}>{eyebrow}</span>
       <div className="flex flex-col gap-3">
-        <h3 className="font-serif text-2xl leading-tight font-medium md:text-3xl">{title}</h3>
+        <h3 className="font-display font-bold text-2xl leading-tight md:text-3xl">{title}</h3>
         <p className={cn("leading-relaxed", dark ? "text-white/75" : "text-ink-muted")}>{lead}</p>
       </div>
       <ul className="flex flex-col gap-3">
@@ -114,7 +114,7 @@ export function CtaBand({ title, body, children }: { title: string; body: string
     <section className="-mb-24 border-b border-white/10 bg-forest-900 text-white">
       <Container className="flex flex-col items-start gap-6 py-20 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-2xl flex-col gap-4">
-          <h2 className="text-3xl leading-tight font-medium text-balance md:text-[2.5rem]">{title}</h2>
+          <h2 className="text-3xl leading-tight text-balance md:text-[2.5rem]">{title}</h2>
           <p className="text-lg leading-relaxed text-white/75">{body}</p>
         </div>
         <div className="flex flex-wrap gap-3">{children}</div>

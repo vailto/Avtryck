@@ -37,7 +37,10 @@ function Manage({ slug }: { slug: string }) {
   if (!project || project.reviewStatus !== "approved")
     return (
       <Container className="py-20">
-        <EmptyState title={project ? "Projektet är inte publicerat ännu" : "Projektet finns inte"} action={<ButtonLink href="/initiativtagare">Till projektportalen</ButtonLink>}>
+        <EmptyState
+          title={project ? "Projektet är inte publicerat ännu" : "Projektet finns inte"}
+          action={<ButtonLink href="/initiativtagare">Till projektportalen</ButtonLink>}
+        >
           {project ? "När Avtryck har godkänt ansökan kan ni hantera insamling och genomförande här." : "Det kan ha tagits bort när demon återställdes."}
         </EmptyState>
       </Container>
@@ -45,7 +48,9 @@ function Manage({ slug }: { slug: string }) {
   const { funding, organization } = projectSummary(dataset, project, today);
   const ledger = projectLedger(project.id, dataset.transactions);
   const sponsors = projectSponsors(dataset, project.id);
-  const updates = projectEvents(dataset, project.id).filter((e) => e.type === "update").reverse();
+  const updates = projectEvents(dataset, project.id)
+    .filter((e) => e.type === "update")
+    .reverse();
 
   return (
     <div>
@@ -60,7 +65,7 @@ function Manage({ slug }: { slug: string }) {
                 <Badge>{fundingStatusLabel[funding.status]}</Badge>
                 <Badge tone="forest">{executionStatusLabel[project.executionStatus]}</Badge>
               </div>
-              <h1 className="text-3xl font-semibold tracking-tight">{project.name}</h1>
+              <h1 className="text-3xl tracking-tight">{project.name}</h1>
             </div>
             <Link href={`/projekt/${project.slug}`} className="flex items-center gap-1 text-sm font-medium text-forest-700 hover:underline">
               Visa offentlig projektsida <ArrowUpRight className="size-4" />
@@ -123,7 +128,6 @@ function Manage({ slug }: { slug: string }) {
   );
 }
 
-
 function NextStep({ project }: { project: Project }) {
   const { dataset, today } = useDemoData();
   const store = useDemo();
@@ -138,14 +142,15 @@ function NextStep({ project }: { project: Project }) {
     body = goalReached ? (
       <>
         <p className="text-sm text-ink-muted">
-          Grundnivån är nådd och projektet blir av. Ni kan avsluta insamlingen nu och börja planera, eller låta den pågå till {formatDate(project.campaignClosesAt)} så
-          att fler nivåer nås. Kommer det in mer än väntat kan ni lägga till en ny nivå nedan.
+          Grundnivån är nådd och projektet blir av. Ni kan avsluta insamlingen nu och börja planera, eller låta den pågå till{" "}
+          {formatDate(project.campaignClosesAt)} så att fler nivåer nås. Kommer det in mer än väntat kan ni lägga till en ny nivå nedan.
         </p>
         <Button
           className="self-start"
           onClick={() => {
             const r = store.closeFunding(project.id);
-            if (r.ok) handle(store.changeStatus(project.id, "planning"), "Insamlingen är avslutad och planeringen har startat. Sponsorerna har fått en uppdatering.");
+            if (r.ok)
+              handle(store.changeStatus(project.id, "planning"), "Insamlingen är avslutad och planeringen har startat. Sponsorerna har fått en uppdatering.");
             else handle(r, "");
           }}
         >
@@ -154,7 +159,8 @@ function NextStep({ project }: { project: Project }) {
       </>
     ) : (
       <p className="text-sm text-ink-muted">
-        Insamlingen pågår. Det saknas {formatSek(funding.remainingToGoalOre)} till grundnivån och {funding.daysLeft} dagar återstår. Avtryck delar projektet med företag i er region.
+        Insamlingen pågår. Det saknas {formatSek(funding.remainingToGoalOre)} till grundnivån och {funding.daysLeft} dagar återstår. Avtryck delar projektet med
+        företag i er region.
       </p>
     );
   } else if (project.executionStatus === "planning") {
@@ -178,8 +184,13 @@ function NextStep({ project }: { project: Project }) {
   } else if (project.executionStatus === "completed" && reported) {
     body = (
       <>
-        <p className="text-sm text-ink-muted">Resultaten är rapporterade. Skicka in slutrapporten så granskar Avtryck den innan den publiceras för sponsorerna.</p>
-        <Button className="self-start" onClick={() => handle(store.changeStatus(project.id, "final_report_submitted"), "Slutrapporten är inskickad för granskning.")}>
+        <p className="text-sm text-ink-muted">
+          Resultaten är rapporterade. Skicka in slutrapporten så granskar Avtryck den innan den publiceras för sponsorerna.
+        </p>
+        <Button
+          className="self-start"
+          onClick={() => handle(store.changeStatus(project.id, "final_report_submitted"), "Slutrapporten är inskickad för granskning.")}
+        >
           Skicka in slutrapporten
         </Button>
       </>
@@ -211,8 +222,8 @@ function StretchGoalForm({ project }: { project: Project }) {
   return (
     <Panel title="Nivåer">
       <p className="text-sm text-ink-muted">
-        Kommer det in mer än väntat? Lägg till en nivå och berätta vad mer ni kan göra. Nivån visas på projektsidan och sponsorerna får en uppdatering. Allt eller inget
-        gäller bara grundnivån.
+        Kommer det in mer än väntat? Lägg till en nivå och berätta vad mer ni kan göra. Nivån visas på projektsidan och sponsorerna får en uppdatering. Allt
+        eller inget gäller bara grundnivån.
       </p>
       <ul className="flex flex-col gap-1 text-sm">
         {targets.all.map((t) => (
@@ -237,7 +248,12 @@ function StretchGoalForm({ project }: { project: Project }) {
       >
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">Ny nivå</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Till exempel: Läktare" className="h-10 rounded-md border border-line-strong px-3" />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Till exempel: Läktare"
+            className="h-10 rounded-md border border-line-strong px-3"
+          />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">Totalt, netto</span>
@@ -251,7 +267,12 @@ function StretchGoalForm({ project }: { project: Project }) {
         </label>
         <label className="flex flex-col gap-1.5 text-sm sm:col-span-2">
           <span className="font-medium">Beskrivning</span>
-          <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Vad blir bättre för dem som använder platsen?" className="h-10 rounded-md border border-line-strong px-3" />
+          <input
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Vad blir bättre för dem som använder platsen?"
+            className="h-10 rounded-md border border-line-strong px-3"
+          />
         </label>
         <Button type="submit" variant="secondary" className="self-start sm:col-span-2 sm:justify-self-start">
           Lägg till nivå
@@ -269,9 +290,7 @@ function UpdateForm({ project }: { project: Project }) {
   const { handle, node } = useAction();
   return (
     <Panel title="Publicera en uppdatering">
-      <p className="text-sm text-ink-muted">
-        Skriv en gång. Uppdateringen visas på projektsidan, skickas till alla sponsorer och kommer med i slutrapporten.
-      </p>
+      <p className="text-sm text-ink-muted">Skriv en gång. Uppdateringen visas på projektsidan, skickas till alla sponsorer och kommer med i slutrapporten.</p>
       <form
         className="flex flex-col gap-3"
         onSubmit={(e) => {
@@ -286,11 +305,22 @@ function UpdateForm({ project }: { project: Project }) {
       >
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">Rubrik</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Till exempel: Markarbetet är klart" className="h-10 rounded-md border border-line-strong px-3" />
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Till exempel: Markarbetet är klart"
+            className="h-10 rounded-md border border-line-strong px-3"
+          />
         </label>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">Text</span>
-          <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="rounded-md border border-line-strong px-3 py-2" placeholder="Berätta vad som hänt och vad som händer härnäst." />
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={3}
+            className="rounded-md border border-line-strong px-3 py-2"
+            placeholder="Berätta vad som hänt och vad som händer härnäst."
+          />
         </label>
         <Button type="submit" variant="secondary" className="self-start">
           Publicera uppdatering

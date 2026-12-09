@@ -11,14 +11,14 @@ const s = StyleSheet.create({
   page: { padding: 48, paddingBottom: 64, fontFamily: "Inter", fontSize: 10, color: c.ink, lineHeight: 1.45 },
   cover: { padding: 0, fontFamily: "Inter", color: "white", backgroundColor: c.forest },
   coverInner: { flex: 1, padding: 56, justifyContent: "space-between" },
-  h1: { fontFamily: "Newsreader", fontSize: 40, lineHeight: 1.1 },
-  h2: { fontFamily: "Newsreader", fontSize: 20, marginBottom: 10, marginTop: 24 },
+  h1: { fontFamily: "Inter", fontWeight: 700, fontSize: 36, lineHeight: 1.1 },
+  h2: { fontFamily: "Inter", fontWeight: 700, fontSize: 18, marginBottom: 10, marginTop: 24 },
   eyebrow: { fontSize: 8, letterSpacing: 1.6, textTransform: "uppercase", color: c.subtle, marginBottom: 4 },
   muted: { color: c.muted },
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 6, borderBottomWidth: 0.5, borderBottomColor: c.line },
   stats: { flexDirection: "row", gap: 10, marginTop: 8 },
   stat: { flex: 1, backgroundColor: c.forestLight, padding: 14, borderRadius: 4 },
-  statValue: { fontFamily: "Newsreader", fontSize: 26, lineHeight: 1.2, marginBottom: 4 },
+  statValue: { fontFamily: "Inter", fontWeight: 700, fontSize: 24, lineHeight: 1.2, marginBottom: 4 },
   footer: { position: "absolute", bottom: 28, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: c.subtle },
 });
 

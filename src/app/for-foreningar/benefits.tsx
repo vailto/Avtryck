@@ -95,8 +95,8 @@ export function FeeCalculator() {
           <NumberField label="Er tid, med Avtryck" value={avtryckHours} onChange={setAvtryckHours} suffix="timmar" step={10} />
         </div>
         <p className="text-xs leading-relaxed text-ink-subtle">
-          Räkneexempel. Förvalen kommer från exemplet i Avtrycks investerarpresentation och timmarna är uppskattningar, inte mätta värden. Ändra siffrorna
-          så att de passar ert projekt.{" "}
+          Räkneexempel. Förvalen kommer från exemplet i Avtrycks investerarpresentation och timmarna är uppskattningar, inte mätta värden. Ändra siffrorna så
+          att de passar ert projekt.{" "}
           <button onClick={reset} className="underline underline-offset-2 hover:text-ink">
             Återställ exemplet
           </button>
@@ -181,7 +181,7 @@ export function Givebacks() {
         </ul>
       </div>
       <figure className={cn("flex flex-col justify-between gap-6 rounded-lg bg-sand-100 p-8")}>
-        <blockquote className="font-serif text-2xl leading-snug text-balance">
+        <blockquote className="font-display font-semibold text-2xl leading-snug text-balance">
           ”Vi är föräldrar, inte projektledare. Avtryck gjorde budgeten och rapporteringen begriplig, så vi kunde lägga tiden på bygget.”
         </blockquote>
         <figcaption className="flex flex-col gap-1 text-sm">

@@ -76,10 +76,10 @@ export default function HomePage() {
         <Container className="grid items-center gap-12 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
           <div className="flex flex-col gap-8">
             <span className="eyebrow">Marknadsplatsen för lokala samhällsprojekt</span>
-            <h1 className="text-5xl leading-[1.02] font-medium text-balance md:text-[4.25rem]">{brand.tagline}</h1>
+            <h1 className="text-5xl leading-[1.02] text-balance md:text-[4.25rem]">{brand.tagline}</h1>
             <p className="max-w-xl text-lg leading-relaxed text-ink-muted md:text-xl">
-              Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att
-              visa upp.
+              Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att visa
+              upp.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/for-foretag" size="lg">
@@ -121,7 +121,7 @@ export default function HomePage() {
         <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
           {[problems.initiator, problems.company].map((side) => (
             <div key={side.title} className="flex flex-col gap-5 bg-surface p-8 md:p-10">
-              <h3 className="font-serif text-2xl font-medium">{side.title}</h3>
+              <h3 className="font-display font-bold text-2xl">{side.title}</h3>
               <ul className="flex flex-col gap-4">
                 {side.points.map((p) => (
                   <li key={p} className="flex gap-3 leading-relaxed text-ink-muted">
@@ -199,8 +199,8 @@ export default function HomePage() {
           </div>
           <div className="flex flex-col gap-10">
             <Quote name={showcaseSummary.organization?.contactName ?? "Föreningen"} role={showcaseSummary.organization?.name ?? ""}>
-              Vi hade drivit frågan i flera år. Genom Avtryck fick vi med oss företagen på några månader, och kunde lägga tiden på bygget i stället för
-              på att jaga sponsorer.
+              Vi hade drivit frågan i flera år. Genom Avtryck fick vi med oss företagen på några månader, och kunde lägga tiden på bygget i stället för på att
+              jaga sponsorer.
             </Quote>
             <div className="grid grid-cols-3 gap-6">
               {showcaseResults.map((r) => (
@@ -242,7 +242,12 @@ export default function HomePage() {
             <Link key={m.src} href="/for-foretag" className="group flex flex-col gap-3">
               <span className="overflow-hidden rounded-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.src} alt={m.alt} loading="lazy" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                <img
+                  src={m.src}
+                  alt={m.alt}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
               </span>
               <span className="text-sm font-medium">{m.label}</span>
             </Link>

@@ -2,22 +2,22 @@
 
 import { Download } from "lucide-react";
 import { forwardRef, useRef, type ReactNode, type Ref } from "react";
+import { SymbolPaths } from "@/components/brand/symbol";
 import { downloadSvg } from "@/components/material/pdf/download";
 import { Button } from "@/components/ui/button";
 
 /** Partnermärket i flera format. Samma SVG visas och laddas ner. */
 
-const FOREST = "#1f3a2e";
-const INK = "#1c1f1d";
-const CREAM = "#fbf9f4";
+const FOREST = "#1B5E3A";
+const INK = "#2B2B2B";
+const CREAM = "#F9F7F2";
 
+/** Symbolen placerad i en ruta på 24 × 24 · s, centrerad. */
 function Arcs({ x, y, s, color }: { x: number; y: number; s: number; color: string }) {
+  const k = (24 * s) / 114;
   return (
-    <g transform={`translate(${x} ${y}) scale(${s})`} fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round">
-      <path d="M5 16a7 7 0 0 1 14 0" />
-      <path d="M8 16a4 4 0 0 1 8 0" />
-      <path d="M11 16a1 1 0 0 1 2 0" />
-      <path d="M3 20h18" />
+    <g transform={`translate(${x + (24 * s - 100 * k) / 2} ${y}) scale(${k})`}>
+      <SymbolPaths color={color} />
     </g>
   );
 }
@@ -30,7 +30,7 @@ export const WebMark = forwardRef<SVGSVGElement, MarkProps>(function WebMark({ d
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" className="h-auto w-full" role="img" aria-label="Samhällspartner på Avtryck">
       <rect x="1" y="1" width="238" height="78" rx="8" fill={dark ? FOREST : "#ffffff"} stroke={fg} strokeWidth="1.5" />
       <Arcs x={16} y={14} s={1.4} color={fg} />
-      <text x="56" y="40" fontFamily="Newsreader, Georgia, serif" fontSize="24" fontWeight="600" fill={dark ? CREAM : INK}>
+      <text x="56" y="40" fontFamily="Inter, Arial, sans-serif" fontSize="24" fontWeight="700" fill={dark ? CREAM : INK}>
         Avtryck
       </text>
       <text x="18" y="64" fontFamily="Inter, Arial, sans-serif" fontSize="10" letterSpacing="1.4" fill={fg}>
@@ -69,7 +69,7 @@ export const StickerMark = forwardRef<SVGSVGElement, MarkProps>(function Sticker
         </textPath>
       </text>
       <Arcs x={76} y={68} s={2} color={fg} />
-      <text x="100" y="134" textAnchor="middle" fontFamily="Newsreader, Georgia, serif" fontSize="26" fontWeight="600" fill={dark ? CREAM : INK}>
+      <text x="100" y="134" textAnchor="middle" fontFamily="Inter, Arial, sans-serif" fontSize="26" fontWeight="700" fill={dark ? CREAM : INK}>
         Avtryck
       </text>
       <text x="100" y="156" textAnchor="middle" fontFamily="Inter, Arial, sans-serif" fontSize="11" letterSpacing="2" fill={fg}>
@@ -79,7 +79,19 @@ export const StickerMark = forwardRef<SVGSVGElement, MarkProps>(function Sticker
   );
 });
 
-function MarkTile({ title, use, children, file, bg }: { title: string; use: string; children: (ref: Ref<SVGSVGElement>) => ReactNode; file: string; bg: string }) {
+function MarkTile({
+  title,
+  use,
+  children,
+  file,
+  bg,
+}: {
+  title: string;
+  use: string;
+  children: (ref: Ref<SVGSVGElement>) => ReactNode;
+  file: string;
+  bg: string;
+}) {
   const ref = useRef<SVGSVGElement>(null);
   return (
     <figure className="flex flex-col gap-3">
@@ -125,7 +137,12 @@ export function PartnerMarks({ year }: { year: string }) {
           </div>
         )}
       </MarkTile>
-      <MarkTile title="Dekal för skyltfönster" use="Entré, kontor och butik, 15 cm" file="avtryck-dekal.svg" bg="bg-[linear-gradient(135deg,#cfd8da,#e8eef0_55%,#c7d1d4)]">
+      <MarkTile
+        title="Dekal för skyltfönster"
+        use="Entré, kontor och butik, 15 cm"
+        file="avtryck-dekal.svg"
+        bg="bg-[linear-gradient(135deg,#cfd8da,#e8eef0_55%,#c7d1d4)]"
+      >
         {(ref) => (
           <div className="w-[48%] drop-shadow-[0_6px_10px_rgb(0_0_0/0.15)]">
             <StickerMark ref={ref} year={year} />

@@ -32,10 +32,10 @@ function Content() {
           {i.company.name} · Översikt
         </Link>
         <span className="eyebrow">Employer branding</span>
-        <h1 className="text-4xl font-medium tracking-tight">Berätta om ert engagemang</h1>
+        <h1 className="text-4xl tracking-tight">Berätta om ert engagemang</h1>
         <p className="max-w-2xl text-ink-muted">
-          Medarbetare och kandidater vill veta vad företaget står för. Här är texter och bilder om er del i {i.projectCount} lokala projekt, klara att
-          använda. Siffrorna uppdateras när projekten rapporterar.
+          Medarbetare och kandidater vill veta vad företaget står för. Här är texter och bilder om er del i {i.projectCount} lokala projekt, klara att använda.
+          Siffrorna uppdateras när projekten rapporterar.
         </p>
       </div>
 
@@ -61,12 +61,16 @@ function Content() {
 
       <section className="flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 className="text-2xl font-medium">Bilder att använda</h2>
+          <h2 className="text-2xl">Bilder att använda</h2>
           <p className="text-sm text-ink-muted">Exempelbilder. I tjänsten kommer bilderna från era egna projekt och invigningar.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            { src: "/images/material/film.webp", alt: "Glada barn i västar springer på en fotbollsplan i kvällssol medan ledare applåderar", caption: "Film från invigningen" },
+            {
+              src: "/images/material/film.webp",
+              alt: "Glada barn i västar springer på en fotbollsplan i kvällssol medan ledare applåderar",
+              caption: "Film från invigningen",
+            },
             { src: "/images/material/some.webp", alt: "LinkedIn-inlägg, affisch och tackkort för ett projekt", caption: "SoMe-paket" },
             { src: "/images/material/plakett.webp", alt: "Plakett vid en färdig fotbollsplan med partnernas namn", caption: "Plakett på plats" },
           ].map((img) => (
@@ -97,7 +101,7 @@ function TextCard({ channel, title, body }: { channel: string; title: string; bo
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6">
       <span className="eyebrow">{channel}</span>
-      <h3 className="font-serif text-xl">{title}</h3>
+      <h3 className="font-display font-semibold text-xl">{title}</h3>
       <p className="flex-1 leading-relaxed text-ink-muted">{body}</p>
       <Button
         variant="ghost"

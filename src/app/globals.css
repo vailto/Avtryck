@@ -7,42 +7,46 @@
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
+  /* Rubriker: fet Inter enligt varumärkespaketet. Serif används bara på diplom. */
+  --font-display: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-leaf: #2e9e4a;
+  --color-leaf-600: #23863c;
 
-  --color-canvas: #f7f4ee;
+  --color-canvas: #f9f7f2;
   --color-surface: #ffffff;
-  --color-sand-50: #faf7f1;
-  --color-sand-100: #f1ece2;
-  --color-sand-200: #e6dfd1;
+  --color-sand-50: #f6f4ee;
+  --color-sand-100: #efebe3;
+  --color-sand-200: #e8e2d9;
   --color-sand-300: #d6ccb9;
-  --color-line: #e4ded3;
-  --color-line-strong: #cfc7b8;
+  --color-line: #e3e6df;
+  --color-line-strong: #c9d2c8;
 
-  --color-ink: #1c1f1d;
-  --color-ink-muted: #5b605c;
-  --color-ink-subtle: #696e69;
+  --color-ink: #22262a;
+  --color-ink-muted: #5c6b61;
+  --color-ink-subtle: #66716a;
 
-  /* Varumärkesfärger: byt här när den nya grafiska profilen är klar. */
-  --color-forest-50: #eef3ef;
-  --color-forest-100: #d9e5dc;
-  --color-forest-300: #8fae98;
-  --color-forest-500: #3e6b4f;
-  --color-forest-700: #24432f;
-  --color-forest-800: #1f3a2e;
-  --color-forest-900: #142a20;
+  /* Varumärkesfärger från varumärkespaketet v1 (docs/DESIGN_SYSTEM.md). */
+  --color-forest-50: #edf4ee;
+  --color-forest-100: #d6e6d6;
+  --color-forest-300: #a6c4a4;
+  --color-forest-500: #5b906e;
+  --color-forest-700: #1b5e3a;
+  --color-forest-800: #1b5e3a;
+  --color-forest-900: #0e3d29;
 
-  --color-bronze: #a26a3c;
-  --color-silver: #8c9196;
-  --color-gold: #b38a2e;
-  --color-platinum: #6f7f86;
-  --color-main: #1f3a2e;
+  --color-bronze: #a76845;
+  --color-silver: #71808a;
+  --color-gold: #c9a64b;
+  --color-platinum: #527583;
+  --color-main: #0e3d29;
 
-  --color-positive: #2f6b45;
+  --color-positive: #1b5e3a;
   --color-warning: #8f5a16;
   --color-critical: #a33a2f;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
 
   --shadow-soft: 0 1px 2px rgb(28 31 29 / 0.04), 0 4px 16px rgb(28 31 29 / 0.05);
 }
@@ -58,11 +62,17 @@
   ::selection {
     background: var(--color-forest-100);
   }
-  /* Rubriker i serif ger en redaktionell, etablerad känsla. Brödtext och siffror i Inter. */
+  /* Rubriker i fet Inter, tight spärrning, som i varumärkespaketet. */
   h1,
   h2 {
-    font-family: var(--font-serif);
-    font-optical-sizing: auto;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  h2 {
+    font-weight: 650;
+  }
+  h3 {
     letter-spacing: -0.01em;
   }
   :focus-visible {
@@ -86,7 +96,8 @@
 
 /* Siffror i stort format, t.ex. nyckeltal på startsidan. */
 @utility display-number {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
 }

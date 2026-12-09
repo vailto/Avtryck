@@ -10,7 +10,7 @@ const s = StyleSheet.create({
   page: { padding: 48, paddingBottom: 64, fontFamily: "Inter", fontSize: 10, color: c.ink, lineHeight: 1.45 },
   cover: { padding: 0, fontFamily: "Inter", color: "white", backgroundColor: c.forest },
   coverInner: { flex: 1, padding: 56, justifyContent: "space-between" },
-  h1: { fontFamily: "Newsreader", fontSize: 34, lineHeight: 1.15 },
+  h1: { fontFamily: "Inter", fontWeight: 700, fontSize: 32, lineHeight: 1.15 },
   h2: { fontSize: 15, fontWeight: 600, marginBottom: 10, marginTop: 22 },
   eyebrow: { fontSize: 8, letterSpacing: 1.6, textTransform: "uppercase", color: c.subtle, marginBottom: 4 },
   muted: { color: c.muted },
@@ -45,9 +45,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
             <Text style={{ marginTop: 14, fontSize: 11, color: "#d9e5dc" }}>
               {p.location.area}, {p.location.municipality} · Färdigställt {formatDate(p.completedAt!)}
             </Text>
-            {data.company && (
-              <Text style={{ marginTop: 28, fontSize: 11, color: "#d9e5dc" }}>Framtagen för {data.company.name}</Text>
-            )}
+            {data.company && <Text style={{ marginTop: 28, fontSize: 11, color: "#d9e5dc" }}>Framtagen för {data.company.name}</Text>}
           </View>
           <Text style={{ fontSize: 8, color: "#8fae98" }}>Demo: all data i rapporten är fiktiv.</Text>
         </View>
@@ -97,9 +95,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
               {m.metric.label} ({m.metric.unit})
             </Text>
             <Text style={{ flex: 1, textAlign: "right", color: c.muted }}>{formatNumber(m.metric.expectedValue)}</Text>
-            <Text style={{ flex: 1, textAlign: "right" }}>
-              {m.kind === "expected" ? "–" : `${formatNumber(m.value)}`}
-            </Text>
+            <Text style={{ flex: 1, textAlign: "right" }}>{m.kind === "expected" ? "–" : `${formatNumber(m.value)}`}</Text>
             {data.company && (
               <Text style={{ flex: 1, textAlign: "right" }}>{m.metric.aggregatable && m.kind !== "expected" ? formatNumber(m.value * data.share) : "–"}</Text>
             )}
@@ -110,7 +106,8 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
             {reported.length > 0
               ? `Resultaten är ${measurementKindLabel[reported[0].kind].toLowerCase()} av ${data.organization.name}. `
               : "Resultaten rapporteras efter färdigställandet. "}
-            Företagets andel räknas i proportion till dess bidrag av den totala finansieringen, så att resultatet inte räknas flera gånger när flera företag bidragit.
+            Företagets andel räknas i proportion till dess bidrag av den totala finansieringen, så att resultatet inte räknas flera gånger när flera företag
+            bidragit.
           </Text>
         </View>
         <Footer name={p.name} />
@@ -163,8 +160,8 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
 
         <Text style={s.h2}>Underhåll och fortsatt uppföljning</Text>
         <Text>
-          {data.organization.name} ansvarar för drift och underhåll. Projektets underhållsfond täcker de första åren. Avtryck följer upp användningen
-          efter sex och tolv månader och uppdaterar sponsorernas översikter med nya resultat.
+          {data.organization.name} ansvarar för drift och underhåll. Projektets underhållsfond täcker de första åren. Avtryck följer upp användningen efter sex
+          och tolv månader och uppdaterar sponsorernas översikter med nya resultat.
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20 }}>
           <QrPdf text={`${origin}/projekt/${p.slug}`} size={54} />

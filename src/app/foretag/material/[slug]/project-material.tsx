@@ -46,7 +46,7 @@ function Section({ id, title, lead, children, actions }: { id: string; title: st
     <section id={id} className="flex scroll-mt-32 flex-col gap-6 border-t border-line pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-1.5">
-          <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-2xl tracking-tight">{title}</h2>
           <p className="text-sm text-ink-muted">{lead}</p>
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -114,7 +114,7 @@ function Content({ slug }: { slug: string }) {
             Marknadsföringsbibliotek
           </Link>
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight">{project.name}</h1>
+            <h1 className="text-3xl tracking-tight">{project.name}</h1>
             <p className="text-sm text-ink-muted">
               {cert.company.name} · {cert.tier.name} · {cert.amount} · Färdigställt {formatDate(cert.completedAt)}
             </p>
@@ -261,7 +261,7 @@ function Content({ slug }: { slug: string }) {
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
             <article className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-8">
               <span className="eyebrow">Pressmeddelande</span>
-              <h3 className="font-serif text-2xl leading-snug">{press.headline}</h3>
+              <h3 className="font-display font-semibold text-2xl leading-snug">{press.headline}</h3>
               <p className="font-medium">{press.lead}</p>
               {press.body.map((b) => (
                 <p key={b} className="leading-relaxed text-ink-muted">
@@ -270,7 +270,7 @@ function Content({ slug }: { slug: string }) {
               ))}
               {press.quotes.map((q) => (
                 <blockquote key={q.role} className="border-l-2 border-forest-700 pl-4">
-                  <p className="font-serif text-lg italic">”{q.text}”</p>
+                  <p className="font-display font-semibold text-lg italic">”{q.text}”</p>
                   <footer className="mt-1 text-sm text-ink-muted">
                     {q.name}, {q.role} <span className="ml-1 rounded bg-sand-100 px-1.5 py-0.5 text-[11px] text-ink-subtle">Exempelcitat</span>
                   </footer>

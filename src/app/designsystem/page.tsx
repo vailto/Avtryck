@@ -51,7 +51,7 @@ export default function DesignSystemPage() {
     <Container className="flex flex-col gap-14 py-16">
       <div className="flex max-w-2xl flex-col gap-3">
         <span className="eyebrow">Internt</span>
-        <h1 className="text-4xl font-semibold tracking-tight">Designsystem</h1>
+        <h1 className="text-4xl tracking-tight">Designsystem</h1>
         <p className="text-ink-muted">Färger, typografi och grundkomponenter som hela Avtryck bygger på.</p>
       </div>
 
@@ -77,7 +77,9 @@ export default function DesignSystemPage() {
           <p className="text-6xl font-semibold tracking-tight">Gör skillnad.</p>
           <p className="text-3xl font-semibold tracking-tight">Rubrik för sektion</p>
           <p className="text-lg">Ingress som förklarar något viktigt i en eller två meningar.</p>
-          <p className="max-w-xl text-sm leading-relaxed text-ink-muted">Brödtext i dämpad ton. Inter med tabellsiffror gör att belopp som {formatSek(kr(1_578_948))} står rakt i tabeller.</p>
+          <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
+            Brödtext i dämpad ton. Inter med tabellsiffror gör att belopp som {formatSek(kr(1_578_948))} står rakt i tabeller.
+          </p>
           <p className="font-serif text-4xl italic">Diplom och plaketter använder Newsreader</p>
         </div>
       </Section>

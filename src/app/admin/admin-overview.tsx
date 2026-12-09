@@ -32,7 +32,7 @@ function Overview() {
     <Container className="flex flex-col gap-10 py-12">
       <div className="flex flex-col gap-2">
         <span className="eyebrow">Administration</span>
-        <h1 className="text-3xl font-semibold tracking-tight">Översikt</h1>
+        <h1 className="text-3xl tracking-tight">Översikt</h1>
         <p className="text-sm text-ink-muted">Granska ansökningar, följ insamlingar och godkänn slutrapporter. Demodatum {formatDate(today)}.</p>
       </div>
 
@@ -135,7 +135,10 @@ function FinalReportRow({ project, dataset }: { project: Project; dataset: Datas
         </span>
       </span>
       <div className="flex flex-col items-end gap-1">
-        <Button size="sm" onClick={() => handle(changeStatus(project.id, "final_report_approved", "admin"), "Slutrapporten är godkänd och publicerad för sponsorerna.")}>
+        <Button
+          size="sm"
+          onClick={() => handle(changeStatus(project.id, "final_report_approved", "admin"), "Slutrapporten är godkänd och publicerad för sponsorerna.")}
+        >
           Godkänn och publicera
         </Button>
         {node}

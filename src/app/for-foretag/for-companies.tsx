@@ -78,10 +78,10 @@ export function ForCompanies() {
         <Container className="grid gap-12 py-16 md:grid-cols-[1fr_1.1fr] md:py-20">
           <div className="flex flex-col justify-center gap-6">
             <span className="eyebrow">För företag</span>
-            <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">Gör skillnad där ni finns. Och visa det.</h1>
+            <h1 className="text-4xl leading-tight tracking-tight text-balance md:text-5xl">Gör skillnad där ni finns. Och visa det.</h1>
             <p className="max-w-lg text-lg leading-relaxed text-ink-muted">
-              Finansiera konkreta projekt i era kommuner. Ni ser exakt vart pengarna går och vad de leder till, och ni får material som berättar det
-              för kunder, medarbetare och partners.
+              Finansiera konkreta projekt i era kommuner. Ni ser exakt vart pengarna går och vad de leder till, och ni får material som berättar det för kunder,
+              medarbetare och partners.
             </p>
             <div className="flex flex-wrap gap-3">
               <ButtonLink href="/projekt" size="lg">

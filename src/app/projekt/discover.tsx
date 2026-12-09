@@ -44,7 +44,9 @@ export function Discover() {
         if (status === "completed" && !p.completedAt) return false;
         if (status === "upcoming" && f.status !== "upcoming") return false;
         if (q) {
-          const hay = [p.name, p.shortDescription, p.location.municipality, p.location.area, o?.name, categoryName(dataset, p.categoryId)].join(" ").toLowerCase();
+          const hay = [p.name, p.shortDescription, p.location.municipality, p.location.area, o?.name, categoryName(dataset, p.categoryId)]
+            .join(" ")
+            .toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -76,7 +78,7 @@ export function Discover() {
         <Container className="flex flex-col gap-8 pt-14 pb-8">
           <div className="flex flex-col gap-3">
             <span className="eyebrow">Upptäck projekt</span>
-            <h1 className="text-4xl font-semibold tracking-tight">Hitta ett projekt att lämna avtryck i</h1>
+            <h1 className="text-4xl tracking-tight">Hitta ett projekt att lämna avtryck i</h1>
             <p className="max-w-2xl text-ink-muted">
               Alla projekt är granskade av Avtryck och har en tydlig budget, en ansvarig initiativtagare och mätbar samhällsnytta.
             </p>
@@ -96,7 +98,11 @@ export function Discover() {
               </label>
               <label className="flex items-center gap-2">
                 <span className="sr-only">Region</span>
-                <select value={region} onChange={(e) => setRegion(e.target.value)} className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm md:w-52">
+                <select
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                  className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm md:w-52"
+                >
                   <option value="all">Alla regioner</option>
                   {regions(dataset).map((r) => (
                     <option key={r} value={r}>
@@ -107,7 +113,11 @@ export function Discover() {
               </label>
               <label className="flex items-center gap-2">
                 <span className="sr-only">Sortering</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm md:w-52">
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as Sort)}
+                  className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm md:w-52"
+                >
                   <option value="recommended">{company ? "Rekommenderat för er" : "Rekommenderat"}</option>
                   <option value="ending">Minst tid kvar</option>
                   <option value="newest">Nyast</option>
@@ -139,7 +149,10 @@ export function Discover() {
                 role="tab"
                 aria-selected={status === t.id}
                 onClick={() => setStatus(t.id)}
-                className={cn("border-b-2 pb-3 whitespace-nowrap", status === t.id ? "border-forest-800 font-medium text-ink" : "border-transparent text-ink-muted hover:text-ink")}
+                className={cn(
+                  "border-b-2 pb-3 whitespace-nowrap",
+                  status === t.id ? "border-forest-800 font-medium text-ink" : "border-transparent text-ink-muted hover:text-ink",
+                )}
               >
                 {t.label}
               </button>

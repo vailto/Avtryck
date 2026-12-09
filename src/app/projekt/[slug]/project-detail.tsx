@@ -27,7 +27,7 @@ import { cn } from "@/lib/cn";
 function Block({ id, title, children, className }: { id?: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} className={cn("flex scroll-mt-24 flex-col gap-5 border-t border-line pt-8", className)}>
-      <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-xl tracking-tight">{title}</h2>
       {children}
     </section>
   );
@@ -86,7 +86,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </Badge>
             {project.executionStatus !== "not_started" && !completed && <Badge tone="outline">{executionStatusLabel[project.executionStatus]}</Badge>}
           </div>
-          <h1 className="max-w-4xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">{project.name}</h1>
+          <h1 className="max-w-4xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">{project.name}</h1>
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
             <span className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden /> {project.location.area}, {project.location.municipality}
@@ -111,7 +111,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   <span className="text-xs font-medium tracking-[0.18em] text-forest-300 uppercase">
                     Referenscase · Genomfört {formatDate(project.completedAt!)}
                   </span>
-                  <h2 className="max-w-2xl text-3xl leading-tight font-medium text-balance">{story.headline}</h2>
+                  <h2 className="max-w-2xl text-3xl leading-tight text-balance">{story.headline}</h2>
                 </div>
                 <CaseStats story={story} compact className="border-t border-white/15 pt-6 [&_dt]:text-white/70" />
               </section>
@@ -135,7 +135,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </>
           )}
           <section className={cn("flex flex-col gap-4", story && "border-t border-line pt-8")}>
-            {story && <h2 className="text-xl font-semibold tracking-tight">Om projektet</h2>}
+            {story && <h2 className="text-xl tracking-tight">Om projektet</h2>}
             <p className="text-xl leading-relaxed">{project.shortDescription}</p>
             <p className="leading-relaxed text-ink-muted">{project.description}</p>
             <div className="grid gap-6 pt-2 sm:grid-cols-2">

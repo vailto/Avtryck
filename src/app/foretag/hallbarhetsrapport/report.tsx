@@ -40,7 +40,7 @@ function Content() {
             {r.company.name} · Översikt
           </Link>
           <span className="eyebrow">Hållbarhetsrapport {r.year}</span>
-          <h1 className="text-4xl font-medium tracking-tight">Samhällsengagemang via Avtryck</h1>
+          <h1 className="text-4xl tracking-tight">Samhällsengagemang via Avtryck</h1>
           <p className="text-ink-muted">
             {r.company.name} · Underlag sammanställt {formatDate(today)}
           </p>
@@ -58,7 +58,7 @@ function Content() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-medium">Sammanfattning</h2>
+        <h2 className="text-2xl">Sammanfattning</h2>
         <p className="text-lg leading-relaxed">{r.summary}</p>
         <Button
           variant="ghost"
@@ -75,7 +75,7 @@ function Content() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-medium">Resultat</h2>
+        <h2 className="text-2xl">Resultat</h2>
         <p className="text-ink-muted">
           Företagets andel av resultaten från genomförda projekt, i proportion till hur stor del av varje projekt företaget finansierat. Bara rapporterade,
           uppmätta eller verifierade värden räknas. Förväntade värden tas aldrig med.
@@ -111,7 +111,7 @@ function Content() {
       </section>
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-2xl font-medium">Projekt</h2>
+        <h2 className="text-2xl">Projekt</h2>
         <table className="w-full text-sm">
           <thead className="border-b border-line-strong text-left text-xs text-ink-muted">
             <tr>
@@ -154,7 +154,7 @@ function Content() {
 
       <section className="grid gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3">
-          <h2 className="text-2xl font-medium">Koppling till Agenda 2030</h2>
+          <h2 className="text-2xl">Koppling till Agenda 2030</h2>
           <p className="text-sm text-ink-muted">Globala mål som projektens områden främst bidrar till. Kopplingen är vägledande.</p>
           <ul className="flex flex-col gap-2.5">
             {r.goals.map((g) => (
@@ -169,7 +169,7 @@ function Content() {
           </ul>
         </div>
         <div className="flex flex-col gap-3">
-          <h2 className="text-2xl font-medium">Användning i redovisningen</h2>
+          <h2 className="text-2xl">Användning i redovisningen</h2>
           <p className="text-sm leading-relaxed text-ink-muted">
             Underlaget passar i avsnitt om påverkan på lokalsamhällen, till exempel ESRS S3 Berörda samhällen eller GRI 413 Lokalsamhällen, och i
             årsredovisningens hållbarhetsrapport. Avtryck sammanställer data men ersätter inte er egen bedömning eller revisorns granskning.

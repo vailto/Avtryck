@@ -43,7 +43,12 @@ export function FundingCurve({ story }: { story: CaseStory }) {
   const gy = y(story.goalOre);
   return (
     <figure className="flex flex-col gap-3">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Insamlingen nådde grundnivån efter ${story.goalDay} dagar och slutade på ${formatSek(story.committedOre)}`}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-auto w-full"
+        role="img"
+        aria-label={`Insamlingen nådde grundnivån efter ${story.goalDay} dagar och slutade på ${formatSek(story.committedOre)}`}
+      >
         <path d={area} fill="var(--color-forest-100)" />
         <path d={d} fill="none" stroke="var(--color-forest-700)" strokeWidth={2} />
         <line x1={pad.l} x2={W - pad.r} y1={gy} y2={gy} stroke="var(--color-ink-subtle)" strokeDasharray="4 4" strokeWidth={1} />
@@ -73,8 +78,8 @@ export function FundingCurve({ story }: { story: CaseStory }) {
         </text>
       </svg>
       <figcaption className="text-sm text-ink-muted">
-        {formatSek(story.committedOre)} från {story.sponsors.length} företag på {story.campaignDays} dagar. {formatSek(story.payoutOre)} betalades ut till föreningen efter Avtrycks
-        avgift.
+        {formatSek(story.committedOre)} från {story.sponsors.length} företag på {story.campaignDays} dagar. {formatSek(story.payoutOre)} betalades ut till
+        föreningen efter Avtrycks avgift.
       </figcaption>
     </figure>
   );
@@ -108,7 +113,12 @@ export function PromiseTable({ story }: { story: CaseStory }) {
                     {formatNumber(r.result)} {r.unit}
                   </span>
                   {r.ratio !== null && (
-                    <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap", r.ratio >= 1 ? "bg-forest-50 text-forest-800" : "bg-sand-100 text-ink-muted")}>
+                    <span
+                      className={cn(
+                        "rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+                        r.ratio >= 1 ? "bg-forest-50 text-forest-800" : "bg-sand-100 text-ink-muted",
+                      )}
+                    >
                       {r.ratio >= 1 ? "+" : ""}
                       {Math.round((r.ratio - 1) * 100)} %
                     </span>
@@ -171,7 +181,7 @@ export function Voices({ story }: { story: CaseStory }) {
       <div className="grid gap-4 md:grid-cols-3">
         {story.voices.map((v) => (
           <figure key={v.name + v.role} className="flex flex-col justify-between gap-4 rounded-lg border border-line bg-surface p-6">
-            <blockquote className="font-serif text-lg leading-snug">”{v.text}”</blockquote>
+            <blockquote className="font-display font-semibold text-lg leading-snug">”{v.text}”</blockquote>
             <figcaption className="flex flex-col text-sm">
               <span className="font-medium">{v.name}</span>
               <span className="text-ink-muted">{v.role}</span>

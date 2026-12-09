@@ -9,6 +9,6 @@ export const brand = {
   name: "Avtryck",
   tagline: "Samhällsnytta som företag vill vara med och skapa.",
   /** Sökväg till logotypen, t.ex. "/brand/logo.svg". Tom = det tillfälliga ordmärket används. */
-  logoSrc: "",
-  logoSrcInverted: "",
+  logoSrc: "/brand/avtryck-logo-primary.svg",
+  logoSrcInverted: "/brand/avtryck-logo-white.svg",
 } as const;

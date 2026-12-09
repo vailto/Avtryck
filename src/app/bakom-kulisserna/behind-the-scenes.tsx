@@ -1,17 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  Award,
-  Building2,
-  FileText,
-  HeartHandshake,
-  Megaphone,
-  QrCode,
-  Repeat,
-  Share2,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Award, Building2, FileText, HeartHandshake, Megaphone, QrCode, Repeat, Share2, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
@@ -98,12 +87,30 @@ const roadmap = [
 
 /** Varför plattformen är värd att bygga. */
 const why = [
-  { title: "Båda sidor behöver varandra", body: "Föreningar har projekten men saknar pengar. Företag har pengar men saknar konkreta, lokala projekt att visa upp. Varje ny förening gör plattformen mer värd för företagen, och tvärtom." },
-  { title: "Intäkten följer nyttan", body: "Avtryck tjänar pengar när ett projekt blir av. Det håller kvaliteten uppe och gör affären lätt att förklara för båda sidor." },
-  { title: "Kunderna kommer tillbaka", body: "Företag har samhällsbudgetar som återkommer varje år. Den som backat ett projekt och fått material att visa vill göra det igen." },
-  { title: "Marknadsföringen är inbyggd", body: "Plaketter, inlägg och rapporter sprider Avtryck till nya företag och föreningar utan att vi betalar för det." },
-  { title: "Det skalar med automatisering", body: "Granskning, matchning och material är regelstyrda och byggs in i plattformen. Varje nytt projekt kostar mindre att hantera än det förra." },
-  { title: "Företagen behöver underlag", body: "Hållbarhetsrapporter och kommunikation kräver konkreta, mätbara exempel. Avtryck levererar dem färdiga, med siffror som går att följa upp." },
+  {
+    title: "Båda sidor behöver varandra",
+    body: "Föreningar har projekten men saknar pengar. Företag har pengar men saknar konkreta, lokala projekt att visa upp. Varje ny förening gör plattformen mer värd för företagen, och tvärtom.",
+  },
+  {
+    title: "Intäkten följer nyttan",
+    body: "Avtryck tjänar pengar när ett projekt blir av. Det håller kvaliteten uppe och gör affären lätt att förklara för båda sidor.",
+  },
+  {
+    title: "Kunderna kommer tillbaka",
+    body: "Företag har samhällsbudgetar som återkommer varje år. Den som backat ett projekt och fått material att visa vill göra det igen.",
+  },
+  {
+    title: "Marknadsföringen är inbyggd",
+    body: "Plaketter, inlägg och rapporter sprider Avtryck till nya företag och föreningar utan att vi betalar för det.",
+  },
+  {
+    title: "Det skalar med automatisering",
+    body: "Granskning, matchning och material är regelstyrda och byggs in i plattformen. Varje nytt projekt kostar mindre att hantera än det förra.",
+  },
+  {
+    title: "Företagen behöver underlag",
+    body: "Hållbarhetsrapporter och kommunikation kräver konkreta, mätbara exempel. Avtryck levererar dem färdiga, med siffror som går att följa upp.",
+  },
 ];
 
 const trust = [
@@ -139,31 +146,20 @@ export function BehindTheScenes() {
       <section className="border-b border-line">
         <Container className="flex flex-col gap-6 py-16 md:py-20">
           <span className="eyebrow">Bakom kulisserna</span>
-          <h1 className="max-w-3xl text-4xl leading-tight font-semibold tracking-tight text-balance md:text-5xl">
+          <h1 className="max-w-3xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">
             Varje projekt finansierar plattformen och marknadsför den.
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-            Avtryck tjänar pengar när föreningar får sina projekt finansierade.
-            Samtidigt sprider varje projekt Avtryck vidare, både genom
-            föreningen och genom företagen som backar det.
+            Avtryck tjänar pengar när föreningar får sina projekt finansierade. Samtidigt sprider varje projekt Avtryck vidare, både genom föreningen och genom
+            företagen som backar det.
           </p>
         </Container>
       </section>
 
-      <section
-        aria-label="Plattformen i siffror"
-        className="border-b border-line bg-surface"
-      >
+      <section aria-label="Plattformen i siffror" className="border-b border-line bg-surface">
         <Container className="grid grid-cols-2 gap-8 py-10 md:grid-cols-5">
-          <Stat
-            value={formatSekCompact(stats.committedOre)}
-            label="Utlovat via Avtryck"
-          />
-          <Stat
-            value={formatSekCompact(stats.feeOnCommittedOre)}
-            label="Avgifter på det"
-            hint="5 % när insamlingarna stängs"
-          />
+          <Stat value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
+          <Stat value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det" hint="5 % när insamlingarna stängs" />
           <Stat value={stats.partnerships} label="Partnerskap" />
           <Stat value={stats.backingCompanies} label="Backande företag" />
           <Stat value={stats.updates} label="Uppdateringar till partners" />
@@ -185,81 +181,47 @@ export function BehindTheScenes() {
         </section>
 
         <section className="flex flex-col gap-8">
-          <SectionHeading
-            eyebrow="Affärsmodellen"
-            title="Tre intäkter, alla kopplade till verklig nytta"
-          >
-            Grunden är avgiften på insamlade pengar. Ovanpå den kommer betald
-            synlighet, och den synligheten marknadsför också Avtryck.
+          <SectionHeading eyebrow="Affärsmodellen" title="Tre intäkter, alla kopplade till verklig nytta">
+            Grunden är avgiften på insamlade pengar. Ovanpå den kommer betald synlighet, och den synligheten marknadsför också Avtryck.
           </SectionHeading>
           <div className="grid gap-4 md:grid-cols-3">
             {revenue.map((r) => (
-              <article
-                key={r.title}
-                className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6"
-              >
-                <Badge
-                  tone={r.status === "I demon" ? "forest" : "outline"}
-                  className="self-start"
-                >
+              <article key={r.title} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6">
+                <Badge tone={r.status === "I demon" ? "forest" : "outline"} className="self-start">
                   {r.status}
                 </Badge>
                 <h3 className="font-semibold">{r.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  {r.body}
-                </p>
+                <p className="text-sm leading-relaxed text-ink-muted">{r.body}</p>
               </article>
             ))}
           </div>
           <p className="rounded-lg bg-sand-100 p-5 text-sm leading-relaxed">
-            <span className="font-medium">Exempel:</span> {main.name} har fått{" "}
-            {formatSek(mainFunding.committedOre)} utlovat. Det ger Avtryck{" "}
-            {formatSek(platformFee(mainFunding.committedOre))} i avgift när
-            insamlingen stängs, och föreningen får resten.
+            <span className="font-medium">Exempel:</span> {main.name} har fått {formatSek(mainFunding.committedOre)} utlovat. Det ger Avtryck{" "}
+            {formatSek(platformFee(mainFunding.committedOre))} i avgift när insamlingen stängs, och föreningen får resten.
           </p>
         </section>
 
         <section className="flex flex-col gap-8">
-          <SectionHeading
-            eyebrow="Spridningen"
-            title="Varje projekt marknadsför Avtryck från två håll"
-          >
-            Föreningen och företagen har båda skäl att berätta om projektet.
-            Allt material de delar kommer från plattformen och leder tillbaka
-            till den.
+          <SectionHeading eyebrow="Spridningen" title="Varje projekt marknadsför Avtryck från två håll">
+            Föreningen och företagen har båda skäl att berätta om projektet. Allt material de delar kommer från plattformen och leder tillbaka till den.
           </SectionHeading>
           <ol className="grid gap-4 md:grid-cols-4">
             {loop.map((step, i) => (
-              <li
-                key={step.title}
-                className="relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface"
-              >
+              <li key={step.title} className="relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={step.image}
-                  alt={step.alt}
-                  className="aspect-[16/10] w-full object-cover"
-                  loading="lazy"
-                />
+                <img src={step.image} alt={step.alt} className="aspect-[16/10] w-full object-cover" loading="lazy" />
                 <div className="flex flex-col gap-3 p-6">
                   <span className="flex items-center justify-between text-forest-700">
                     <step.icon className="size-5" aria-hidden />
-                    <span className="text-xs text-ink-subtle tabular-nums">
-                      {i + 1} / 4
-                    </span>
+                    <span className="text-xs text-ink-subtle tabular-nums">{i + 1} / 4</span>
                   </span>
                   <h3 className="font-semibold">{step.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">
-                    {step.body}
-                  </p>
+                  <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
                 </div>
               </li>
             ))}
           </ol>
-          <p className="text-xs text-ink-subtle">
-            Exempelbilder på material. Namn, nivåer och datum kan skilja sig
-            från demons data.
-          </p>
+          <p className="text-xs text-ink-subtle">Exempelbilder på material. Namn, nivåer och datum kan skilja sig från demons data.</p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/foretag/material" variant="secondary">
               <Share2 /> Se materialet företagen får
@@ -271,25 +233,14 @@ export function BehindTheScenes() {
         </section>
 
         <section className="flex flex-col gap-8">
-          <SectionHeading
-            eyebrow="Förtroende"
-            title="Därför vågar företag och föreningar använda Avtryck"
-          />
+          <SectionHeading eyebrow="Förtroende" title="Därför vågar företag och föreningar använda Avtryck" />
           <div className="grid gap-4 md:grid-cols-3">
             {trust.map((t) => (
-              <article
-                key={t.title}
-                className="flex gap-4 rounded-lg border border-line bg-surface p-6"
-              >
-                <t.icon
-                  className="mt-0.5 size-5 shrink-0 text-forest-700"
-                  aria-hidden
-                />
+              <article key={t.title} className="flex gap-4 rounded-lg border border-line bg-surface p-6">
+                <t.icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
                 <div className="flex flex-col gap-1.5">
                   <h3 className="font-semibold">{t.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">
-                    {t.body}
-                  </p>
+                  <p className="text-sm leading-relaxed text-ink-muted">{t.body}</p>
                 </div>
               </article>
             ))}
@@ -297,38 +248,24 @@ export function BehindTheScenes() {
         </section>
 
         <section className="flex flex-col gap-8">
-          <SectionHeading
-            eyebrow="Vägen framåt"
-            title="Från handpåläggning till skala"
-          >
-            Vi börjar manuellt för att få in referensprojekt, använder dem för
-            att sprida plattformen och automatiserar medan vi växer.
+          <SectionHeading eyebrow="Vägen framåt" title="Från handpåläggning till skala">
+            Vi börjar manuellt för att få in referensprojekt, använder dem för att sprida plattformen och automatiserar medan vi växer.
           </SectionHeading>
           <ol className="grid gap-4 md:grid-cols-5">
             {roadmap.map((step, i) => (
-              <li
-                key={step.title}
-                className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4"
-              >
-                <span className="text-xs text-ink-subtle tabular-nums">
-                  Steg {i + 1}
-                </span>
+              <li key={step.title} className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4">
+                <span className="text-xs text-ink-subtle tabular-nums">Steg {i + 1}</span>
                 <h3 className="font-semibold">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">
-                  {step.body}
-                </p>
+                <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Se det i praktiken
-          </h2>
+          <h2 className="text-2xl tracking-tight">Se det i praktiken</h2>
           <p className="max-w-2xl leading-relaxed text-white/80">
-            Guiden tar dig genom plattformen från både föreningens och
-            företagets håll, från ansökan till färdigt material.
+            Guiden tar dig genom plattformen från både föreningens och företagets håll, från ansökan till färdigt material.
           </p>
           <Button
             variant="inverted"

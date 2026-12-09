@@ -51,7 +51,7 @@ function Content() {
         <Link href="/foretag" className="text-sm text-ink-muted hover:text-ink">
           {dash.company.name} · Översikt
         </Link>
-        <h1 className="text-3xl font-semibold tracking-tight">Marknadsföringsbibliotek</h1>
+        <h1 className="text-3xl tracking-tight">Marknadsföringsbibliotek</h1>
         <p className="max-w-2xl text-ink-muted">
           Allt material om ert engagemang, klart att använda. Årets impact report och partnermärket gäller hela året. Diplom, plakett, film, SoMe, pressmaterial
           och slutrapport finns per projekt. Allt tas fram ur samma data.
@@ -95,7 +95,7 @@ function Content() {
                       <ProjectVisual image={p.image} categoryId={p.categoryId} className="aspect-[16/9] w-full" />
                       <div className="flex flex-1 flex-col gap-3 p-5">
                         <span className="text-xs text-ink-muted">Färdigställt {formatDate(p.completedAt!)}</span>
-                        <h2 className="font-semibold tracking-tight group-hover:text-forest-700">{p.name}</h2>
+                        <h2 className=" tracking-tight group-hover:text-forest-700">{p.name}</h2>
                         <TierMark tone={row.tier.tone} name={row.tier.name} className="text-xs font-normal text-ink-muted" />
                         <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs text-ink-muted">
                           {kinds.map(({ icon: Icon, label }) => (
@@ -114,7 +114,7 @@ function Content() {
 
           {upcoming.length > 0 && (
             <section className="flex flex-col gap-4">
-              <h2 className="text-lg font-semibold tracking-tight">Kommer när projekten är klara</h2>
+              <h2 className="text-lg tracking-tight">Kommer när projekten är klara</h2>
               <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
                 {upcoming.map((r) => (
                   <li key={r.project.id} className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
@@ -145,7 +145,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
           <span className="text-xs font-semibold">{r.company.name}</span>
           <div className="flex flex-col gap-2">
             <span className="text-[9px] tracking-[0.2em] text-forest-100 uppercase">Impact report {r.year}</span>
-            <span className="font-serif text-2xl leading-tight">Avtrycket vi lämnade i år</span>
+            <span className="font-display font-semibold text-2xl leading-tight">Avtrycket vi lämnade i år</span>
             <span className="text-[11px] text-forest-100">
               {r.projectCount} lokala projekt i {r.municipalities} kommuner
             </span>
@@ -155,7 +155,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
             <span className="eyebrow">Årets impact report</span>
-            <h2 className="text-3xl font-medium">Året i en rapport att dela</h2>
+            <h2 className="text-3xl">Året i en rapport att dela</h2>
             <p className="max-w-xl text-ink-muted">
               För kunder, medarbetare och styrelse. Samma siffror som hållbarhetsrapporten, berättat med årets invigningar och det som är på gång.
             </p>
@@ -211,7 +211,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
 
       <section className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <h2 className="text-2xl font-medium">Partnermärket</h2>
+          <h2 className="text-2xl">Partnermärket</h2>
           <p className="max-w-2xl text-sm text-ink-muted">
             Visar att ni är samhällspartner på Avtryck. Länka webbmärket till er offentliga profil, så att besökare kan se projekten och resultaten.
           </p>

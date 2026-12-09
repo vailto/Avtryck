@@ -83,12 +83,16 @@ function ReviewView({ slug }: { slug: string }) {
           </Link>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-3">
-              <Badge tone={project.reviewStatus === "approved" ? "positive" : project.reviewStatus === "changes_requested" ? "warning" : "neutral"} className="self-start">
+              <Badge
+                tone={project.reviewStatus === "approved" ? "positive" : project.reviewStatus === "changes_requested" ? "warning" : "neutral"}
+                className="self-start"
+              >
                 {reviewStatusLabel[project.reviewStatus]}
               </Badge>
-              <h1 className="text-3xl font-semibold tracking-tight">{project.name}</h1>
+              <h1 className="text-3xl tracking-tight">{project.name}</h1>
               <p className="text-sm text-ink-muted">
-                {org?.name} · {project.location.area}, {project.location.municipality} · {categoryName(dataset, project.categoryId)} · inskickad {formatDate(project.createdAt)}
+                {org?.name} · {project.location.area}, {project.location.municipality} · {categoryName(dataset, project.categoryId)} · inskickad{" "}
+                {formatDate(project.createdAt)}
               </p>
             </div>
             <Link href={`/projekt/${project.slug}`} className="flex items-center gap-1 text-sm font-medium text-forest-700 hover:underline">
@@ -153,7 +157,8 @@ function ReviewView({ slug }: { slug: string }) {
               </ul>
             </div>
             <p className="text-xs text-ink-subtle">
-              Allt eller inget. Om grundnivån inte nås: {project.underfundingPolicy === "refund" ? "ingen faktureras" : "pengarna går tillbaka till företagens samhällsbudget"}.
+              Allt eller inget. Om grundnivån inte nås:{" "}
+              {project.underfundingPolicy === "refund" ? "ingen faktureras" : "pengarna går tillbaka till företagens samhällsbudget"}.
             </p>
           </Panel>
 
@@ -172,7 +177,14 @@ function ReviewView({ slug }: { slug: string }) {
         </div>
 
         <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-          <Panel title="Granskning" action={<span className="tabular text-sm text-ink-muted">{done} av {reviewChecks.length} klara</span>}>
+          <Panel
+            title="Granskning"
+            action={
+              <span className="tabular text-sm text-ink-muted">
+                {done} av {reviewChecks.length} klara
+              </span>
+            }
+          >
             <ul className="flex flex-col divide-y divide-line">
               {reviewChecks.map((c) => (
                 <li key={c.id} className="flex flex-col gap-2 py-2.5">

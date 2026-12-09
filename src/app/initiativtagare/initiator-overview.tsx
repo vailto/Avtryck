@@ -37,7 +37,7 @@ function Overview() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-2">
           <span className="eyebrow">Projektportal</span>
-          <h1 className="text-3xl font-semibold tracking-tight">{org.name}</h1>
+          <h1 className="text-3xl tracking-tight">{org.name}</h1>
           <p className="text-sm text-ink-muted">{org.description}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -52,7 +52,7 @@ function Overview() {
 
       {applications.length > 0 && (
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold tracking-tight">Ansökningar</h2>
+          <h2 className="text-lg tracking-tight">Ansökningar</h2>
           <ul className="grid gap-4 md:grid-cols-2">
             {applications.map((p) => (
               <ApplicationCard key={p.id} project={p} review={dataset.reviews.find((r) => r.projectId === p.id)} />
@@ -62,7 +62,7 @@ function Overview() {
       )}
 
       <section className="flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight">Publicerade projekt</h2>
+        <h2 className="text-lg tracking-tight">Publicerade projekt</h2>
         {projects.length === 0 ? (
           <EmptyState title="Inga publicerade projekt ännu">När Avtryck har godkänt en ansökan visas projektet här.</EmptyState>
         ) : (

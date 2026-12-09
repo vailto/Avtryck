@@ -27,13 +27,13 @@ export function registerPdfFonts(origin: string) {
 }
 
 export const pdfColors = {
-  ink: "#1c1f1d",
-  muted: "#5b605c",
+  ink: "#2B2B2B",
+  muted: "#5C6B61",
   subtle: "#696e69",
   line: "#e4ded3",
-  forest: "#1f3a2e",
-  forestLight: "#eef3ef",
-  canvas: "#fbf9f4",
+  forest: "#0E3D29",
+  forestLight: "#EDF3EC",
+  canvas: "#F9F7F2",
   gold: "#75642f",
   goldLine: "#c9b98f",
 };

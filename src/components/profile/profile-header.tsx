@@ -29,7 +29,7 @@ export function ProfileHeader({
           </span>
           <div className="flex max-w-3xl flex-col gap-2">
             <span className="eyebrow">{eyebrow}</span>
-            <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{name}</h1>
+            <h1 className="text-3xl tracking-tight md:text-4xl">{name}</h1>
             <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-ink-muted">
               {meta.map((m) => (
                 <span key={m}>{m}</span>

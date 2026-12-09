@@ -10,7 +10,15 @@ import { Panel } from "@/components/ui/panel";
 import { exampleApplication } from "@/data/application";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
-import { APPLICATION_LIMITS, emptyApplication, validateApplication, type ApplicationErrors, type ApplicationInput, type ApplicationLevel, type ApplicationStep } from "@/domain/application";
+import {
+  APPLICATION_LIMITS,
+  emptyApplication,
+  validateApplication,
+  type ApplicationErrors,
+  type ApplicationInput,
+  type ApplicationLevel,
+  type ApplicationStep,
+} from "@/domain/application";
 import { grossFromNet, kr, formatSek, platformFee } from "@/domain/money";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +28,8 @@ const steps: { id: ApplicationStep; title: string; intro: string }[] = [
   {
     id: "funding",
     title: "Finansiering",
-    intro: "Bygg projektet i nivåer. Grundnivån är allt eller inget: nås den inte blir projektet inte av och ingen betalar. Varje nivå ovanpå visar vad mer pengarna räcker till. Belopp anges netto; Avtrycks avgift på 5 % läggs på.",
+    intro:
+      "Bygg projektet i nivåer. Grundnivån är allt eller inget: nås den inte blir projektet inte av och ingen betalar. Varje nivå ovanpå visar vad mer pengarna räcker till. Belopp anges netto; Avtrycks avgift på 5 % läggs på.",
   },
   { id: "plan", title: "Skötsel och skicka in", intro: "Avtryck granskar alla projekt innan de publiceras. Det tar normalt en till två veckor." },
 ];
@@ -70,7 +79,7 @@ function Wizard() {
         <span className="grid size-12 place-items-center rounded-full bg-forest-50 text-forest-700">
           <Check className="size-6" />
         </span>
-        <h1 className="text-3xl font-semibold tracking-tight">Ansökan är inskickad</h1>
+        <h1 className="text-3xl tracking-tight">Ansökan är inskickad</h1>
         <p className="text-ink-muted">
           Avtryck granskar {input.name} och återkommer inom en till två veckor. Ni ser status och eventuella frågor i projektportalen.
         </p>
@@ -86,7 +95,7 @@ function Wizard() {
           <Link href="/initiativtagare" className="text-sm text-ink-muted hover:text-ink">
             {org.name} · Projektportal
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Ny ansökan</h1>
+          <h1 className="text-2xl tracking-tight">Ny ansökan</h1>
         </div>
         <ol className="flex gap-2 lg:flex-col lg:gap-1">
           {steps.map((s, i) => (
@@ -177,12 +186,26 @@ function Field({ label, hint, error, children, className }: { label: string; hin
   );
 }
 
-function Text({ k, input, set, errors, ...rest }: StepProps & { k: "name" | "shortDescription" | "municipality" | "area" | "projectLead"; placeholder?: string }) {
+function Text({
+  k,
+  input,
+  set,
+  errors,
+  ...rest
+}: StepProps & { k: "name" | "shortDescription" | "municipality" | "area" | "projectLead"; placeholder?: string }) {
   return <input value={input[k]} onChange={(e) => set(k, e.target.value)} aria-invalid={Boolean(errors[k])} className={cn(inputClass, "h-10")} {...rest} />;
 }
 
-function Area({ k, input, set, errors, rows = 4 }: StepProps & { k: "description" | "problem" | "beneficiaries" | "maintenancePlan" | "surplusPlan"; rows?: number }) {
-  return <textarea value={input[k]} onChange={(e) => set(k, e.target.value)} rows={rows} aria-invalid={Boolean(errors[k])} className={cn(inputClass, "py-2")} />;
+function Area({
+  k,
+  input,
+  set,
+  errors,
+  rows = 4,
+}: StepProps & { k: "description" | "problem" | "beneficiaries" | "maintenancePlan" | "surplusPlan"; rows?: number }) {
+  return (
+    <textarea value={input[k]} onChange={(e) => set(k, e.target.value)} rows={rows} aria-invalid={Boolean(errors[k])} className={cn(inputClass, "py-2")} />
+  );
 }
 
 function Amount({ k, input, set, errors }: StepProps & { k: "goalKr" }) {
@@ -256,7 +279,11 @@ function PlaceStep(p: StepProps & { categories: { id: string; name: string }[] }
 function FundingStep(p: StepProps) {
   const { input, set, errors } = p;
   const levels = input.levels;
-  const setLevel = (i: number, patch: Partial<ApplicationLevel>) => set("levels", levels.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+  const setLevel = (i: number, patch: Partial<ApplicationLevel>) =>
+    set(
+      "levels",
+      levels.map((l, j) => (j === i ? { ...l, ...patch } : l)),
+    );
   const topKr = Math.max(input.goalKr, ...levels.map((l) => l.totalKr));
   const topGross = topKr > 0 ? grossFromNet(kr(topKr)) : 0;
   return (
@@ -268,7 +295,13 @@ function FundingStep(p: StepProps) {
         </div>
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
           <Field label="Vad räcker grundnivån till?" error={errors.baseDescription}>
-            <input value={input.baseDescription} onChange={(e) => set("baseDescription", e.target.value)} aria-invalid={Boolean(errors.baseDescription)} className={cn(inputClass, "h-10")} placeholder="Till exempel: Enklare fotbollsplan med mål" />
+            <input
+              value={input.baseDescription}
+              onChange={(e) => set("baseDescription", e.target.value)}
+              aria-invalid={Boolean(errors.baseDescription)}
+              className={cn(inputClass, "h-10")}
+              placeholder="Till exempel: Enklare fotbollsplan med mål"
+            />
           </Field>
           <Field label="Kostnad, netto" hint={`Minst ${APPLICATION_LIMITS.minGoalKr.toLocaleString("sv-SE")} kr.`} error={errors.goalKr}>
             <Amount k="goalKr" {...p} />
@@ -280,13 +313,27 @@ function FundingStep(p: StepProps) {
         <div key={i} className="flex flex-col gap-4 rounded-md border border-line p-4">
           <div className="flex items-baseline justify-between gap-3">
             <span className="font-medium">Nivå {i + 2}</span>
-            <button type="button" className="text-xs text-ink-muted hover:text-critical" onClick={() => set("levels", levels.filter((_, j) => j !== i))}>
+            <button
+              type="button"
+              className="text-xs text-ink-muted hover:text-critical"
+              onClick={() =>
+                set(
+                  "levels",
+                  levels.filter((_, j) => j !== i),
+                )
+              }
+            >
               Ta bort
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
             <Field label="Namn">
-              <input value={l.name} onChange={(e) => setLevel(i, { name: e.target.value })} className={cn(inputClass, "h-10")} placeholder="Till exempel: Utökad nivå" />
+              <input
+                value={l.name}
+                onChange={(e) => setLevel(i, { name: e.target.value })}
+                className={cn(inputClass, "h-10")}
+                placeholder="Till exempel: Utökad nivå"
+              />
             </Field>
             <Field label="Totalt, netto" hint="Inklusive nivåerna under.">
               <div className="relative">
@@ -300,7 +347,12 @@ function FundingStep(p: StepProps) {
               </div>
             </Field>
             <Field label="Vad tillkommer?" className="sm:col-span-2">
-              <input value={l.description} onChange={(e) => setLevel(i, { description: e.target.value })} className={cn(inputClass, "h-10")} placeholder="Till exempel: Basketkorgar och sittplatser" />
+              <input
+                value={l.description}
+                onChange={(e) => setLevel(i, { description: e.target.value })}
+                className={cn(inputClass, "h-10")}
+                placeholder="Till exempel: Basketkorgar och sittplatser"
+              />
             </Field>
           </div>
         </div>
@@ -336,7 +388,12 @@ function FundingStep(p: StepProps) {
             </label>
           ))}
         </fieldset>
-        <Field label="Om ni får in mer än högsta nivån" hint="Valfritt. Ni kan också lägga till fler nivåer under insamlingen." error={errors.surplusPlan} className="sm:col-span-2">
+        <Field
+          label="Om ni får in mer än högsta nivån"
+          hint="Valfritt. Ni kan också lägga till fler nivåer under insamlingen."
+          error={errors.surplusPlan}
+          className="sm:col-span-2"
+        >
           <Area k="surplusPlan" {...p} rows={2} />
         </Field>
       </div>
@@ -369,7 +426,8 @@ function PlanStep(p: StepProps) {
         </span>
       </label>
       <div className="rounded-md bg-sand-50 p-4 text-sm text-ink-muted">
-        Sponsornivåer, budgetfördelning och mätpunkter för samhällsnyttan föreslås utifrån Avtrycks mallar för kategorin. Ni kan justera dem tillsammans med Avtryck under granskningen.
+        Sponsornivåer, budgetfördelning och mätpunkter för samhällsnyttan föreslås utifrån Avtrycks mallar för kategorin. Ni kan justera dem tillsammans med
+        Avtryck under granskningen.
       </div>
     </div>
   );
