@@ -19,7 +19,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
-import { investorMetrics, projectById, projectSummary } from "@/data/selectors";
+import { ILLUSTRATIVE_REPEAT_RATE, investorMetrics, projectById, projectSummary } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { formatSek, formatSekCompact, platformFee } from "@/domain/money";
 
@@ -165,7 +165,7 @@ export function BehindTheScenes() {
           </div>
           <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-4">
             <Stat value={stats.backingCompanies} label="Backande företag" />
-            <Stat value={stats.partnerships} label="Partnerskap" />
+            <Stat value={pct(ILLUSTRATIVE_REPEAT_RATE)} label="Företag som backat mer än ett projekt" hint="Exempelvärde" />
             <Stat value={stats.sponsorsPerFunded.toLocaleString("sv-SE", { maximumFractionDigits: 1 })} label="Företag per finansierat projekt" />
             <Stat value={stats.updates} label="Uppdateringar till partners" />
           </div>

@@ -276,6 +276,12 @@ export function companyInsights(d: Dataset, companyId: string, now: string) {
 /**
  * Nyckeltal för investerarvyn, framräknade ur demodatan. Inga prognoser: bara det som har hänt i datan.
  */
+/**
+ * Andel företag som backat mer än ett projekt. Exempelvärde: demons seedade
+ * företag backar många projekt var, så ett uträknat värde blir orealistiskt (100 %).
+ */
+export const ILLUSTRATIVE_REPEAT_RATE = 0.23;
+
 export function investorMetrics(d: Dataset, now: string) {
   const biz = businessStats(d, now);
   const snaps = publishedProjects(d).map((p) => ({ p, s: fundingSnapshot(p, d.transactions, now) }));
