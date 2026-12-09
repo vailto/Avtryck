@@ -94,9 +94,9 @@ export function ForCompanies() {
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/material/plakett.webp"
-            alt="Plakett vid en fotbollsplan: initiativet har förverkligats med hjälp av Avtryck och Nordvik Fastigheter"
-            className="aspect-[16/10] w-full rounded-lg object-cover"
+            src="/images/foto/foretag.webp"
+            alt="Två företagsrepresentanter vid plaketten intill en fotbollsplan som deras företag har varit med och finansierat"
+            className="aspect-[16/10] w-full rounded-xl object-cover"
           />
         </Container>
       </section>

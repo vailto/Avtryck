@@ -29,6 +29,7 @@ export interface ProjectDef {
   organizationId: string;
   projectLead: string;
   image: ProjectImage;
+  gallery?: { src: string; alt: string }[];
   netKr: number;
   opensAt: string;
   closesAt: string;
@@ -70,7 +71,7 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Göteborg", "Backa, Hisingen", VG, 57.7551, 11.9853),
     organizationId: "o-kvarnbacken",
     projectLead: "Sara Lindqvist",
-    image: { src: "/images/projekt/fotbollsplan.webp", alt: "Barn som spelar fotboll på en konstgräsplan i kvällsljus", tone: "grass" },
+    image: { src: "/images/foto/aktivitetspark.webp", alt: "Kvällsbelyst konstgräsplan mellan bostadshus där unga spelar fotboll", tone: "grass" },
     netKr: 1_200_000,
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
@@ -95,7 +96,7 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Mölndal", "Krokslätt", VG, 57.6716, 12.0042),
     organizationId: "o-molndal-lek",
     projectLead: "Emma Nilsson",
-    image: { alt: "Tillgänglighetsanpassad lekplats med ramper och gungor", tone: "sand" },
+    image: { src: "/images/foto/lekplats.webp", alt: "Barn leker på en lekplats med klätterborg och rutschkana medan föräldrar sitter på en bänk", tone: "sand" },
     netKr: 850_000,
     opensAt: "2024-09-01",
     closesAt: "2024-12-15",
@@ -114,7 +115,11 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Göteborg", "Delsjön", VG, 57.6886, 12.0436),
     organizationId: "o-stadsodlare",
     projectLead: "Johan Berg",
-    image: { src: "/images/projekt/utegym.webp", alt: "Utegym i skogsmiljö vid ett motionsspår", tone: "forest" },
+    image: { src: "/images/foto/utegym.webp", alt: "Två personer tränar på ett utegym med svarta stänger i en park", tone: "forest" },
+    gallery: [
+      { src: "/images/foto/bygge.webp", alt: "Ideella och hantverkare bygger trädäck under bygget" },
+      { src: "/images/foto/invigning.webp", alt: "Bandklippning vid invigningen med barn, föräldrar och sponsorer" },
+    ],
     netKr: 420_000,
     opensAt: "2024-03-01",
     closesAt: "2024-05-31",
@@ -133,7 +138,7 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Göteborg", "Angered", VG, 57.7963, 12.0496),
     organizationId: "o-angered-skate",
     projectLead: "Daniel Haddad",
-    image: { alt: "Skatepark i betong med unga åkare", tone: "stone" },
+    image: { src: "/images/foto/skatepark.webp", alt: "Unga åker skateboard i en skatepark i betong", tone: "stone" },
     netKr: 1_100_000,
     opensAt: "2024-10-01",
     closesAt: "2025-02-28",

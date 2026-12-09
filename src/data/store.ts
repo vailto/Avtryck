@@ -90,7 +90,7 @@ function applyPatch(d: Dataset, p: Patch): Dataset {
 }
 
 const STORAGE_KEY = "avtryck-demo";
-const STORAGE_VERSION = 4;
+const STORAGE_VERSION = 5;
 
 function need<T>(x: T | undefined): T {
   if (x === undefined) throw new Error("Posten hittades inte");

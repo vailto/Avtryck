@@ -30,4 +30,4 @@ Komponenterna är skrivna i shadcn/ui-stil (cva + Tailwind) direkt i repot, efte
 
 ## Bilder
 
-Riktiga foton saknas än. `ProjectVisual` ritar en lugn platshållare i projektets färgton med bildbeskrivningen som alt-text. När licensierade foton finns sätts `image.src`.
+PO:s foton ligger i `public/images/foto/` (startsida, företag vid plaketten, aktivitetspark, lekplats, utegym, skatepark, bygge, invigning). De används i startsidans hero, på `/for-foretag` och som projektbilder; utegymmet har bygget och invigningen som galleri (`gallery`). Projekt utan foto visar en illustration eller `ProjectVisual`, en lugn platshållare i projektets färgton med bildbeskrivningen som alt-text. Samma foto används inte för två projekt.

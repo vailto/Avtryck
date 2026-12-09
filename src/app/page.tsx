@@ -75,7 +75,7 @@ export default function HomePage() {
       <section className="relative isolate overflow-hidden bg-forest-900 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/material/film.webp"
+          src="/images/foto/startsida.webp"
           alt=""
           className="absolute inset-0 -z-10 size-full object-cover object-[70%_30%] opacity-90"
         />
