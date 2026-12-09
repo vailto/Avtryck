@@ -157,6 +157,8 @@ export interface Project {
   organizationId: string;
   projectLead: string;
   image: ProjectImage;
+  /** Fler bilder till galleriet på projektsidan. Visas som miniatyrer under huvudbilden. */
+  gallery?: { src: string; alt: string }[];
   reviewStatus: ReviewStatus;
   executionStatus: ExecutionStatus;
   campaignOpensAt: IsoDate;

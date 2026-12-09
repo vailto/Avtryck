@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2, MapPin, Share2, ShieldCheck, Sprout, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { CaseStats, CaseTimeline, FundingCurve, PromiseTable, Voices } from "@/components/cases/case-parts";
@@ -16,17 +16,17 @@ import { TierMark } from "@/components/ui/tier-mark";
 import { categoryName, companyPath, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { caseStory } from "@/data/cases";
-import { budgetBreakdown, tierUsage } from "@/domain/funding";
+import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
-import { formatSek, formatSekCompact } from "@/domain/money";
+import { formatPercent, formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel } from "@/domain/status";
-import type { SponsorshipTier } from "@/domain/types";
+import type { Project, SponsorshipTier } from "@/domain/types";
 import { formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 function Block({ id, title, children, className }: { id?: string; title: string; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={cn("flex scroll-mt-24 flex-col gap-5 border-t border-line pt-8", className)}>
+    <section id={id} className={cn("flex scroll-mt-32 flex-col gap-5 border-t border-line pt-8", className)}>
       <h2 className="text-xl tracking-tight">{title}</h2>
       {children}
     </section>
@@ -74,32 +74,76 @@ export function ProjectDetail({ slug }: { slug: string }) {
             Förhandsvisning. Projektet är inte publicerat och syns inte för företagen förrän Avtryck har godkänt det.
           </p>
         )}
-        <header className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {!preview && (
-              <Badge tone="forest">
-                <ShieldCheck className="size-3.5" aria-hidden /> Granskat av Avtryck
+        <header className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+          <Gallery project={project} />
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-wrap items-center gap-2">
+              {!preview && (
+                <Badge tone="forest">
+                  <ShieldCheck className="size-3.5" aria-hidden /> Granskat av Avtryck
+                </Badge>
+              )}
+              <Badge tone={completed || funding.status === "goal_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
+                {completed ? "Genomfört" : fundingStatusLabel[funding.status]}
               </Badge>
-            )}
-            <Badge tone={completed || funding.status === "goal_reached" ? "positive" : funding.status === "closed_unfunded" ? "critical" : "neutral"}>
-              {completed ? "Genomfört" : fundingStatusLabel[funding.status]}
-            </Badge>
-            {project.executionStatus !== "not_started" && !completed && <Badge tone="outline">{executionStatusLabel[project.executionStatus]}</Badge>}
+              {project.executionStatus !== "not_started" && !completed && <Badge tone="outline">{executionStatusLabel[project.executionStatus]}</Badge>}
+            </div>
+            <h1 className="text-4xl leading-tight text-balance md:text-[2.75rem]">{project.name}</h1>
+            <p className="text-lg leading-relaxed text-ink-muted">{project.shortDescription}</p>
+            <ul className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              <Fact icon={<MapPin aria-hidden />}>
+                {project.location.area}, {project.location.municipality}
+              </Fact>
+              {organization && (
+                <Fact icon={<Users aria-hidden />}>
+                  <Link href={organizationPath(organization.id)} className="underline-offset-4 hover:underline">
+                    {organization.name}
+                  </Link>
+                </Fact>
+              )}
+              <Fact icon={<Tag aria-hidden />}>{categoryName(dataset, project.categoryId)}</Fact>
+              {metrics[0] && (
+                <Fact icon={<Sprout aria-hidden />}>
+                  {formatNumber(metrics[0].value)} {metrics[0].metric.unit} {metrics[0].kind === "expected" ? "väntas" : ""}
+                </Fact>
+              )}
+            </ul>
+            <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">{formatPercent(funding.ratioToTop)} finansierat</span>
+                <span className="tabular text-ink-muted">
+                  <span className="font-semibold text-ink">{formatSek(funding.committedOre)}</span> av {formatSek(fundingTargets(project).top.grossOre)}
+                </span>
+              </div>
+              <FundingBar project={project} funding={funding} variant="compact" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {funding.isOpenForSponsoring && !ownSponsorship && (
+                <ButtonLink href="#nivaer" size="lg">
+                  Stöd projektet
+                </ButtonLink>
+              )}
+              <ShareButton />
+            </div>
           </div>
-          <h1 className="max-w-4xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">{project.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-muted">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="size-4" aria-hidden /> {project.location.area}, {project.location.municipality}
-            </span>
-            {organization && (
-              <Link href={organizationPath(organization.id)} className="underline-offset-4 hover:text-ink hover:underline">
-                {organization.name}
-              </Link>
-            )}
-            <span>{categoryName(dataset, project.categoryId)}</span>
-          </p>
         </header>
-        <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[16/9] w-full rounded-lg md:aspect-[21/9]" />
+        <nav aria-label="Avsnitt" className="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur">
+          <ul className="flex gap-6 text-sm whitespace-nowrap">
+            {[
+              ["#om", "Om projektet"],
+              [story ? "#resultat" : "#samhallsnytta", "Samhällsnytta"],
+              ["#finansieringsnivaer", "Finansiering"],
+              ["#sponsorer", "Sponsorer"],
+              [story ? "#berattelsen" : "#uppdateringar", "Uppdateringar"],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <a href={href} className="block border-b-2 border-transparent py-3 font-medium text-ink-muted hover:border-forest-800 hover:text-ink">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </Container>
 
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -134,10 +178,9 @@ export function ProjectDetail({ slug }: { slug: string }) {
               )}
             </>
           )}
-          <section className={cn("flex flex-col gap-4", story && "border-t border-line pt-8")}>
+          <section id="om" className={cn("flex scroll-mt-32 flex-col gap-4", story && "border-t border-line pt-8")}>
             {story && <h2 className="text-xl tracking-tight">Om projektet</h2>}
-            <p className="text-xl leading-relaxed">{project.shortDescription}</p>
-            <p className="leading-relaxed text-ink-muted">{project.description}</p>
+                        <p className="leading-relaxed text-ink-muted">{project.description}</p>
             <div className="grid gap-6 pt-2 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <h3 className="eyebrow">Behovet</h3>
@@ -258,7 +301,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           )}
 
           {!story && (
-            <Block title="Uppdateringar och tidslinje">
+            <Block id="uppdateringar" title="Uppdateringar och tidslinje">
               <ol className="relative flex flex-col gap-6 border-l border-line pl-6">
                 {events.slice(0, 10).map((e) => (
                   <li key={e.id} className="relative flex flex-col gap-1">
@@ -340,7 +383,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           </div>
 
           {sponsors.length > 0 && (
-            <div className="flex flex-col gap-3">
+            <div id="sponsorer" className="flex scroll-mt-32 flex-col gap-3">
               <h2 className="eyebrow">Samhällspartners</h2>
               <ul className="flex flex-col divide-y divide-line">
                 {(showAllSponsors ? sponsors : sponsors.slice(0, 6)).map((s) => (
@@ -368,5 +411,63 @@ export function ProjectDetail({ slug }: { slug: string }) {
 
       <SponsorDialog project={project} tier={selectedTier} onClose={() => setSelectedTier(null)} />
     </div>
+  );
+}
+
+function Fact({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-forest-50 text-forest-800 [&_svg]:size-4">{icon}</span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
+/** Huvudbild med miniatyrer. Utan extra bilder visas bara huvudbilden. */
+function Gallery({ project }: { project: Project }) {
+  const images = project.image.src ? [{ src: project.image.src, alt: project.image.alt }, ...(project.gallery ?? [])] : [];
+  const [index, setIndex] = useState(0);
+  if (images.length === 0) {
+    return <ProjectVisual image={project.image} categoryId={project.categoryId} className="aspect-[3/2] w-full rounded-xl" />;
+  }
+  const current = images[Math.min(index, images.length - 1)];
+  return (
+    <div className="flex flex-col gap-3">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={current.src} alt={current.alt} className="aspect-[3/2] w-full rounded-xl object-cover" />
+      {images.length > 1 && (
+        <div className="grid grid-cols-4 gap-3">
+          {images.slice(0, 4).map((img, i) => (
+            <button
+              key={img.src + i}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`Visa bild ${i + 1}`}
+              className={cn("overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-canvas", i === index ? "ring-forest-800" : "ring-transparent")}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img.src} alt="" className="aspect-[4/3] w-full object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ShareButton() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="secondary"
+      size="lg"
+      onClick={() => {
+        void navigator.clipboard?.writeText(window.location.href);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2500);
+      }}
+    >
+      {copied ? <Check aria-hidden /> : <Share2 aria-hidden />} {copied ? "Länken kopierad" : "Dela projektet"}
+    </Button>
   );
 }
