@@ -139,7 +139,12 @@ export function BehindTheScenes() {
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <Stat size="lg" value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
             <Stat size="lg" value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det, 5 %" />
-            <Stat size="lg" value={pct(stats.successRate)} label="Insamlingar som nådde grundnivån" hint={`${stats.fundedCount} av ${stats.closedCount} avslutade`} />
+            <Stat
+              size="lg"
+              value={pct(stats.successRate)}
+              label="Insamlingar som nådde grundnivån"
+              hint={`${stats.fundedCount} av ${stats.closedCount} avslutade`}
+            />
             <Stat size="lg" value={stats.completedProjects} label="Genomförda projekt" />
           </div>
           <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-4">
@@ -342,19 +347,18 @@ export function BehindTheScenes() {
           <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Var med och bygg Avtryck</span>
           <h2 className="max-w-2xl text-3xl leading-tight text-balance md:text-4xl">Vill du vara med och bygga Avtryck?</h2>
           <p className="max-w-2xl text-lg leading-relaxed text-white/85">
-            Jag söker dig som vill investera, vara med och utveckla plattformen eller ta en aktiv roll i att få med de första föreningarna och
-            företagen.
+            Jag söker någon som vill vara med och bygga Avtryck, antingen med kapital eller genom att få med de första föreningarna och företagen. Låter det
+            intressant? Svara gärna där jag skickade länken, så tar vi ett snack.
           </p>
           <div className="flex flex-wrap gap-3">
-            <span className="flex flex-col gap-1.5">
+            {brand.contact.href && (
               <a
                 href={brand.contact.href}
                 className="inline-flex h-12 items-center gap-2 rounded-lg bg-leaf px-6 text-base font-semibold text-white hover:bg-leaf-600"
               >
                 <MessageCircle className="size-5" aria-hidden /> {brand.contact.label}
               </a>
-              {brand.contact.placeholder && <span className="text-xs text-white/60">Platshållare: kontaktuppgiften är inte ifylld än.</span>}
-            </span>
+            )}
             <Button
               variant="inverted"
               size="lg"

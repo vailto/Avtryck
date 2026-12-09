@@ -13,12 +13,10 @@ export const brand = {
   logoSrcInverted: "/brand/avtryck-logo-white.svg",
   /**
    * Kontaktvägen i slutet av rundturen och på Bakom kulisserna. Fyll i innan demon delas, t.ex.
-   * "mailto:namn@exempel.se" eller en länk till en bokningssida. Tomt = knappen visas inaktiv med en notis.
+   * "mailto:namn@exempel.se" eller en länk till en bokningssida. Tomt = ingen kontaktknapp visas.
    */
   contact: {
     label: "Ta ett första samtal med Martin",
-    href: "mailto:kontakt@example.com?subject=Avtryck",
-    /** Sant så länge adressen är en platshållare. Då visas en tydlig märkning under knappen. */
-    placeholder: true,
+    href: "" as string,
   },
 } as const;
