@@ -223,9 +223,14 @@ export default function HomePage() {
                 ))}
               </ul>
             </div>
-            <ButtonLink href={`/projekt/${showcase.slug}`} variant="secondary" className="self-start">
-              Läs hela berättelsen <ArrowRight />
-            </ButtonLink>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink href={`/projekt/${showcase.slug}#resultat`} variant="secondary">
+                Läs hela berättelsen <ArrowRight />
+              </ButtonLink>
+              <ButtonLink href="/referenscase" variant="ghost">
+                Fler referenscase <ArrowRight />
+              </ButtonLink>
+            </div>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-3">

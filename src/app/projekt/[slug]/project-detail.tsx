@@ -3,6 +3,7 @@
 import { ArrowLeft, CheckCircle2, MapPin, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { CaseStats, CaseTimeline, FundingCurve, PromiseTable, Voices } from "@/components/cases/case-parts";
 import { Container } from "@/components/layout/container";
 import { FundingBar, FundingLevels } from "@/components/project/funding-bar";
 import { ProjectVisual } from "@/components/project/project-visual";
@@ -14,6 +15,7 @@ import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
 import { categoryName, companyPath, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
+import { caseStory } from "@/data/cases";
 import { budgetBreakdown, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
 import { formatSek, formatSekCompact } from "@/domain/money";
@@ -57,6 +59,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const metrics = currentMetricValues(project, dataset.measurements);
   const events = projectEvents(dataset, project.id).slice().reverse();
   const completed = Boolean(project.completedAt);
+  const story = completed ? caseStory(dataset, project.id) : null;
   const tierOf = (id: string) => project.tiers.find((t) => t.id === id)!;
   const ownSponsorship = persona.role === "company" ? sponsors.find((s) => s.companyId === persona.companyId) : undefined;
 
@@ -101,7 +104,38 @@ export function ProjectDetail({ slug }: { slug: string }) {
 
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-10">
-          <section className="flex flex-col gap-4">
+          {story && (
+            <>
+              <section className="flex flex-col gap-6 rounded-lg bg-forest-900 p-8 text-white md:p-10">
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium tracking-[0.18em] text-forest-300 uppercase">
+                    Referenscase · Genomfört {formatDate(project.completedAt!)}
+                  </span>
+                  <h2 className="max-w-2xl text-3xl leading-tight font-medium text-balance">{story.headline}</h2>
+                </div>
+                <CaseStats story={story} compact className="border-t border-white/15 pt-6 [&_dt]:text-white/70" />
+              </section>
+              <Block id="resultat" title="Resultat mot löfte">
+                <p className="text-sm text-ink-muted">
+                  Det {story.organization.name} lovade i ansökan, jämfört med det som rapporterats och mätts efter invigningen.
+                </p>
+                <PromiseTable story={story} />
+              </Block>
+              <Block id="insamlingen" title="Insamlingen">
+                <FundingCurve story={story} />
+              </Block>
+              <Block id="berattelsen" title="Från idé till invigning">
+                <CaseTimeline story={story} />
+              </Block>
+              {story.voices.length > 0 && (
+                <Block id="roster" title="Röster om projektet">
+                  <Voices story={story} />
+                </Block>
+              )}
+            </>
+          )}
+          <section className={cn("flex flex-col gap-4", story && "border-t border-line pt-8")}>
+            {story && <h2 className="text-xl font-semibold tracking-tight">Om projektet</h2>}
             <p className="text-xl leading-relaxed">{project.shortDescription}</p>
             <p className="leading-relaxed text-ink-muted">{project.description}</p>
             <div className="grid gap-6 pt-2 sm:grid-cols-2">
@@ -125,23 +159,25 @@ export function ProjectDetail({ slug }: { slug: string }) {
             )}
           </Block>
 
-          <Block id="samhallsnytta" title={completed ? "Samhällsnytta, resultat" : "Förväntad samhällsnytta"}>
-            <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
-              {metrics.map((m) => (
-                <div key={m.metric.id} className="flex flex-col gap-1 bg-surface p-5 sm:[&:last-child:nth-child(odd)]:col-span-2">
-                  <span className="tabular text-2xl font-semibold tracking-tight">
-                    {formatNumber(m.value)} <span className="text-base font-normal text-ink-muted">{m.metric.unit}</span>
-                  </span>
-                  <span className="text-sm text-ink-muted">{m.metric.label}</span>
-                  <span className="text-xs text-ink-subtle">{measurementKindLabel[m.kind]}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs leading-relaxed text-ink-subtle">
-              Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av initiativtagaren, uppmätta värden bygger på räkning eller mätning.
-              Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
-            </p>
-          </Block>
+          {!story && (
+            <Block id="samhallsnytta" title="Förväntad samhällsnytta">
+              <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+                {metrics.map((m) => (
+                  <div key={m.metric.id} className="flex flex-col gap-1 bg-surface p-5 sm:[&:last-child:nth-child(odd)]:col-span-2">
+                    <span className="tabular text-2xl font-semibold tracking-tight">
+                      {formatNumber(m.value)} <span className="text-base font-normal text-ink-muted">{m.metric.unit}</span>
+                    </span>
+                    <span className="text-sm text-ink-muted">{m.metric.label}</span>
+                    <span className="text-xs text-ink-subtle">{measurementKindLabel[m.kind]}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs leading-relaxed text-ink-subtle">
+                Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av initiativtagaren, uppmätta värden bygger på räkning eller mätning.
+                Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
+              </p>
+            </Block>
+          )}
 
           {!completed && (
             <Block id="nivaer" title="Sponsringsnivåer">
@@ -167,11 +203,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   );
                 })}
               </ul>
-              {ownSponsorship && (
-                <p className="text-sm text-forest-700">
-                  Ni backar redan projektet som {tierOf(ownSponsorship.tierId).name}.
-                </p>
-              )}
+              {ownSponsorship && <p className="text-sm text-forest-700">Ni backar redan projektet som {tierOf(ownSponsorship.tierId).name}.</p>}
             </Block>
           )}
 
@@ -202,48 +234,64 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </table>
           </Block>
 
-          <Block title="Tidsplan">
-            {project.milestones.length > 0 ? (
-              <ol className="flex flex-col gap-3 text-sm">
-                {project.milestones.map((m) => (
-                  <li key={m.id} className="flex items-center justify-between gap-4">
-                    <span className="flex items-center gap-2.5">
-                      <CheckCircle2 className={cn("size-4", m.completedDate ? "text-forest-500" : "text-line-strong")} aria-hidden />
-                      {m.title}
-                    </span>
-                    <span className="tabular text-ink-muted">{formatDate(m.completedDate ?? m.plannedDate)}</span>
+          {!story && (
+            <Block title="Tidsplan">
+              {project.milestones.length > 0 ? (
+                <ol className="flex flex-col gap-3 text-sm">
+                  {project.milestones.map((m) => (
+                    <li key={m.id} className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-2.5">
+                        <CheckCircle2 className={cn("size-4", m.completedDate ? "text-forest-500" : "text-line-strong")} aria-hidden />
+                        {m.title}
+                      </span>
+                      <span className="tabular text-ink-muted">{formatDate(m.completedDate ?? m.plannedDate)}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="text-sm text-ink-muted">
+                  Insamlingen pågår {formatDate(project.campaignOpensAt)} till {formatDate(project.campaignClosesAt)}. Byggstart planeras när målet är nått och
+                  insamlingen avslutad.
+                </p>
+              )}
+            </Block>
+          )}
+
+          {!story && (
+            <Block title="Uppdateringar och tidslinje">
+              <ol className="relative flex flex-col gap-6 border-l border-line pl-6">
+                {events.slice(0, 10).map((e) => (
+                  <li key={e.id} className="relative flex flex-col gap-1">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute top-1.5 -left-[29px] size-2.5 rounded-full border-2 border-canvas",
+                        e.type === "update" ? "bg-forest-700" : "bg-line-strong",
+                      )}
+                    />
+                    <span className="text-xs text-ink-subtle">{formatDate(e.at)}</span>
+                    <span className={cn("text-sm", e.type === "update" && "font-medium")}>{e.title}</span>
+                    {e.body && <p className="text-sm leading-relaxed text-ink-muted">{e.body}</p>}
                   </li>
                 ))}
               </ol>
-            ) : (
-              <p className="text-sm text-ink-muted">
-                Insamlingen pågår {formatDate(project.campaignOpensAt)} till {formatDate(project.campaignClosesAt)}. Byggstart planeras när målet är nått och insamlingen avslutad.
-              </p>
-            )}
-          </Block>
-
-          <Block title="Uppdateringar och tidslinje">
-            <ol className="relative flex flex-col gap-6 border-l border-line pl-6">
-              {events.slice(0, 10).map((e) => (
-                <li key={e.id} className="relative flex flex-col gap-1">
-                  <span aria-hidden className={cn("absolute top-1.5 -left-[29px] size-2.5 rounded-full border-2 border-canvas", e.type === "update" ? "bg-forest-700" : "bg-line-strong")} />
-                  <span className="text-xs text-ink-subtle">{formatDate(e.at)}</span>
-                  <span className={cn("text-sm", e.type === "update" && "font-medium")}>{e.title}</span>
-                  {e.body && <p className="text-sm leading-relaxed text-ink-muted">{e.body}</p>}
-                </li>
-              ))}
-            </ol>
-          </Block>
+            </Block>
+          )}
 
           <Block title="Vad Avtryck har granskat">
             <div className="grid gap-6 text-sm sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <h3 className="font-medium">Granskat av Avtryck</h3>
-                <p className="leading-relaxed text-ink-muted">Initiativtagarens identitet, projektansvarig, budgetens rimlighet, finansieringsnivåer, plan för underhåll och uppföljning samt att motprestationerna går att leverera.</p>
+                <p className="leading-relaxed text-ink-muted">
+                  Initiativtagarens identitet, projektansvarig, budgetens rimlighet, finansieringsnivåer, plan för underhåll och uppföljning samt att
+                  motprestationerna går att leverera.
+                </p>
               </div>
               <div className="flex flex-col gap-2">
                 <h3 className="font-medium">Initiativtagarens ansvar</h3>
-                <p className="leading-relaxed text-ink-muted">Genomförandet, nödvändiga tillstånd, markägarens godkännande, försäkringar och att rapporterade uppgifter är korrekta.</p>
+                <p className="leading-relaxed text-ink-muted">
+                  Genomförandet, nödvändiga tillstånd, markägarens godkännande, försäkringar och att rapporterade uppgifter är korrekta.
+                </p>
               </div>
             </div>
           </Block>
@@ -269,13 +317,16 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <p className="text-xs leading-relaxed text-ink-muted">
                 {funding.status === "goal_reached" ? (
                   <>
-                    <span className="font-medium text-ink">Grundnivån är nådd.</span> Projektet blir av. Allt som kommer in till och med {formatDate(project.campaignClosesAt)} tar
-                    projektet till nästa nivå.
+                    <span className="font-medium text-ink">Grundnivån är nådd.</span> Projektet blir av. Allt som kommer in till och med{" "}
+                    {formatDate(project.campaignClosesAt)} tar projektet till nästa nivå.
                   </>
                 ) : (
                   <>
-                    <span className="font-medium text-ink">Allt eller inget.</span> Projektet genomförs bara om grundnivån nås senast {formatDate(project.campaignClosesAt)}. Annars
-                    {project.underfundingPolicy === "refund" ? " betalas inget ut och ingen faktureras." : " går pengarna tillbaka till företagens samhällsbudget."}
+                    <span className="font-medium text-ink">Allt eller inget.</span> Projektet genomförs bara om grundnivån nås senast{" "}
+                    {formatDate(project.campaignClosesAt)}. Annars
+                    {project.underfundingPolicy === "refund"
+                      ? " betalas inget ut och ingen faktureras."
+                      : " går pengarna tillbaka till företagens samhällsbudget."}
                   </>
                 )}
               </p>

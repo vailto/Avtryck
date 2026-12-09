@@ -168,9 +168,14 @@ export function ForCompanies() {
             <Stat size="lg" value={nordvik.completed} label="Genomförda" />
             <Stat size="lg" value={nordvik.municipalities} label="Kommuner" />
           </div>
-          <Button className="self-start" onClick={showDashboard}>
-            Öppna översikten <ArrowRight />
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={showDashboard}>
+              Öppna översikten <ArrowRight />
+            </Button>
+            <ButtonLink href="/referenscase" variant="secondary">
+              Se referenscase <ArrowRight />
+            </ButtonLink>
+          </div>
         </section>
       </Container>
     </div>
