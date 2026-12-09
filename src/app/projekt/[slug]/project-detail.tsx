@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CaseStats, CaseTimeline, FundingCurve, PromiseTable, Voices } from "@/components/cases/case-parts";
 import { Container } from "@/components/layout/container";
-import { FundingBar, FundingLevels } from "@/components/project/funding-bar";
+import { FundingBar, FundingLevels, GoalFundingBar } from "@/components/project/funding-bar";
 import { ProjectVisual } from "@/components/project/project-visual";
 import { SponsorDialog } from "@/components/sponsor/sponsor-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -13,14 +13,15 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
+import { BeforeAfter } from "@/components/project/before-after";
 import { NordvikDealCard } from "@/components/project/nordvik-deal";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, companyPath, nordvikDeal, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { caseStory } from "@/data/cases";
-import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
+import { budgetBreakdown, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
-import { formatPercent, formatSek, formatSekCompact } from "@/domain/money";
+import { formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel } from "@/domain/status";
 import type { Project, SponsorshipTier } from "@/domain/types";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -79,7 +80,11 @@ export function ProjectDetail({ slug }: { slug: string }) {
           </p>
         )}
         <header className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-          <Gallery project={project} />
+          {project.beforeAfter ? (
+            <BeforeAfter pair={project.beforeAfter} initial={project.completedAt ? "after" : "before"} />
+          ) : (
+            <Gallery project={project} />
+          )}
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-2">
               {!preview && (
@@ -112,14 +117,19 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </Fact>
               )}
             </ul>
-            <div data-tour="finansiering" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-              <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">{formatPercent(funding.ratioToTop)} finansierat</span>
-                <span className="tabular text-ink-muted">
-                  <span className="font-semibold text-ink">{formatSek(funding.committedOre)}</span> av {formatSek(fundingTargets(project).top.grossOre)}
-                </span>
-              </div>
-              <FundingBar project={project} funding={funding} variant="compact" />
+            <div data-tour="finansiering" className="rounded-lg border border-line bg-surface p-5">
+              {project.beforeAfter ? (
+                <GoalFundingBar
+                  project={project}
+                  funding={funding}
+                  goalLabel="Här kan planen byggas"
+                  topLabel="Med utbyggnad"
+                  reachedText={completed ? "Planen är byggd" : "Nu kan planen byggas"}
+                  showFee
+                />
+              ) : (
+                <GoalFundingBar project={project} funding={funding} />
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
               {funding.isOpenForSponsoring && !ownSponsorship && (

@@ -30,6 +30,7 @@ export interface ProjectDef {
   projectLead: string;
   image: ProjectImage;
   gallery?: { src: string; alt: string }[];
+  beforeAfter?: { before: { src: string; alt: string }; after: { src: string; alt: string } };
   netKr: number;
   opensAt: string;
   closesAt: string;
@@ -72,6 +73,10 @@ export const projectDefs: ProjectDef[] = [
     organizationId: "o-kvarnbacken",
     projectLead: "Sara Lindqvist",
     image: { src: "/images/foto/aktivitetspark.webp", alt: "Kvällsbelyst konstgräsplan mellan bostadshus där unga spelar fotboll", tone: "grass" },
+    beforeAfter: {
+      before: { src: "/images/foto/backa-fore.webp", alt: "Sliten grusplan med ett ensamt mål mellan bostadshus i Backa, före bygget" },
+      after: { src: "/images/foto/backa-efter.webp", alt: "Samma plats efter invigningen: en ny konstgräsplan med staket där barn och unga spelar fotboll" },
+    },
     netKr: 1_200_000,
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",

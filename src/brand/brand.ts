@@ -17,6 +17,8 @@ export const brand = {
    */
   contact: {
     label: "Ta ett första samtal med Martin",
-    href: "",
+    href: "mailto:kontakt@example.com?subject=Avtryck",
+    /** Sant så länge adressen är en platshållare. Då visas en tydlig märkning under knappen. */
+    placeholder: true,
   },
 } as const;

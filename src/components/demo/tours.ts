@@ -97,12 +97,12 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Nordvik backar projektet",
-          text: "Nordvik Fastigheter funderar på att gå in som Main Partner. Se vad som händer med insamlingen när de gör det.",
+          text: "Nordvik Fastigheter funderar på att gå in som Main Partner. Håll ögonen på finansieringsstapeln när de gör det.",
           href: mainHref,
           persona: company,
           stage: "start",
           target: "finansiering",
-          targetDone: "affaren",
+          targetDone: "finansiering",
           action: { key: "nordvik", label: "Låt Nordvik backa projektet" },
         },
         {
@@ -120,6 +120,7 @@ export function tours(d: Dataset): Tour[] {
           persona: initiator,
           stage: "backed",
           target: "faser",
+          targetDone: "fore-efter",
           action: { key: "complete", label: "Spola fram till invigningen" },
         },
         {

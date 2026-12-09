@@ -122,6 +122,7 @@ export function generateDataset(): Dataset {
       projectLead: def.projectLead,
       image: def.image,
       gallery: def.gallery,
+      beforeAfter: def.beforeAfter,
       reviewStatus: sc.kind === "submitted" ? "submitted" : sc.kind === "changes_requested" ? "changes_requested" : "approved",
       executionStatus: "not_started",
       surplusPlan: def.surplusPlan,

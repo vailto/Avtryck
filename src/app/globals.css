@@ -107,7 +107,7 @@
   outline: 3px solid var(--color-leaf);
   outline-offset: 6px;
   border-radius: var(--radius-lg);
-  scroll-margin: 6rem;
+  scroll-margin: 5rem;
   animation: tour-pulse 1.6s ease-out 2;
 }
 @keyframes tour-pulse {

@@ -95,7 +95,7 @@ function applyPatch(d: Dataset, p: Patch): Dataset {
 }
 
 const STORAGE_KEY = "avtryck-demo";
-const STORAGE_VERSION = 5;
+const STORAGE_VERSION = 6;
 
 function need<T>(x: T | undefined): T {
   if (x === undefined) throw new Error("Posten hittades inte");
@@ -299,7 +299,7 @@ export const useDemo = create<DemoState>()(
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       migrate: () => initialState(),
-      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq, welcomed: s.welcomed, tourId: s.tourId, tourStep: s.tourStep }),
+      partialize: (s) => ({ dataset: s.dataset, persona: s.persona, today: s.today, seq: s.seq, welcomed: s.welcomed, tourId: s.tourId, tourStep: s.tourStep, guideOpen: s.guideOpen }),
     },
   ),
 );

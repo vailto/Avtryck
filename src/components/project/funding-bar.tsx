@@ -1,4 +1,7 @@
+"use client";
+
 import { Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { fundingTargets, type FundingSnapshot } from "@/domain/funding";
 import { formatPercent, formatSek } from "@/domain/money";
 import type { Project } from "@/domain/types";
@@ -101,6 +104,121 @@ export function FundingLevels({ project, funding }: { project: Project; funding:
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+/**
+ * Följer ett belopp och glider från föregående värde till det nya när det ändras, t.ex. när ett företag backar.
+ * Första visningen och omladdning visar slutläget direkt, liksom när besökaren valt minskad rörelse.
+ */
+function useAnimatedOre(target: number, { delayMs = 450, durationMs = 1600 } = {}) {
+  const [shown, setShown] = useState(target);
+  const prev = useRef(target);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = target;
+    if (from === target) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const timer = window.setTimeout(
+      () => {
+        if (reduce) return setShown(target);
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = Math.min(1, (now - start) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          setShown(Math.round(from + (target - from) * eased));
+          if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      reduce ? 0 : delayMs,
+    );
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+      setShown(target);
+    };
+  }, [target, delayMs, durationMs]);
+  return shown;
+}
+
+/**
+ * Projektsidans finansieringsstapel med utmärkt grundnivå och finansieringsmål. Fylls från föregående belopp
+ * till det nya när insamlingen ändras, och säger till när grundnivån är nådd.
+ */
+export function GoalFundingBar({
+  project,
+  funding,
+  goalLabel = "Grundnivå",
+  topLabel = "Finansieringsmål",
+  reachedText = "Grundnivån är nådd",
+  showFee = false,
+}: {
+  project: Project;
+  funding: FundingSnapshot;
+  goalLabel?: string;
+  topLabel?: string;
+  reachedText?: string;
+  /** Visa vad Avtrycks avgift blir om insamlingen stänger på nuvarande belopp. */
+  showFee?: boolean;
+}) {
+  const targets = fundingTargets(project);
+  const scale = targets.top.grossOre;
+  const shown = useAnimatedOre(funding.committedOre);
+  const pct = (ore: number) => Math.min(100, (ore / scale) * 100);
+  const reached = shown >= targets.goal.grossOre;
+  const goalPos = pct(targets.goal.grossOre);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="tabular rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">{formatPercent(shown / scale)} finansierat</span>
+        <span className="tabular text-ink-muted">
+          <span className="font-semibold text-ink">{formatSek(shown)}</span> av {formatSek(scale)}
+        </span>
+      </div>
+      <div className="relative pt-6 pb-6">
+        <span
+          className={cn(
+            "absolute top-0 flex -translate-x-full items-center gap-1 pr-1.5 text-[11px] font-semibold whitespace-nowrap",
+            reached ? "text-forest-800" : "text-ink",
+          )}
+          style={{ left: `${Math.max(goalPos, 30)}%` }}
+        >
+          {goalLabel}
+        </span>
+        <div
+          className="relative h-3 w-full overflow-hidden rounded-full bg-sand-200"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={scale}
+          aria-valuenow={Math.min(funding.committedOre, scale)}
+          aria-label="Andel av finansieringsmålet"
+        >
+          <div className={cn("h-full rounded-full", reached ? "bg-forest-800" : "bg-forest-500")} style={{ width: `${pct(shown)}%` }} />
+        </div>
+        <span aria-hidden className="absolute top-1 h-[26px] w-0.5 -translate-x-1/2 rounded bg-ink" style={{ left: `${goalPos}%` }} />
+        <span aria-hidden className="absolute top-5 right-0 h-[26px] w-0.5 rounded bg-ink-subtle" />
+        <span className="absolute right-0 bottom-0 pr-1.5 text-[11px] font-medium whitespace-nowrap text-ink-muted">{topLabel}</span>
+      </div>
+      {funding.committedOre >= targets.goal.grossOre && !reached ? (
+        // Stapeln fylls fortfarande: håll platsen så att sidan inte hoppar.
+        <div className="h-[52px]" aria-hidden />
+      ) : reached ? (
+        <div className="flex flex-col gap-1 rounded-md bg-forest-50 px-3 py-2 text-sm" role="status">
+          <span className="flex items-center gap-1.5 font-semibold text-forest-800">
+            <Check className="size-4" aria-hidden /> {reachedText}
+          </span>
+          {showFee && funding.isOpenForSponsoring && (
+            <span className="text-xs text-ink-muted">Om insamlingen stänger här blir Avtrycks projektavgift {formatSek(funding.feeOre)}.</span>
+          )}
+        </div>
+      ) : (
+        <p className="text-xs text-ink-muted">
+          {formatSek(funding.remainingToGoalOre)} kvar till grundnivån på {formatSek(targets.goal.grossOre)}. Allt eller inget.
+        </p>
+      )}
     </div>
   );
 }

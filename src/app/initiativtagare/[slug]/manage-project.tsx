@@ -3,6 +3,7 @@
 import { ArrowUpRight, Check, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { BeforeAfter } from "@/components/project/before-after";
 import { RequirePersona } from "@/components/demo/require-persona";
 import { Container } from "@/components/layout/container";
 import { FundingBar } from "@/components/project/funding-bar";
@@ -74,6 +75,9 @@ function Manage({ slug }: { slug: string }) {
           <PhaseStepper
             current={project.completedAt ? 4 : project.executionStatus !== "not_started" ? 2 : funding.isOpenForSponsoring ? 1 : 2}
           />
+          {project.completedAt && project.beforeAfter && (
+            <BeforeAfter pair={project.beforeAfter} initial="after" className="mt-4 max-w-3xl" />
+          )}
         </Container>
       </section>
 

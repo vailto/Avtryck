@@ -26,6 +26,8 @@ export function DemoPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   /** Steget vars händelse just spelades upp; då visas vad som ändrades. */
   const [justRan, setJustRan] = useState<number | null>(null);
+  /** Efter Nordviks bidrag väntar Nästa en stund, så att besökaren hinner se stapeln fyllas. */
+  const [holding, setHolding] = useState(false);
   const { dataset, persona, today, guideOpen, tourId, tourStep, setPersona, setGuideOpen, setTourId, setTourStep, ensureTourStage, reset } = useDemo();
 
   const tour = tours(dataset).find((t) => t.id === "pitch")!;
@@ -67,6 +69,10 @@ export function DemoPanel() {
     const res = ensureTourStage(current.action.key === "nordvik" ? "backed" : "completed");
     if (!res.ok) return flash(res.message);
     setJustRan(stepIndex);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setHolding(true);
+      window.setTimeout(() => setHolding(false), 2600);
+    }
   };
 
   /** Guide-knappen: startar kedjan från början, eller öppnar den där man är om den redan pågår. */
@@ -93,7 +99,7 @@ export function DemoPanel() {
       {guideOpen && (
         <section
           aria-label="Guide"
-          className="max-h-[46dvh] w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-soft sm:max-h-[calc(100dvh-6rem)] sm:w-[23rem]"
+          className="max-h-[46dvh] w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface p-5 text-sm text-ink shadow-soft sm:max-h-[50dvh] sm:w-[23rem]"
         >
           <header className="mb-3 flex items-center justify-between">
             <span className="eyebrow">Från idé till invigning</span>
@@ -125,7 +131,7 @@ export function DemoPanel() {
                   <ArrowLeft /> Föregående
                 </Button>
                 {primary && (
-                  <Button size="sm" className="h-auto min-h-8 min-w-0 flex-1 py-1.5 whitespace-normal" onClick={primary.onClick}>
+                  <Button size="sm" className="h-auto min-h-8 min-w-0 flex-1 py-1.5 whitespace-normal" disabled={holding} onClick={primary.onClick}>
                     {primary.label} {!pending && <ArrowRight />}
                   </Button>
                 )}
@@ -226,7 +232,8 @@ function NordvikChange() {
         Insamlat gick från <span className="tabular font-medium">{formatSek(deal.beforeOre)}</span> till{" "}
         <span className="tabular font-medium">{formatSek(deal.afterOre)}</span>. Grundnivån är passerad, så planen blir av.
       </span>
-      <span className="text-ink-muted">Hela affären, med Avtrycks avgift, visas nu på sidan.</span>
+      <span>Om insamlingen stänger här blir Avtrycks projektavgift {formatSek(deal.feeIfClosedOre)}.</span>
+      <span className="text-ink-muted">Hela affären finns under bilden på projektsidan.</span>
     </Changed>
   );
 }
@@ -237,24 +244,16 @@ function Invitation({ onRestart }: { onRestart: () => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-md bg-forest-900 p-4 text-white">
       <p className="text-sm leading-relaxed">
-        Vill du vara med och bygga Avtryck? Jag söker någon som vill investera kapital eller ta en aktiv roll i att få med de första föreningarna och
-        företagen.
+        Vill du vara med och bygga Avtryck? Jag söker dig som vill investera, vara med och utveckla plattformen eller ta en aktiv roll i att få med de
+        första föreningarna och företagen.
       </p>
-      {href ? (
-        <a
-          href={href}
-          className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-leaf px-3 text-sm font-semibold text-white hover:bg-leaf-600"
-        >
-          <MessageCircle className="size-4" aria-hidden /> {label}
-        </a>
-      ) : (
-        <>
-          <span className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-white/15 px-3 text-sm font-semibold text-white/70" aria-disabled>
-            <MessageCircle className="size-4" aria-hidden /> {label}
-          </span>
-          <span className="text-xs text-white/60">Kontaktvägen är inte ifylld än (brand.contact i src/brand/brand.ts).</span>
-        </>
-      )}
+      <a
+        href={href}
+        className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-leaf px-3 py-1.5 text-center text-sm font-semibold text-white hover:bg-leaf-600"
+      >
+        <MessageCircle className="size-4 shrink-0" aria-hidden /> {label}
+      </a>
+      {brand.contact.placeholder && <span className="text-xs text-white/60">Platshållare: kontaktuppgiften är inte ifylld än.</span>}
       <button onClick={onRestart} className="self-start text-xs text-white/80 underline hover:text-white">
         Se guiden igen
       </button>
@@ -277,8 +276,8 @@ function useSpotlight(target: string | undefined, pathname: string, step: number
         window.clearInterval(timer);
         if (!el) return;
         el.classList.add("tour-spotlight");
-        const tall = el.getBoundingClientRect().height > window.innerHeight * 0.45;
-        el.scrollIntoView({ behavior: "smooth", block: window.innerWidth < 640 || tall ? "start" : "center" });
+        // Överst på sidan, så att guidepanelen nere till höger inte skymmer det som pekas ut.
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 150);
     return () => {

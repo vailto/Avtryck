@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { AvoidedWork, FeeCalculator, Givebacks, ReuseFlow } from "./benefits";
+import { BeforeAfter } from "@/components/project/before-after";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -91,6 +92,7 @@ export function ForOrganizations() {
                 <h3 className="text-lg font-semibold">{ex.name}</h3>
                 <span className="text-sm text-ink-muted">{ex.organization}</span>
               </div>
+              {main.beforeAfter && <BeforeAfter pair={main.beforeAfter} initial="before" only="before" />}
               <p className="text-sm leading-relaxed">{ex.pitch}</p>
               <ul className="grid grid-cols-3 gap-3 border-t border-line pt-4 text-sm">
                 <li className="flex flex-col gap-1">

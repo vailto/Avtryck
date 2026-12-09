@@ -159,6 +159,8 @@ export interface Project {
   image: ProjectImage;
   /** Fler bilder till galleriet på projektsidan. Visas som miniatyrer under huvudbilden. */
   gallery?: { src: string; alt: string }[];
+  /** Samma plats före bygget och efter invigningen, från samma vinkel. */
+  beforeAfter?: { before: { src: string; alt: string }; after: { src: string; alt: string } };
   reviewStatus: ReviewStatus;
   executionStatus: ExecutionStatus;
   campaignOpensAt: IsoDate;

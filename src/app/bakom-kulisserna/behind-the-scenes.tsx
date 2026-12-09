@@ -1,8 +1,10 @@
 "use client";
 
-import { Award, Building2, FileText, HeartHandshake, Megaphone, QrCode, Repeat, Share2, ShieldCheck, MessageCircle } from "lucide-react";
+import { ArrowRight, Mail, FileText, HeartHandshake, Megaphone, Repeat, Share2, ShieldCheck, MessageCircle } from "lucide-react";
 import { brand } from "@/brand/brand";
 import { useRouter } from "next/navigation";
+import { Fragment } from "react";
+import { exampleInitiative as ex } from "@/data/journey";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -14,36 +16,6 @@ import { useDemo, useDemoHydration } from "@/data/store";
 import { formatSek, formatSekCompact, platformFee } from "@/domain/money";
 
 /** Spridningsloopen: varje projekt marknadsför Avtryck från två håll. */
-const loop = [
-  {
-    icon: HeartHandshake,
-    image: "/images/material/some.webp",
-    alt: "LinkedIn-inlägg, affisch och tackkort för Spontanidrott för alla",
-    title: "Föreningen delar sin insamling",
-    body: "Projektsidan delas i föreningens kanaler, med medlemmar, föräldrar och lokalpress. Varje länk leder till Avtryck.",
-  },
-  {
-    icon: Building2,
-    image: "/images/material/diplom.webp",
-    alt: "Projektdiplom i ram och på en laptop, med Nordvik Fastigheter som partner",
-    title: "Företagen backar och berättar",
-    body: "Partners får färdiga inlägg för LinkedIn och en publik partnerprofil. Deras nätverk ser Avtryck.",
-  },
-  {
-    icon: QrCode,
-    image: "/images/material/plakett.webp",
-    alt: "Plakett i stål på stängslet vid en fotbollsplan där barn spelar",
-    title: "Plaketten står kvar på plats",
-    body: "Plaketten vid den färdiga anläggningen har en QR-kod till projektet. Den marknadsför i många år.",
-  },
-  {
-    icon: Award,
-    image: "/images/material/slutrapport.webp",
-    alt: "Slutrapport, pressmaterial och pressmeddelande för projektet",
-    title: "Resultaten blir referenser",
-    body: "Slutrapporter och mätbara resultat blir case som övertygar nästa förening och nästa företag.",
-  },
-];
 
 const revenue = [
   {
@@ -251,27 +223,81 @@ export function BehindTheScenes() {
           </p>
         </section>
 
-        <section className="flex flex-col gap-8">
+        <section data-tour="spridning" className="flex flex-col gap-8">
           <SectionHeading eyebrow="Spridningen" title="Varje projekt marknadsför Avtryck från två håll">
             Föreningen och företagen har båda skäl att berätta om projektet. Allt material de delar kommer från plattformen och leder tillbaka till den.
           </SectionHeading>
-          <ol className="grid gap-4 md:grid-cols-4">
-            {loop.map((step, i) => (
-              <li key={step.title} className="relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={step.image} alt={step.alt} className="aspect-[16/10] w-full object-cover" loading="lazy" />
-                <div className="flex flex-col gap-3 p-6">
-                  <span className="flex items-center justify-between text-forest-700">
-                    <step.icon className="size-5" aria-hidden />
-                    <span className="text-xs text-ink-subtle tabular-nums">{i + 1} / 4</span>
-                  </span>
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-          <p className="text-xs text-ink-subtle">Exempelbilder på material. Namn, nivåer och datum kan skilja sig från demons data.</p>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <SpreadPath
+              title="Offerten blir en sponsorkontakt"
+              steps={[
+                {
+                  label: "Offert",
+                  body: `${ex.mailTo} lämnar offert på planen i Backa.`,
+                  visual: (
+                    <div className="flex h-full flex-col justify-center gap-1 p-3 text-[10px] leading-snug">
+                      <span className="font-semibold text-ink">Offert</span>
+                      <span className="text-ink-muted">{ex.mailTo}</span>
+                      <span className="mt-1 h-1.5 w-4/5 rounded bg-sand-200" />
+                      <span className="h-1.5 w-3/5 rounded bg-sand-200" />
+                    </div>
+                  ),
+                },
+                {
+                  label: "Inbjudan",
+                  body: "Leverantören får samtidigt en inbjudan att stötta projektet.",
+                  visual: (
+                    <div className="flex h-full flex-col gap-1 p-3 text-[10px] leading-snug">
+                      <span className="flex items-center gap-1 font-semibold text-ink">
+                        <Mail className="size-3" aria-hidden /> Till: {ex.mailTo}
+                      </span>
+                      <span className="text-ink-muted">Tack för offerten! Vill ni också vara med och finansiera planen?</span>
+                    </div>
+                  ),
+                },
+                {
+                  label: "Ny sponsor",
+                  body: "Leverantören kan gå in som partner. Föreningen får en sponsor till.",
+                  visual: (
+                    <div className="grid h-full place-items-center">
+                      <HeartHandshake className="size-8 text-forest-800" aria-hidden />
+                    </div>
+                  ),
+                },
+              ]}
+            />
+            <SpreadPath
+              title="Invigningen når nästa förening"
+              steps={[
+                {
+                  label: "Invigning",
+                  body: "Planen i Backa är klar och invigd.",
+                  visual: main.beforeAfter ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={main.beforeAfter.after.src} alt="" className="size-full object-cover" loading="lazy" />
+                  ) : null,
+                },
+                {
+                  label: "Nordvik delar",
+                  body: "Nordvik delar bilder från invigningen med färdiga texter.",
+                  visual: (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/images/material/some.webp" alt="" className="size-full object-cover" loading="lazy" />
+                  ),
+                },
+                {
+                  label: "Nästa projekt",
+                  body: "En annan förening ser inlägget, hittar Avtryck och lägger upp sin idé.",
+                  visual: (
+                    <div className="grid h-full place-items-center">
+                      <Repeat className="size-8 text-forest-800" aria-hidden />
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </div>
+          <p className="text-xs text-ink-subtle">Två möjliga vägar till nya kontakter, illustrerade med demoprojektet i Backa.</p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/foretag/material" variant="secondary">
               <Share2 /> Se materialet företagen får
@@ -316,22 +342,19 @@ export function BehindTheScenes() {
           <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Var med och bygg Avtryck</span>
           <h2 className="max-w-2xl text-3xl leading-tight text-balance md:text-4xl">Vill du vara med och bygga Avtryck?</h2>
           <p className="max-w-2xl text-lg leading-relaxed text-white/85">
-            Jag söker någon som vill investera kapital eller ta en aktiv roll i att få med de första föreningarna och företagen.
+            Jag söker dig som vill investera, vara med och utveckla plattformen eller ta en aktiv roll i att få med de första föreningarna och
+            företagen.
           </p>
           <div className="flex flex-wrap gap-3">
-            {brand.contact.href ? (
+            <span className="flex flex-col gap-1.5">
               <a
                 href={brand.contact.href}
                 className="inline-flex h-12 items-center gap-2 rounded-lg bg-leaf px-6 text-base font-semibold text-white hover:bg-leaf-600"
               >
                 <MessageCircle className="size-5" aria-hidden /> {brand.contact.label}
               </a>
-            ) : (
-              <span className="inline-flex h-12 flex-col justify-center rounded-lg bg-white/15 px-6 text-sm text-white/70" aria-disabled>
-                <span className="font-semibold">{brand.contact.label}</span>
-                <span className="text-xs">Kontaktvägen är inte ifylld än (brand.contact)</span>
-              </span>
-            )}
+              {brand.contact.placeholder && <span className="text-xs text-white/60">Platshållare: kontaktuppgiften är inte ifylld än.</span>}
+            </span>
             <Button
               variant="inverted"
               size="lg"
@@ -351,5 +374,28 @@ export function BehindTheScenes() {
         </section>
       </Container>
     </div>
+  );
+}
+
+/** En möjlig väg från ett projekt till nya kontakter: tre steg med bild och kort text. */
+function SpreadPath({ title, steps }: { title: string; steps: { label: string; body: string; visual: React.ReactNode }[] }) {
+  return (
+    <article className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-6">
+      <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+      <ol className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr] sm:items-start">
+        {steps.map((st, i) => (
+          <Fragment key={st.label}>
+            {i > 0 && <ArrowRight className="ml-12 size-4 rotate-90 text-ink-subtle sm:mt-10 sm:ml-0 sm:rotate-0" aria-hidden />}
+            <li className="flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-2">
+              <div className="aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg border border-line bg-sand-50 sm:w-auto">{st.visual}</div>
+              <span className="flex flex-col gap-1">
+                <span className="text-sm font-semibold">{st.label}</span>
+                <span className="text-xs leading-relaxed text-ink-muted">{st.body}</span>
+              </span>
+            </li>
+          </Fragment>
+        ))}
+      </ol>
+    </article>
   );
 }
