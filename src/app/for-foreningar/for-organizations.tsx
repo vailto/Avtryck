@@ -4,6 +4,7 @@ import { ArrowRight, Check, Heart, Mail, MessageCircle, Users } from "lucide-rea
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
+import { AvoidedWork, FeeCalculator, Givebacks, ReuseFlow } from "./benefits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -43,11 +44,17 @@ export function ForOrganizations() {
             <Button size="lg" onClick={apply}>
               Sök finansiering i dag <ArrowRight />
             </Button>
+            <a href="#kalkylator" className="inline-flex h-12 items-center rounded-md border border-line-strong px-5 font-medium hover:bg-sand-100">
+              Räkna på avgiften
+            </a>
           </div>
         </Container>
       </section>
 
       <Container className="flex flex-col gap-20 py-16">
+        <AvoidedWork />
+        <FeeCalculator />
+
         <section className="flex flex-col gap-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeading eyebrow="Resan" title="Fyra steg från idé till genomfört" />
@@ -187,6 +194,9 @@ export function ForOrganizations() {
             </div>
           </figure>
         </section>
+
+        <ReuseFlow />
+        <Givebacks />
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
           <h2 className="text-2xl font-semibold tracking-tight">Steg 3 och 4 finns redan</h2>
