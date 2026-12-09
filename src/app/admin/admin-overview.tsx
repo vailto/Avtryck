@@ -45,7 +45,7 @@ function Overview() {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
-        <Panel title="Ansökningar att granska">
+        <Panel title="Ansökningar att granska" tour="granskning">
           {o.toReview.length === 0 ? (
             <p className="text-sm text-ink-muted">Inga ansökningar väntar. Bra jobbat.</p>
           ) : (

@@ -10,10 +10,11 @@ import { tours, type Tour } from "./tours";
 export function WelcomeDialog() {
   const hydrated = useDemoHydration();
   const router = useRouter();
-  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen, setTourId, setTourStep } = useDemo();
+  const { dataset, welcomed, setWelcomed, setPersona, setGuideOpen, setTourId, setTourStep, ensureTourStage } = useDemo();
   if (!hydrated) return null;
 
   const start = (tour: Tour) => {
+    ensureTourStage("start");
     setPersona(tour.persona);
     setTourId(tour.id);
     setTourStep(0);
@@ -26,27 +27,26 @@ export function WelcomeDialog() {
 
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
-      <p className="-mt-2 leading-relaxed text-ink-muted">
-        Avtryck kopplar ihop företag som vill göra skillnad lokalt med föreningar som har konkreta projekt. Allt här fungerar på riktigt, men
-        projekt, företag och belopp är påhittade.
+      <p className="-mt-2 text-lg leading-relaxed">
+        Följ Kvarnbackens IF från idén om en fotbollsplan till invigningen. Du får se varför företag går in med pengar, vad de får tillbaka och hur Avtryck
+        kan tjäna pengar på varje genomfört projekt.
       </p>
       {chain && (
         <button
           onClick={() => start(chain)}
-          className="group flex w-full items-center gap-4 rounded-lg bg-forest-800 p-5 text-left text-white transition-colors hover:bg-forest-900"
+          className="group flex w-full items-center justify-center gap-3 rounded-lg bg-forest-800 px-5 py-4 text-base font-semibold text-white transition-colors hover:bg-forest-900"
         >
-          <Route className="size-6 shrink-0" aria-hidden />
-          <span className="flex flex-1 flex-col gap-1">
-            <span className="font-semibold">{chain.label}</span>
-            <span className="text-sm text-white/80">{chain.pitch}</span>
-          </span>
+          <Route className="size-5 shrink-0" aria-hidden />
+          Följ projektet
           <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </button>
       )}
       <button onClick={() => setWelcomed(true)} className="self-start text-sm text-ink-muted underline hover:text-ink">
         Titta runt på egen hand
       </button>
-      <p className="text-xs text-ink-muted">Knappen Guide längst ner till höger startar rundturen när du vill, och du kan gå fram och tillbaka.</p>
+      <p className="text-xs leading-relaxed text-ink-muted">
+        Ungefär tio minuter. Allt i demon fungerar, men projekt, företag och belopp är påhittade. Guiden längst ner till höger tar dig vidare steg för steg.
+      </p>
     </Dialog>
   );
 }

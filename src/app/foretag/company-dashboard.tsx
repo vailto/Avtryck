@@ -71,7 +71,7 @@ export function CompanyDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <div data-tour="kpi" className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <KpiTile icon={<Coins aria-hidden />} value={formatSekCompact(d.totalOre)} label="Total finansiering" />
             <KpiTile icon={<CalendarDays aria-hidden />} value={formatSekCompact(d.thisYearOre)} label={`Finansiering ${d.year}`} />
             <KpiTile icon={<Sprout aria-hidden />} value={d.projectCount} label="Backade projekt" />

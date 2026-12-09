@@ -433,7 +433,7 @@ const PHASES = ["Projektidé", "Finansiering", "Genomförande", "Färdigställt"
 /** Var projektet befinner sig. `current` är index för pågående fas; 4 betyder att allt är klart. */
 function PhaseStepper({ current }: { current: number }) {
   return (
-    <ol className="mt-4 grid grid-cols-4" aria-label="Projektets faser">
+    <ol data-tour="faser" className="mt-4 grid grid-cols-4" aria-label="Projektets faser">
       {PHASES.map((label, i) => {
         const done = i < current;
         const active = i === current;

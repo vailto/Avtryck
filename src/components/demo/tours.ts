@@ -1,6 +1,6 @@
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { companyPath, organizationPath } from "@/data/selectors";
-import type { Persona } from "@/data/store";
+import type { Persona, TourStage } from "@/data/store";
 import type { Dataset } from "@/domain/types";
 import { Building2, Eye, HeartHandshake, Route, ShieldCheck, TrendingUp } from "lucide-react";
 
@@ -12,8 +12,13 @@ export interface TourStep {
   href: string;
   /** Rollen som steget visas som. Saknas den behålls nuvarande roll. */
   persona?: Persona;
-  /** En händelse som guiden kan spela upp i steget. */
+  /** En händelse som guiden spelar upp i steget. Den blir stegets huvudknapp tills den är gjord. */
   action?: { key: "nordvik" | "complete"; label: string };
+  /** Huvudprojektets läge när steget öppnas. Guiden ställer in det, även vid direktval och bakåt. */
+  stage?: TourStage;
+  /** Del av sidan som guiden pekar ut (`data-tour`). `targetDone` används efter stegets händelse. */
+  target?: string;
+  targetDone?: string;
 }
 
 export interface Tour {
@@ -48,31 +53,99 @@ export function tours(d: Dataset): Tour[] {
       icon: "pitch",
       persona: visitor,
       label: "Följ ett projekt från idé till invigning",
-      pitch: "En konstgräsplan i Backa, från första idé via offerter, granskning och sponsring till plakett och spridning. Cirka tio minuter.",
+      pitch: "Följ Kvarnbackens IF från idén om en fotbollsplan till invigningen. Cirka tio minuter.",
       steps: [
-        { title: "Idén", text: "Kvarnbackens IF lägger upp idén om en ny konstgräsplan. Grannar och föräldrar gillar och anmäler att de vill hjälpa till.", href: "/for-foreningar#ide", persona: visitor },
-        { title: "Projektplanen", text: "Med stödet i ryggen tar föreningen in offerter. Budgeten på 1,2 mnkr blir projektets grundnivå.", href: "/for-foreningar#plan", persona: visitor },
-        { title: "Firmorna bjuds in", text: "Alla som lämnat offert får ett erbjudande att också bli partner, mot synlighet och samhällsnytta.", href: "/for-foreningar#offerter", persona: visitor },
-        { title: "Avtryck granskar", text: "Elva kontrollpunkter innan ett projekt får samla in pengar. Här ser Avtryck alla ansökningar och insamlingar.", href: "/admin", persona: { role: "admin" } },
-        { title: "Insamlingen pågår", text: "Projektsidan med grundnivå, utbyggnadsnivåer och partners. Grundnivån är allt eller inget.", href: mainHref, persona: visitor },
+        {
+          title: "Idén",
+          text: "Kvarnbackens IF lägger upp idén om en ny konstgräsplan i Backa. Grannar och föräldrar gillar och anmäler att de vill hjälpa till. Föreningen vet att idén bär innan den lagt tid på offerter.",
+          href: "/for-foreningar#ide",
+          persona: visitor,
+          stage: "start",
+          target: "ide",
+        },
+        {
+          title: "Projektplanen",
+          text: "Med stödet i ryggen tar föreningen in offerter. Budgeten blir projektets grundnivå: det som måste in för att planen ska bli av.",
+          href: "/for-foreningar#plan",
+          persona: visitor,
+          stage: "start",
+          target: "plan",
+        },
+        {
+          title: "Firmorna bjuds in",
+          text: "Varje firma som lämnat offert får en inbjudan att också bli partner. Offertarbetet som föreningen ändå gör ger alltså möjliga sponsorer, utan att påverka vem som får uppdraget.",
+          href: "/for-foreningar#offerter",
+          persona: visitor,
+          stage: "start",
+          target: "inbjudan",
+        },
+        {
+          title: "Avtryck granskar",
+          text: "Elva kontrollpunkter innan ett projekt får samla in pengar. Granskningen är det som gör att företag vågar lägga pengar på en förening de inte känner.",
+          href: "/admin",
+          persona: { role: "admin" },
+          stage: "start",
+          target: "granskning",
+        },
+        {
+          title: "Insamlingen pågår",
+          text: "Projektsidan som föreningen delar. Grundnivån är allt eller inget: når insamlingen inte dit dras inga pengar. Ovanför finns nivåer för mer, som belysning.",
+          href: mainHref,
+          persona: visitor,
+          stage: "start",
+          target: "finansiering",
+        },
         {
           title: "Nordvik backar projektet",
-          text: "Nordvik Fastigheter går in som Main Partner, och projektet passerar grundnivån. Det blir av.",
+          text: "Nordvik Fastigheter funderar på att gå in som Main Partner. Se vad som händer med insamlingen när de gör det.",
           href: mainHref,
           persona: company,
+          stage: "start",
+          target: "finansiering",
+          targetDone: "affaren",
           action: { key: "nordvik", label: "Låt Nordvik backa projektet" },
         },
-        { title: "Nordviks översikt", text: "Företagets dashboard: alla projekt Nordvik backat, hur de ligger till, vad som är klart och vilken nytta de har gett.", href: "/foretag", persona: company },
+        {
+          title: "Nordviks översikt",
+          text: "Varför Nordvik vill betala: här samlas allt företaget backat, var i närområdet pengarna gör nytta och vad det har gett. Backaplanen ligger nu bland projekten.",
+          href: "/foretag",
+          persona: company,
+          stage: "backed",
+          target: "kpi",
+        },
         {
           title: "Föreningen bygger",
-          text: "Föreningen för projektet framåt med uppdateringar och delmål. Spola fram till invigningen.",
+          text: "Föreningen för projektet framåt med uppdateringar och delmål, och partnerna får veta hur det går. Spola fram till invigningen.",
           href: manageHref,
           persona: initiator,
+          stage: "backed",
+          target: "faser",
           action: { key: "complete", label: "Spola fram till invigningen" },
         },
-        { title: "Plakett, diplom och spridning", text: "Materialet Nordvik får när planen är invigd: diplom, rapport och bilder att dela.", href: materialHref, persona: company },
-        { title: "Det här får företagen", text: "Säljsidan mot företag: plakett på plats, sociala medier, film och partnernivåer.", href: "/for-foretag", persona: company },
-        { title: "Bakom kulisserna", text: "Varför Avtryck är en bra plattform att bygga, affärsmodellen, hur varje projekt sprider plattformen och vägen framåt.", href: "/bakom-kulisserna", persona: visitor },
+        {
+          title: "Nordviks plakett vid Backaplanen",
+          text: "Planen är invigd. Plaketten med Nordvik som Main Partner är klar att beställa, och diplom, film, inlägg och pressmeddelande finns på samma sida. Allt är skapat ur projektets egna data.",
+          href: materialHref,
+          persona: company,
+          stage: "completed",
+          target: "plakett",
+        },
+        {
+          title: "Underlag till hållbarhetsrapporten",
+          text: "Det som får företag att komma tillbaka: Nordviks bidrag och projektens resultat, sammanställt för hållbarhetsredovisningen utan extra arbete.",
+          href: "/foretag/hallbarhetsrapport",
+          persona: company,
+          stage: "completed",
+          target: "rapport",
+        },
+        {
+          title: "Så tjänar Avtryck pengar",
+          text: "Avtryck tar 5 % av det som samlas in när en insamling når grundnivån. Här finns affärsmodellen, hur varje projekt sprider plattformen och planen för de första projekten.",
+          href: "/bakom-kulisserna",
+          persona: visitor,
+          stage: "completed",
+          target: "affarsmodell",
+        },
       ],
     },
     {

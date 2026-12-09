@@ -43,7 +43,7 @@ export function ProjectMaterial({ slug }: { slug: string }) {
 
 function Section({ id, title, lead, children, actions }: { id: string; title: string; lead: string; children: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <section id={id} className="flex scroll-mt-32 flex-col gap-6 border-t border-line pt-10">
+    <section id={id} data-tour={id} className="flex scroll-mt-32 flex-col gap-6 border-t border-line pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex max-w-2xl flex-col gap-1.5">
           <h2 className="text-2xl tracking-tight">{title}</h2>

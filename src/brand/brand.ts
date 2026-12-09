@@ -11,4 +11,12 @@ export const brand = {
   /** Sökväg till logotypen, t.ex. "/brand/logo.svg". Tom = det tillfälliga ordmärket används. */
   logoSrc: "/brand/avtryck-logo-primary.svg",
   logoSrcInverted: "/brand/avtryck-logo-white.svg",
+  /**
+   * Kontaktvägen i slutet av rundturen och på Bakom kulisserna. Fyll i innan demon delas, t.ex.
+   * "mailto:namn@exempel.se" eller en länk till en bokningssida. Tomt = knappen visas inaktiv med en notis.
+   */
+  contact: {
+    label: "Ta ett första samtal med Martin",
+    href: "",
+  },
 } as const;

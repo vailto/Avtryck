@@ -101,3 +101,25 @@
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.02em;
 }
+
+/* Guiden pekar ut en del av sidan. */
+.tour-spotlight {
+  outline: 3px solid var(--color-leaf);
+  outline-offset: 6px;
+  border-radius: var(--radius-lg);
+  scroll-margin: 6rem;
+  animation: tour-pulse 1.6s ease-out 2;
+}
+@keyframes tour-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(46 158 74 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(46 158 74 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight {
+    animation: none;
+  }
+}

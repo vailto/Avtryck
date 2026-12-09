@@ -13,7 +13,9 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
-import { categoryName, companyPath, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
+import { NordvikDealCard } from "@/components/project/nordvik-deal";
+import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
+import { categoryName, companyPath, nordvikDeal, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { caseStory } from "@/data/cases";
 import { budgetBreakdown, fundingTargets, tierUsage } from "@/domain/funding";
@@ -62,6 +64,8 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const story = completed ? caseStory(dataset, project.id) : null;
   const tierOf = (id: string) => project.tiers.find((t) => t.id === id)!;
   const ownSponsorship = persona.role === "company" ? sponsors.find((s) => s.companyId === persona.companyId) : undefined;
+  // Affären visas för Nordvik så länge insamlingen pågår, eftersom det är där bidraget gör att planen blir av.
+  const deal = project.id === MAIN_PROJECT_ID && ownSponsorship?.companyId === MAIN_COMPANY_ID && funding.isOpenForSponsoring ? nordvikDeal(dataset, today) : null;
 
   return (
     <div className={hydrated ? "" : "opacity-0"}>
@@ -108,7 +112,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </Fact>
               )}
             </ul>
-            <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+            <div data-tour="finansiering" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">{formatPercent(funding.ratioToTop)} finansierat</span>
                 <span className="tabular text-ink-muted">
@@ -127,6 +131,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
             </div>
           </div>
         </header>
+        {deal && <NordvikDealCard deal={deal} />}
         <nav aria-label="Avsnitt" className="sticky top-16 z-20 -mx-4 overflow-x-auto border-b border-line bg-canvas/95 px-4 backdrop-blur">
           <ul className="flex gap-6 text-sm whitespace-nowrap">
             {[

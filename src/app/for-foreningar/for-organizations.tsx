@@ -80,7 +80,7 @@ export function ForOrganizations() {
           </SectionHeading>
 
           <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
-            <article id="ide" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+            <article id="ide" data-tour="ide" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">Steg 1 · Idé</span>
                 <Badge tone="positive">
@@ -114,7 +114,7 @@ export function ForOrganizations() {
               </blockquote>
             </article>
 
-            <article id="plan" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
+            <article id="plan" data-tour="plan" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">Steg 2 · Projektplan</span>
                 <Badge tone="positive">
@@ -161,11 +161,20 @@ export function ForOrganizations() {
         </section>
 
         <section id="offerter" className="grid scroll-mt-24 gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <SectionHeading eyebrow="Fler som kan bidra" title="Firmorna som lämnat offert bjuds in">
-            När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta. Det
-            påverkar inte vem som får uppdraget.
-          </SectionHeading>
-          <figure className="overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
+          <div className="flex flex-col gap-6">
+            <SectionHeading eyebrow="Fler som kan bidra" title="Firmorna som lämnat offert bjuds in">
+              När insamlingen startar får alla som lämnat offert ett mail med samma erbjudande: att vara med och finansiera, mot synlighet och samhällsnytta.
+              Det påverkar inte vem som får uppdraget.
+            </SectionHeading>
+            <div className="flex flex-col gap-1.5 rounded-lg border-l-4 border-forest-800 bg-forest-50 p-5 text-sm leading-relaxed">
+              <span className="font-semibold text-forest-900">Vad föreningen vinner</span>
+              <span className="text-ink-muted">
+                Offerterna behöver föreningen ta in ändå. Varje firma som svarar blir en möjlig sponsor som redan känner till projektet, utan att någon i
+                föreningen behöver ringa runt.
+              </span>
+            </div>
+          </div>
+          <figure data-tour="inbjudan" className="overflow-hidden rounded-lg border border-line bg-surface shadow-soft">
             <div className="flex flex-col gap-1 border-b border-line bg-sand-50 px-5 py-3 text-xs text-ink-muted">
               <span className="flex items-center gap-2 font-medium text-ink">
                 <Mail className="size-3.5" aria-hidden /> Förhandsvisning

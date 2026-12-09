@@ -50,7 +50,7 @@ function Content() {
         </Button>
       </div>
 
-      <section className="grid grid-cols-2 gap-8 border-y border-line py-8 md:grid-cols-4">
+      <section data-tour="rapport" className="grid grid-cols-2 gap-8 border-y border-line py-8 md:grid-cols-4">
         <Stat size="lg" value={formatSekCompact(r.thisYearOre)} label={`Finansiering ${r.year}`} />
         <Stat size="lg" value={formatSekCompact(r.totalOre)} label="Sedan start" />
         <Stat size="lg" value={`${r.completed} av ${r.projectCount}`} label="Projekt genomförda" />

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, Award, Building2, FileText, HeartHandshake, Megaphone, QrCode, Repeat, Share2, ShieldCheck } from "lucide-react";
+import { Award, Building2, FileText, HeartHandshake, Megaphone, QrCode, Repeat, Share2, ShieldCheck, MessageCircle } from "lucide-react";
+import { brand } from "@/brand/brand";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
@@ -135,7 +136,7 @@ export function BehindTheScenes() {
   const hydrated = useDemoHydration();
   const dataset = useDemo((s) => s.dataset);
   const today = useDemo((s) => s.today);
-  const { setPersona, setTourId, setGuideOpen } = useDemo();
+  const { setPersona, setTourId, setTourStep, setGuideOpen, reset } = useDemo();
   const router = useRouter();
   const stats = investorMetrics(dataset, today);
   const pct = (r: number) => `${Math.round(r * 100)} %`;
@@ -192,7 +193,7 @@ export function BehindTheScenes() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-8">
+        <section data-tour="affarsmodell" className="flex flex-col gap-8">
           <SectionHeading eyebrow="Affärsmodellen" title="Tre intäkter, alla kopplade till verklig nytta">
             Grunden är avgiften på insamlade pengar. Ovanpå den kommer betald synlighet, och den synligheten marknadsför också Avtryck.
           </SectionHeading>
@@ -209,7 +210,10 @@ export function BehindTheScenes() {
           </div>
           <div className="grid gap-6 rounded-lg border border-line bg-surface p-6 md:grid-cols-[1fr_1.3fr] md:p-8">
             <div className="flex flex-col gap-2">
-              <span className="eyebrow">Enhetsekonomi</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="eyebrow">Enhetsekonomi</span>
+                <Badge tone="outline">Räkneexempel ur demon</Badge>
+              </span>
               <h3 className="text-2xl font-bold tracking-tight">Ett typiskt projekt</h3>
               <p className="text-sm leading-relaxed text-ink-muted">
                 Medianen av de finansierade projekten i demon. Avgiften är den enda intäkten som räknas här, de andra intäkterna är ännu inte verifierade.
@@ -221,7 +225,7 @@ export function BehindTheScenes() {
                 <dd className="tabular">{formatSek(stats.unit.grossOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3 font-semibold">
-                <dt>Avtrycks intäkt, 5 %</dt>
+                <dt>Avtrycks avgift, 5 %</dt>
                 <dd className="tabular">{formatSek(stats.unit.feeOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 pt-3">
@@ -231,8 +235,19 @@ export function BehindTheScenes() {
             </dl>
           </div>
           <p className="rounded-lg bg-sand-100 p-5 text-sm leading-relaxed">
-            <span className="font-medium">Exempel:</span> {main.name} har fått {formatSek(mainFunding.committedOre)} utlovat. Det ger Avtryck{" "}
-            {formatSek(platformFee(mainFunding.committedOre))} i avgift när insamlingen stängs, och föreningen får resten.
+            <span className="font-medium">Räkneexempel ur demon:</span> {main.name}{" "}
+            {mainFunding.isOpenForSponsoring ? (
+              <>
+                har fått {formatSek(mainFunding.committedOre)} utlovat. Stängde insamlingen nu skulle Avtrycks avgift bli{" "}
+                {formatSek(platformFee(mainFunding.committedOre))}, och föreningen får resten.
+              </>
+            ) : (
+              <>
+                samlade in {formatSek(mainFunding.committedOre)}. Avtrycks avgift blev {formatSek(platformFee(mainFunding.committedOre))}, och föreningen fick
+                resten.
+              </>
+            )}{" "}
+            Det är demons påhittade siffror, ingen verklig försäljning.
           </p>
         </section>
 
@@ -297,25 +312,42 @@ export function BehindTheScenes() {
           </ol>
         </section>
 
-        <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
-          <h2 className="text-2xl tracking-tight">Se det i praktiken</h2>
-          <p className="max-w-2xl leading-relaxed text-white/80">
-            Guiden tar dig genom plattformen från både föreningens och företagets håll, från ansökan till färdigt material.
+        <section id="var-med" data-tour="var-med" className="flex scroll-mt-24 flex-col items-start gap-5 rounded-xl bg-forest-900 p-8 text-white md:p-12">
+          <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Var med och bygg Avtryck</span>
+          <h2 className="max-w-2xl text-3xl leading-tight text-balance md:text-4xl">Vill du vara med och bygga Avtryck?</h2>
+          <p className="max-w-2xl text-lg leading-relaxed text-white/85">
+            Jag söker någon som vill investera kapital eller ta en aktiv roll i att få med de första föreningarna och företagen.
           </p>
-          <Button
-            variant="inverted"
-            onClick={() => {
-              setPersona({
-                role: "initiator",
-                organizationId: "o-kvarnbacken",
-              });
-              setTourId("investor");
-              setGuideOpen(true);
-              router.push("/initiativtagare/ansok");
-            }}
-          >
-            Börja med föreningens ansökan <ArrowRight />
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            {brand.contact.href ? (
+              <a
+                href={brand.contact.href}
+                className="inline-flex h-12 items-center gap-2 rounded-lg bg-leaf px-6 text-base font-semibold text-white hover:bg-leaf-600"
+              >
+                <MessageCircle className="size-5" aria-hidden /> {brand.contact.label}
+              </a>
+            ) : (
+              <span className="inline-flex h-12 flex-col justify-center rounded-lg bg-white/15 px-6 text-sm text-white/70" aria-disabled>
+                <span className="font-semibold">{brand.contact.label}</span>
+                <span className="text-xs">Kontaktvägen är inte ifylld än (brand.contact)</span>
+              </span>
+            )}
+            <Button
+              variant="inverted"
+              size="lg"
+              className="border border-white/40 bg-transparent text-white hover:bg-white/10"
+              onClick={() => {
+                reset();
+                setTourId("pitch");
+                setTourStep(0);
+                setPersona({ role: "visitor" });
+                setGuideOpen(true);
+                router.push("/for-foreningar#ide");
+              }}
+            >
+              Se guiden igen
+            </Button>
+          </div>
         </section>
       </Container>
     </div>
