@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fundingSnapshot, projectLedger } from "@/domain/funding";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "../seed/catalog";
-import { companyDashboard, projectById } from "../selectors";
-import { useDemo } from "../store";
+import { companyDashboard, nordvikDeal, projectById } from "../selectors";
+import { tourStageOf, useDemo } from "../store";
 
 describe("demoflödet", () => {
   it("går från sponsring till färdigställt projekt med rapporterade resultat", () => {
@@ -67,5 +67,39 @@ describe("ansökan och granskning", () => {
     const snap = fundingSnapshot(projectById(dataset, MAIN_PROJECT_ID)!, dataset.transactions, today);
     expect(snap.ratioToGoal).toBeGreaterThanOrEqual(1.1);
     expect(snap.levelsReached.some((l) => l.kind === "stretch")).toBe(true);
+  });
+});
+
+describe("rundturens lägen", () => {
+  it("sätter huvudprojektet i rätt läge åt båda hållen och räknar Nordvik en gång", () => {
+    const s = useDemo.getState();
+    s.reset();
+    const nordvikCount = () =>
+      useDemo.getState().dataset.sponsorships.filter((x) => x.projectId === MAIN_PROJECT_ID && x.companyId === MAIN_COMPANY_ID).length;
+    expect(tourStageOf(useDemo.getState().dataset)).toBe("start");
+    expect(useDemo.getState().ensureTourStage("completed").ok).toBe(true);
+    expect(tourStageOf(useDemo.getState().dataset)).toBe("completed");
+    expect(nordvikCount()).toBe(1);
+    expect(useDemo.getState().ensureTourStage("backed").ok).toBe(true);
+    expect(tourStageOf(useDemo.getState().dataset)).toBe("backed");
+    expect(nordvikCount()).toBe(1);
+    expect(useDemo.getState().ensureTourStage("backed")).toEqual({ ok: true });
+    expect(nordvikCount()).toBe(1);
+    expect(useDemo.getState().ensureTourStage("start").ok).toBe(true);
+    expect(nordvikCount()).toBe(0);
+  });
+
+  it("visar affären när Nordvik backar: före, efter, passerad grundnivå och beräknad avgift", () => {
+    const s = useDemo.getState();
+    s.reset();
+    s.ensureTourStage("backed");
+    const { dataset, today } = useDemo.getState();
+    const deal = nordvikDeal(dataset, today)!;
+    expect(deal.afterOre - deal.beforeOre).toBe(deal.amountOre);
+    expect(deal.beforeOre).toBeLessThan(deal.goal.grossOre);
+    expect(deal.afterOre).toBeGreaterThanOrEqual(deal.goal.grossOre);
+    expect(deal.crossed.some((c) => c.level.kind === "goal")).toBe(true);
+    expect(deal.feeIfClosedOre).toBe(Math.round(deal.afterOre * 0.05));
+    expect(deal.feeCollectedOre).toBe(0);
   });
 });

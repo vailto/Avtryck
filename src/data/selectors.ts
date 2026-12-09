@@ -2,10 +2,11 @@
  * Läsfunktioner mot datamängden. Sidor och komponenter hämtar data härifrån,
  * aldrig direkt ur arrayerna, så att ett riktigt datalager kan bytas in senare.
  */
-import { activeSponsorships, fundingSnapshot, fundingTargets, type FundingSnapshot } from "@/domain/funding";
+import { activeSponsorships, fundingSnapshot, fundingTargets, projectLedger, type FundingSnapshot } from "@/domain/funding";
 import { companyImpact, companyTotals, currentMetricValues } from "@/domain/impact";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
 import { platformFee } from "@/domain/money";
+import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "./seed/catalog";
 
 export function projectById(d: Dataset, id: string): Project | undefined {
   return d.projects.find((p) => p.id === id);
@@ -296,4 +297,34 @@ export function companyInsights(d: Dataset, companyId: string, now: string) {
     }
   }
   return { ...dash, byYear, byCategory, cumulative, places, organizationCount: organizations.size, coSponsorCount: coSponsors.size };
+}
+
+/**
+ * Affären när Nordvik backar huvudprojektet: insamlat före och efter, vilken nivå som passerades och vilken avgift
+ * Avtryck skulle ta ut om insamlingen stängde på beloppet. Avgiften är beräknad, inte intäktsförd.
+ */
+export function nordvikDeal(d: Dataset, now: string) {
+  const project = projectById(d, MAIN_PROJECT_ID);
+  if (!project) return null;
+  const own = activeSponsorships(d.sponsorships, d.transactions).find((s) => s.projectId === project.id && s.companyId === MAIN_COMPANY_ID);
+  if (!own) return null;
+  const after = fundingSnapshot(project, d.transactions, now).committedOre;
+  const before = after - own.amountOre;
+  const targets = fundingTargets(project);
+  const crossed = targets.all.filter((t) => t.grossOre > before && t.grossOre <= after);
+  const ledger = projectLedger(project.id, d.transactions);
+  return {
+    project,
+    amountOre: own.amountOre,
+    tierName: project.tiers.find((t) => t.id === own.tierId)?.name ?? "",
+    beforeOre: before,
+    afterOre: after,
+    goal: targets.goal,
+    top: targets.top,
+    crossed,
+    ratioToTop: after / targets.top.grossOre,
+    feeIfClosedOre: platformFee(after),
+    /** Avgift som faktiskt har tagits ut, dvs. bokförd när pengarna dragits. 0 så länge insamlingen pågår. */
+    feeCollectedOre: ledger.platformFeeOre,
+  };
 }

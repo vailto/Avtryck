@@ -8,13 +8,13 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { useEffect, useSyncExternalStore } from "react";
 import { addDays, changeExecutionStatus, markMilestone, publishUpdate, reportImpact } from "@/domain/execution";
-import { addStretchGoal, checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
+import { activeSponsorships, addStretchGoal, checkSponsorship, closeCampaign, closeFundingEarly, createSponsorship, fundingSnapshot, fundingTargets } from "@/domain/funding";
 import type { Role } from "@/domain/status";
 import { decideReview, resubmit, validateApplication, type ApplicationInput, type ReviewDecision } from "@/domain/application";
 import type { Dataset, ExecutionStatus, ImpactMeasurement, Project, ProjectEvent, Review, ReviewCheckId, Sponsorship, Transaction } from "@/domain/types";
 import { projectFromApplication } from "./application";
 import { kr } from "@/domain/money";
-import { DEMO_TODAY, MAIN_COMPANY_ID } from "./seed/catalog";
+import { DEMO_TODAY, MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "./seed/catalog";
 import { generateDataset } from "./seed/generate";
 import { companyById, matchScore, projectById } from "./selectors";
 
@@ -62,6 +62,11 @@ interface DemoState {
   decideReview: (projectId: string, decision: ReviewDecision, checks: Review["checks"], comment: string) => Result;
   /** Demoscenario: tar projektet hela vägen till färdigställt med rapporterade resultat. */
   fastForwardToCompleted: (projectId: string) => Result;
+  /**
+   * Sätter huvudprojektet i det läge ett steg i rundturen kräver. Går det bakåt byggs demodatan om från början
+   * och spelas fram igen, så att Nordviks bidrag alltid räknas en gång.
+   */
+  ensureTourStage: (stage: TourStage) => Result & { changed?: TourStage };
   reset: () => void;
 }
 
@@ -108,6 +113,17 @@ function initialState() {
 
 /** Demoklockan flyttas fram vid varje statusbyte så att datumen i portal och rapport blir realistiska. */
 const STATUS_LEAD_DAYS: Partial<Record<ExecutionStatus, number>> = { planning: 7, in_progress: 30, completed: 45, final_report_submitted: 14 };
+
+/** Huvudprojektets läge i rundturen: före Nordvik, efter Nordviks bidrag, eller invigt. */
+export type TourStage = "start" | "backed" | "completed";
+const STAGE_ORDER: TourStage[] = ["start", "backed", "completed"];
+
+export function tourStageOf(d: Dataset): TourStage {
+  const p = projectById(d, MAIN_PROJECT_ID);
+  if (p?.completedAt) return "completed";
+  if (activeSponsorships(d.sponsorships, d.transactions).some((s) => s.projectId === MAIN_PROJECT_ID && s.companyId === MAIN_COMPANY_ID)) return "backed";
+  return "start";
+}
 
 export const useDemo = create<DemoState>()(
   persist(
@@ -254,6 +270,26 @@ export const useDemo = create<DemoState>()(
           const prev = d.reviews.find((r) => r.projectId === projectId) ?? { projectId, checks: {} };
           return decideReview({ project, review: { ...prev, checks, comment }, decision, role: "admin", now: today, newId });
         }),
+      ensureTourStage: (stage) => {
+        const now = tourStageOf(get().dataset);
+        if (now === stage) return { ok: true };
+        const persona = get().persona;
+        if (STAGE_ORDER.indexOf(stage) < STAGE_ORDER.indexOf(now)) {
+          const { dataset, today, seq } = initialState();
+          set({ dataset, today, seq });
+        }
+        if (stage !== "start" && tourStageOf(get().dataset) === "start") {
+          set({ persona: { role: "company", companyId: MAIN_COMPANY_ID } });
+          const res = get().sponsor(MAIN_PROJECT_ID, `${MAIN_PROJECT_ID}-main`);
+          set({ persona });
+          if (!res.ok) return res;
+        }
+        if (stage === "completed" && tourStageOf(get().dataset) !== "completed") {
+          const res = get().fastForwardToCompleted(MAIN_PROJECT_ID);
+          if (!res.ok) return res;
+        }
+        return { ok: true, changed: stage };
+      },
       reset: () => set(initialState()),
     };
     },
