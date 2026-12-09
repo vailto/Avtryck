@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Building2, HeartHandshake } from "lucide-react";
+import { ArrowRight, Building2, ChartColumnIncreasing, HeartHandshake, Leaf, Users } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { BigStat, CtaBand, Quote, Section, ValueColumn } from "@/components/marketing/blocks";
@@ -72,43 +72,66 @@ export default function HomePage() {
   return (
     <div className={hydrated ? "" : "opacity-0"}>
       {/* 1. Löftet */}
-      <section className="border-b border-line">
-        <Container className="grid items-center gap-12 py-16 md:grid-cols-[1.05fr_1fr] md:py-24">
-          <div className="flex flex-col gap-8">
-            <span className="eyebrow">Marknadsplatsen för lokala samhällsprojekt</span>
-            <h1 className="text-5xl leading-[1.02] text-balance md:text-[4.25rem]">{brand.tagline}</h1>
-            <p className="max-w-xl text-lg leading-relaxed text-ink-muted md:text-xl">
-              Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att visa
-              upp.
-            </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/for-foretag" size="lg">
-                <Building2 /> Jag representerar ett företag
-              </ButtonLink>
-              <ButtonLink href="/for-foreningar" size="lg" variant="secondary">
-                <HeartHandshake /> Jag driver en förening
-              </ButtonLink>
+      <section className="relative isolate overflow-hidden bg-forest-900 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/material/film.webp"
+          alt=""
+          className="absolute inset-0 -z-10 size-full object-cover object-[70%_30%] opacity-90"
+        />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(14_61_41/0.96)_0%,rgb(14_61_41/0.82)_38%,rgb(14_61_41/0.25)_75%,rgb(14_61_41/0.1)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-forest-900/90 to-transparent" />
+        <Container className="flex flex-col gap-14 pt-16 pb-10 md:pt-24">
+          <div className="grid items-end gap-10 md:grid-cols-[1.15fr_0.85fr]">
+            <div className="flex flex-col gap-7">
+              <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Marknadsplatsen för lokala samhällsprojekt</span>
+              <h1 className="text-5xl leading-[1.02] text-balance md:text-[4.25rem]">{brand.tagline}</h1>
+              <p className="max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">
+                Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att visa
+                upp.
+              </p>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <ButtonLink href="/for-foretag" size="lg" variant="accent">
+                  <Building2 /> Jag representerar ett företag
+                </ButtonLink>
+                <ButtonLink href="/for-foreningar" size="lg" variant="inverted">
+                  <HeartHandshake /> Jag driver en förening
+                </ButtonLink>
+              </div>
             </div>
-          </div>
-          <div className="relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/material/film.webp"
-              alt="Glada barn i västar springer på en fotbollsplan i kvällssol medan ledare applåderar"
-              className="aspect-[4/5] w-full rounded-xl object-cover md:aspect-[4/4.4]"
-            />
             <Link
               href={`/projekt/${main.slug}`}
-              className="absolute right-4 bottom-4 left-4 flex flex-col gap-3 rounded-lg bg-surface/95 p-4 shadow-soft backdrop-blur transition-colors hover:bg-surface md:right-auto md:-left-8 md:w-80"
+              className="flex flex-col overflow-hidden rounded-xl bg-surface text-ink shadow-[0_20px_50px_rgb(0_0_0/0.3)] transition-transform hover:-translate-y-0.5 md:ml-auto md:w-[22rem]"
             >
-              <span className="flex items-center justify-between text-xs text-ink-muted">
-                <span>Insamling pågår</span>
-                <span>{mainSummary.sponsorCount} företag</span>
-              </span>
-              <span className="font-medium">{main.name}</span>
-              <FundingBar project={main} funding={mainSummary.funding} variant="compact" />
+              <div className="relative h-36">
+                <ProjectVisual image={main.image} categoryId={main.categoryId} className="size-full" />
+                <span className="absolute top-3 left-3 rounded-full bg-leaf px-2.5 py-1 text-xs font-semibold text-white">Insamling pågår</span>
+              </div>
+              <div className="flex flex-col gap-3 p-5">
+                <span className="text-lg leading-snug font-bold">{main.name}</span>
+                <FundingBar project={main} funding={mainSummary.funding} variant="compact" />
+                <span className="flex items-center justify-between text-xs text-ink-muted">
+                  <span>{mainSummary.sponsorCount} företag har backat</span>
+                  <ArrowRight className="size-4 text-forest-800" aria-hidden />
+                </span>
+              </div>
             </Link>
           </div>
+          <ul className="grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
+            {[
+              { icon: <Leaf aria-hidden />, title: "Stärker lokalsamhällen", text: "Konkreta projekt med mätbar nytta" },
+              { icon: <Users aria-hidden />, title: "Enkelt för föreningar", text: "Finansiering, stöd och synlighet" },
+              { icon: <ChartColumnIncreasing aria-hidden />, title: "Stort värde för företag", text: "Samhällsnytta, varumärke och engagemang" },
+            ].map((f) => (
+              <li key={f.title} className="flex items-center gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-forest-300 [&_svg]:size-5">{f.icon}</span>
+                <span className="flex flex-col">
+                  <span className="font-semibold">{f.title}</span>
+                  <span className="text-sm text-white/70">{f.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 

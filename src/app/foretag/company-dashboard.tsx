@@ -1,16 +1,15 @@
 "use client";
 import type { ReactNode } from "react";
 
-import { FileText, Megaphone } from "lucide-react";
+import { CalendarDays, CircleCheck, Coins, FileText, MapPin, Megaphone, Sprout } from "lucide-react";
 import Link from "next/link";
-import { CategoryBars, YearBars } from "@/components/charts/charts";
+import { CategoryDonut, CumulativeArea } from "@/components/charts/charts";
 import { RegionMap } from "@/components/charts/region-map";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
 import { MAIN_COMPANY_ID, SECOND_COMPANY_ID } from "@/data/seed/catalog";
 import { companyById, companyInsights, companyPath } from "@/data/selectors";
@@ -72,12 +71,12 @@ export function CompanyDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
-            <Stat size="lg" value={formatSekCompact(d.totalOre)} label="Total finansiering" />
-            <Stat size="lg" value={formatSekCompact(d.thisYearOre)} label={`Finansiering ${d.year}`} />
-            <Stat size="lg" value={d.projectCount} label="Backade projekt" />
-            <Stat size="lg" value={d.completed} label="Genomförda" />
-            <Stat size="lg" value={d.municipalities} label="Kommuner" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <KpiTile icon={<Coins aria-hidden />} value={formatSekCompact(d.totalOre)} label="Total finansiering" />
+            <KpiTile icon={<CalendarDays aria-hidden />} value={formatSekCompact(d.thisYearOre)} label={`Finansiering ${d.year}`} />
+            <KpiTile icon={<Sprout aria-hidden />} value={d.projectCount} label="Backade projekt" />
+            <KpiTile icon={<CircleCheck aria-hidden />} value={d.completed} label="Genomförda" />
+            <KpiTile icon={<MapPin aria-hidden />} value={d.municipalities} label="Kommuner" />
           </div>
 
           <div className="flex flex-col gap-2">
@@ -97,33 +96,21 @@ export function CompanyDashboard() {
       <Container className="flex flex-col gap-14 py-12">
         <section className="flex flex-col gap-6">
           <SectionHeading eyebrow="Överblick" title="Ert engagemang över tid och på kartan">
-            Hur er samhällsbudget har fördelats, år för år och mellan områden, och var projekten finns.
+            Hur er samhällsbudget har vuxit över tid, hur den fördelas mellan områden och var projekten finns.
           </SectionHeading>
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px]">
             <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
-                <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold">Finansiering per år</h3>
-                  <p className="text-sm text-ink-muted">Belopp ni har gått in med, efter år då sponsringen gjordes.</p>
-                </div>
-                <YearBars data={d.byYear} caption="Finansiering per år" />
-              </div>
-              <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6">
-                <div className="flex flex-col gap-1">
-                  <h3 className="font-semibold">Fördelning per område</h3>
-                  <p className="text-sm text-ink-muted">
-                    {d.byCategory.length} områden i {d.projectCount} projekt hos {d.organizationCount} föreningar, tillsammans med {d.coSponsorCount} andra
-                    företag.
-                  </p>
-                </div>
-                <CategoryBars data={d.byCategory} />
-              </div>
+              <ChartCard title="Ert bidrag över tid" text="Ackumulerad finansiering sedan första projektet. Hovra för att se en viss månad.">
+                <CumulativeArea data={d.cumulative} caption="Ackumulerad finansiering" />
+              </ChartCard>
+              <ChartCard
+                title="Projekt per område"
+                text={`${d.projectCount} projekt hos ${d.organizationCount} föreningar, tillsammans med ${d.coSponsorCount} andra företag. Andel av ert belopp.`}
+              >
+                <CategoryDonut data={d.byCategory} />
+              </ChartCard>
             </div>
-            <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6">
-              <div className="flex flex-col gap-1">
-                <h3 className="font-semibold">Var ni gör skillnad</h3>
-                <p className="text-sm text-ink-muted">{d.municipalities} kommuner. Håll över en punkt för att se projektet.</p>
-              </div>
+            <ChartCard title="Var ni gör skillnad" text={`${d.municipalities} kommuner. Håll över en punkt för att se projektet.`}>
               <RegionMap
                 places={d.places.map((p) => ({
                   project: p.project,
@@ -131,7 +118,7 @@ export function CompanyDashboard() {
                   label: p.tier.name,
                 }))}
               />
-            </div>
+            </ChartCard>
           </div>
         </section>
 
@@ -305,5 +292,29 @@ function UnderlagCard({ href, icon, title, text }: { href: string; icon: ReactNo
         <span className="text-sm text-ink-muted">{text}</span>
       </span>
     </Link>
+  );
+}
+
+function KpiTile({ icon, value, label }: { icon: ReactNode; value: ReactNode; label: string }) {
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-line bg-canvas p-4">
+      <span className="flex size-9 items-center justify-center rounded-full bg-forest-50 text-forest-800 [&_svg]:size-[18px]">{icon}</span>
+      <div className="flex flex-col gap-0.5">
+        <span className="tabular text-2xl font-bold tracking-tight md:text-3xl">{value}</span>
+        <span className="text-sm text-ink-muted">{label}</span>
+      </div>
+    </div>
+  );
+}
+
+function ChartCard({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 shadow-soft">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-semibold">{title}</h3>
+        <p className="text-sm text-ink-muted">{text}</p>
+      </div>
+      {children}
+    </div>
   );
 }

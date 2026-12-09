@@ -270,5 +270,30 @@ export function companyInsights(d: Dataset, companyId: string, now: string) {
       .filter((s) => s.companyId !== companyId && dash.rows.some((r) => r.project.id === s.projectId))
       .map((s) => s.companyId),
   );
-  return { ...dash, byYear, byCategory, places, organizationCount: organizations.size, coSponsorCount: coSponsors.size };
+  // Ackumulerad finansiering månad för månad, från första sponsringen till i dag.
+  const cumulative: { month: string; ore: number; projects: number }[] = [];
+  const sorted = [...dash.rows].sort((a, b) => a.sponsorship.createdAt.localeCompare(b.sponsorship.createdAt));
+  if (sorted.length) {
+    let [y, m] = sorted[0].sponsorship.createdAt.slice(0, 7).split("-").map(Number);
+    const end = now.slice(0, 7);
+    let ore = 0;
+    let projects = 0;
+    let i = 0;
+    for (;;) {
+      const key = `${y}-${String(m).padStart(2, "0")}`;
+      while (i < sorted.length && sorted[i].sponsorship.createdAt.slice(0, 7) <= key) {
+        ore += sorted[i].sponsorship.amountOre;
+        projects += 1;
+        i++;
+      }
+      cumulative.push({ month: key, ore, projects });
+      if (key >= end) break;
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
+    }
+  }
+  return { ...dash, byYear, byCategory, cumulative, places, organizationCount: organizations.size, coSponsorCount: coSponsors.size };
 }
