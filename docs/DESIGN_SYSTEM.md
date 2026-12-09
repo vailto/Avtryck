@@ -2,11 +2,12 @@
 
 Se live-versionen på `/designsystem`. Tokens finns i `src/app/globals.css`.
 
+- **Källa:** varumärkespaketet v1 (logotyper i `public/brand/`, ikoner och delningsbild i `src/app/`). Primär grön #1B5E3A (`forest-800`), mörkgrön #0E3D29 (`forest-900`), papper #F9F7F2 (`canvas`), guld #C9A64B som accent, aldrig som brödtext.
 - **Bas:** varm off-white (`canvas`), vit yta, sandtoner för paneler, grafit text.
-- **Accent:** djup skogsgrön (`forest-800`). Grönt används sparsamt.
+- **Accent:** skogsgrön (`forest-800`) för knappar och data. Ljusare grön (`leaf`, knappvarianten `accent`) bara för huvudknappar på mörk bakgrund, som startsidans fotohero.
 - **Nivåfärger:** brons, silver, guld, platina och huvudpartner används bara för sponsringsnivåer och diplom, alltid tillsammans med nivåns namn.
-- **Typografi:** Inter för gränssnitt och brödtext (tabellsiffror via `tabular`). Newsreader för alla `h1` och `h2`, diplom, plakett och rapportrubriker. Stora nyckeltal använder `display-number`.
-- **Form:** radie 6 px, tunna linjer, generöst med luft. Undvik kort i kort, gradienter, emojis.
+- **Typografi:** Inter för gränssnitt och brödtext (tabellsiffror via `tabular`). Rubriker (`h1`, `h2`, `font-display`) i fet Inter med tight spärrning, som i varumärkespaketet. Newsreader används bara på diplom och plakett. Stora nyckeltal använder `display-number`.
+- **Form:** radie 8 px på kontroller och 12 px på kort, tunna linjer, generöst med luft. Gradient bara som mörkgrön toning över foton. Inga emojis.
 - **Siffror:** "1 578 948 kr", "1,6 mnkr", "54 %". Varje siffra ska räknas fram ur data.
 
 ## Byta grafisk profil
@@ -23,7 +24,7 @@ Allt som hör till varumärket samlas så att en ny profil kan läggas in utan a
 
 Säljsidor byggs av blocken i `src/components/marketing/blocks.tsx`: `Section` (ton canvas, surface, sand eller dark), `BigStat`, `Quote`, `ValueColumn` och `CtaBand`.
 
-Grafer: `YearBars` och `CategoryBars` i `src/components/charts/charts.tsx` och `RegionMap` (schematisk karta över Västsverige) i `region-map.tsx`. En serie per graf i skogsgrönt, värdet alltid utskrivet och tooltip vid hovring.
+Grafer: `CumulativeArea` (ackumulerat belopp över tid med hovring), `CategoryDonut` (andelar per område, fem fasta kategorifärger `CATEGORY_COLORS` i fast ordning, resten slås ihop till Övrigt, alltid med namn och procent bredvid), `YearBars` och `CategoryBars` i `src/components/charts/charts.tsx` och `RegionMap` (schematisk karta över Västsverige) i `region-map.tsx`. Värdet alltid utskrivet och tooltip vid hovring; färg bär aldrig informationen ensam. Kategorifärgerna är kontrollerade mot färgblindhet; de är dämpade enligt profilen, därför krävs etiketterna.
 
 Komponenterna är skrivna i shadcn/ui-stil (cva + Tailwind) direkt i repot, eftersom shadcn-registret inte gick att nå från utvecklingsmiljön.
 
