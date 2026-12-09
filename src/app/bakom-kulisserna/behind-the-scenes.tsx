@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
-import { businessStats, projectById, projectSummary } from "@/data/selectors";
+import { ILLUSTRATIVE_REPEAT_RATE, investorMetrics, projectById, projectSummary } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { formatSek, formatSekCompact, platformFee } from "@/domain/money";
 
@@ -53,12 +53,12 @@ const revenue = [
   {
     title: "Marknadsföring för föreningar",
     body: "Föreningen kan köpa till marknadsföring av sitt projekt för att nå fler sponsorer. Reklamen bär Avtrycks namn.",
-    status: "Planerat",
+    status: "Ej verifierad",
   },
   {
     title: "Sponsorpaket för företag",
     body: "Paket med extra synlighet, fler material och flera projekt per år. Företaget betalar för sin synlighet och sprider samtidigt Avtryck.",
-    status: "Planerat",
+    status: "Ej verifierad",
   },
 ];
 
@@ -137,7 +137,8 @@ export function BehindTheScenes() {
   const today = useDemo((s) => s.today);
   const { setPersona, setTourId, setGuideOpen } = useDemo();
   const router = useRouter();
-  const stats = businessStats(dataset, today);
+  const stats = investorMetrics(dataset, today);
+  const pct = (r: number) => `${Math.round(r * 100)} %`;
   const main = projectById(dataset, MAIN_PROJECT_ID)!;
   const mainFunding = projectSummary(dataset, main, today).funding;
 
@@ -157,12 +158,23 @@ export function BehindTheScenes() {
       </section>
 
       <section aria-label="Plattformen i siffror" className="border-b border-line bg-surface">
-        <Container className="grid grid-cols-2 gap-8 py-10 md:grid-cols-5">
-          <Stat value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
-          <Stat value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det" hint="5 % när insamlingarna stängs" />
-          <Stat value={stats.partnerships} label="Partnerskap" />
-          <Stat value={stats.backingCompanies} label="Backande företag" />
-          <Stat value={stats.updates} label="Uppdateringar till partners" />
+        <Container className="flex flex-col gap-8 py-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="text-2xl">Plattformen i siffror</h2>
+            <Badge tone="outline">Räkneexempel ur demon, inte verklig försäljning</Badge>
+          </div>
+          <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+            <Stat size="lg" value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
+            <Stat size="lg" value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det, 5 %" />
+            <Stat size="lg" value={pct(stats.successRate)} label="Insamlingar som nådde grundnivån" hint={`${stats.fundedCount} av ${stats.closedCount} avslutade`} />
+            <Stat size="lg" value={stats.completedProjects} label="Genomförda projekt" />
+          </div>
+          <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-4">
+            <Stat value={stats.backingCompanies} label="Backande företag" />
+            <Stat value={pct(ILLUSTRATIVE_REPEAT_RATE)} label="Företag som backat mer än ett projekt" hint="Exempelvärde" />
+            <Stat value={stats.sponsorsPerFunded.toLocaleString("sv-SE", { maximumFractionDigits: 1 })} label="Företag per finansierat projekt" />
+            <Stat value={stats.updates} label="Uppdateringar till partners" />
+          </div>
         </Container>
       </section>
 
@@ -194,6 +206,29 @@ export function BehindTheScenes() {
                 <p className="text-sm leading-relaxed text-ink-muted">{r.body}</p>
               </article>
             ))}
+          </div>
+          <div className="grid gap-6 rounded-lg border border-line bg-surface p-6 md:grid-cols-[1fr_1.3fr] md:p-8">
+            <div className="flex flex-col gap-2">
+              <span className="eyebrow">Enhetsekonomi</span>
+              <h3 className="text-2xl font-bold tracking-tight">Ett typiskt projekt</h3>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                Medianen av de finansierade projekten i demon. Avgiften är den enda intäkten som räknas här, de andra intäkterna är ännu inte verifierade.
+              </p>
+            </div>
+            <dl className="flex flex-col divide-y divide-line text-sm">
+              <div className="flex justify-between gap-4 pb-3">
+                <dt className="text-ink-muted">Insamlat från företagen</dt>
+                <dd className="tabular">{formatSek(stats.unit.grossOre)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3 font-semibold">
+                <dt>Avtrycks intäkt, 5 %</dt>
+                <dd className="tabular">{formatSek(stats.unit.feeOre)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 pt-3">
+                <dt className="text-ink-muted">Till föreningens projekt</dt>
+                <dd className="tabular">{formatSek(stats.unit.netOre)}</dd>
+              </div>
+            </dl>
           </div>
           <p className="rounded-lg bg-sand-100 p-5 text-sm leading-relaxed">
             <span className="font-medium">Exempel:</span> {main.name} har fått {formatSek(mainFunding.committedOre)} utlovat. Det ger Avtryck{" "}
