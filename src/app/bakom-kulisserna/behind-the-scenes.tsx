@@ -4,6 +4,7 @@ import { ArrowRight, Mail, HeartHandshake, Megaphone, Repeat, Share2, MessageCir
 import { brand } from "@/brand/brand";
 import { useRouter } from "next/navigation";
 import { Fragment } from "react";
+import { FeeCalculator } from "./fee-calculator";
 import { exampleInitiative as ex } from "@/data/journey";
 import { trustPoints } from "@/data/about";
 import { Container } from "@/components/layout/container";
@@ -299,6 +300,8 @@ export function BehindTheScenes() {
             </div>
           )}
         </section>
+
+        <FeeCalculator />
 
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Skalbarhet" title="Varför marginalen ökar med volymen">

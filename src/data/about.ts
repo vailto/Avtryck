@@ -29,7 +29,7 @@ export const trustPoints = [
   {
     icon: FileText,
     title: "Öppen budget och rapportering",
-    body: "Budget, avgift, uppdateringar och resultat syns för alla partners.",
+    body: "Budget, uppdateringar och resultat syns för alla partners.",
   },
 ];
 

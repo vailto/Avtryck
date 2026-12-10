@@ -1,3 +1,4 @@
+import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReportData } from "@/data/materials";
 import { measurementKindLabel } from "@/domain/impact";
@@ -173,7 +174,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           <Text>{formatSek(data.committedOre)}</Text>
         </View>
         <View style={s.row}>
-          <Text style={s.muted}>Avtrycks avgift, 8 %</Text>
+          <Text style={s.muted}>{FEE_BUDGET_LABEL}</Text>
           <Text style={s.muted}>{formatSek(data.feeOre)}</Text>
         </View>
         <View style={[s.row, { borderBottomColor: c.ink }]}>

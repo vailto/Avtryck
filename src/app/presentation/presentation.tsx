@@ -83,7 +83,7 @@ export function Presentation() {
         tone="sand"
         eyebrow="Värdet för företagen"
         title="Därför går företag in, och med mer."
-        lead="Avgiften betalar för det som gör ett sponsorbidrag värt mer för företaget, under bygget och åren efter."
+        lead="Det här gör ett sponsorbidrag värt mer för företaget, under bygget och åren efter."
       >
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {companyValue.map((v, i) => {

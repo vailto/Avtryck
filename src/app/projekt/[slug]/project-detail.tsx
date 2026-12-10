@@ -1,6 +1,5 @@
 "use client";
 
-import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { ArrowLeft, Check, CheckCircle2, MapPin, Share2, ShieldCheck, Sprout, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { MobileMore } from "@/components/ui/mobile-more";
@@ -290,18 +289,17 @@ export function ProjectDetail({ slug }: { slug: string }) {
                     <td className="tabular py-2.5 text-right">{formatSek(b.amountOre)}</td>
                   </tr>
                 ))}
-                <tr>
-                  <td className="py-2.5">{FEE_BUDGET_LABEL}</td>
-                  <td className="tabular py-2.5 text-right">{formatSek(budget.platformFeeOre)}</td>
-                </tr>
               </tbody>
               <tfoot className="border-t-2 border-line-strong">
                 <tr>
-                  <td className="pt-3 font-semibold">Grundnivå</td>
-                  <td className="tabular pt-3 text-right font-semibold">{formatSek(budget.goalGrossOre)}</td>
+                  <td className="pt-3 font-semibold">Summa</td>
+                  <td className="tabular pt-3 text-right font-semibold">{formatSek(budget.netBudgetOre)}</td>
                 </tr>
               </tfoot>
             </table>
+            <p className="mt-3 text-xs leading-relaxed text-ink-subtle">
+              Grundnivån, {formatSek(budget.goalGrossOre)}, inkluderar även granskning, spridning och rapporter.
+            </p>
             </MobileMore>
           </Block>
 
