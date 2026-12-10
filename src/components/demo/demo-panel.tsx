@@ -102,7 +102,7 @@ export function DemoPanel() {
           className={`${compact ? "p-3" : "max-h-[42dvh] p-2.5 sm:max-h-[50dvh] sm:p-5"} w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface text-sm text-ink shadow-soft sm:w-[23rem]`}
         >
           <header className={`${compact ? "mb-2" : "mb-3"} hidden items-center justify-between sm:flex`}>
-            <span className="eyebrow">Från mål till resultat</span>
+            <span className="eyebrow">{current.part ?? "Från mål till resultat"}</span>
             <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="rounded p-1 text-ink-muted hover:bg-sand-100">
               <X className="size-4" />
             </button>

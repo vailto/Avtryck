@@ -10,6 +10,7 @@ import { ProjectVisual } from "@/components/project/project-visual";
 import { ButtonLink } from "@/components/ui/button";
 import { TierMark } from "@/components/ui/tier-mark";
 import { brand } from "@/brand/brand";
+import { problems } from "@/data/pitch";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, platformStats, projectById, projectSponsors, projectSummary, publishedProjects } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -20,25 +21,6 @@ import { formatMonth, formatNumber } from "@/lib/format";
 
 /** Genomfört projekt som visas som bevis på startsidan. */
 const SHOWCASE_ID = "p-utegym-delsjon";
-
-const problems = {
-  initiator: {
-    title: "Föreningen",
-    points: [
-      "Tid och kompetens saknas för att paketera och sälja in ett projekt.",
-      "Finansieringen hänger på personliga kontakter med några få företag.",
-      "Sponsorkontakter, rapporter och kommunikation tar tid från verksamheten.",
-    ],
-  },
-  company: {
-    title: "Företaget",
-    points: [
-      "Förfrågningar är svåra att jämföra och prioritera.",
-      "Sponsringen ger sällan något att visa upp efteråt.",
-      "Resultat och dokumentation sprids ut på olika kontaktpersoner.",
-    ],
-  },
-};
 
 const steps = [
   { title: "Föreningen beskriver projektet", body: "Behov, budget, nivåer och hur nyttan ska mätas. En ansökan räcker." },
