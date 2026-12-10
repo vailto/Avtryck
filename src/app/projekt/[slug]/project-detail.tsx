@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Check, CheckCircle2, MapPin, Share2, ShieldCheck, Sprout, Tag, Users } from "lucide-react";
 import Link from "next/link";
+import { MobileMore } from "@/components/ui/mobile-more";
 import { useState } from "react";
 import { CaseStats, CaseTimeline, FundingCurve, PromiseTable, Voices } from "@/components/cases/case-parts";
 import { Container } from "@/components/layout/container";
@@ -165,7 +166,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
         <div className="flex min-w-0 flex-col gap-10">
           {story && (
             <>
-              <section className="flex flex-col gap-6 rounded-lg bg-forest-900 p-8 text-white md:p-10">
+              <section className="flex flex-col gap-6 rounded-lg bg-forest-900 p-6 text-white sm:p-8 md:p-10">
                 <div className="flex flex-col gap-2">
                   <span className="text-xs font-medium tracking-[0.18em] text-forest-300 uppercase">
                     Referenscase · Genomfört {formatDate(project.completedAt!)}
@@ -175,7 +176,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 <CaseStats story={story} compact className="border-t border-white/15 pt-6 [&_dt]:text-white/70" />
               </section>
               <Block id="resultat" title="Resultat mot löfte">
-                <p className="text-sm text-ink-muted">
+                <p className="hidden text-sm text-ink-muted sm:block">
                   Det {story.organization.name} lovade i ansökan, jämfört med det som rapporterats och mätts efter invigningen.
                 </p>
                 <PromiseTable story={story} />
@@ -184,11 +185,15 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 <FundingCurve story={story} />
               </Block>
               <Block id="berattelsen" title="Från idé till invigning">
-                <CaseTimeline story={story} />
+                <MobileMore label="Visa hela tidslinjen">
+                  <CaseTimeline story={story} />
+                </MobileMore>
               </Block>
               {story.voices.length > 0 && (
                 <Block id="roster" title="Röster om projektet">
-                  <Voices story={story} />
+                  <MobileMore label="Läs vad de säger">
+                    <Voices story={story} />
+                  </MobileMore>
                 </Block>
               )}
             </>
@@ -196,6 +201,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           <section id="om" className={cn("flex scroll-mt-32 flex-col gap-4", story && "border-t border-line pt-8")}>
             {story && <h2 className="text-xl tracking-tight">Om projektet</h2>}
                         <p className="leading-relaxed text-ink-muted">{project.description}</p>
+            <MobileMore label="Behovet och vilka som gynnas">
             <div className="grid gap-6 pt-2 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <h3 className="eyebrow">Behovet</h3>
@@ -206,6 +212,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 <p className="text-sm leading-relaxed">{project.beneficiaries}</p>
               </div>
             </div>
+            </MobileMore>
           </section>
 
           <Block id="finansieringsnivaer" title="Vad pengarna räcker till">
@@ -230,7 +237,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   </div>
                 ))}
               </div>
-              <p className="text-xs leading-relaxed text-ink-subtle">
+              <p className="hidden text-xs leading-relaxed text-ink-subtle sm:block">
                 Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av initiativtagaren, uppmätta värden bygger på räkning eller mätning.
                 Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
               </p>
@@ -266,6 +273,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           )}
 
           <Block title="Budget för grundnivån">
+            <MobileMore label="Visa budgeten">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-line">
                 {project.budget.map((b) => (
@@ -290,6 +298,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </tr>
               </tfoot>
             </table>
+            </MobileMore>
           </Block>
 
           {!story && (
@@ -318,8 +327,8 @@ export function ProjectDetail({ slug }: { slug: string }) {
           {!story && (
             <Block id="uppdateringar" title="Uppdateringar och tidslinje">
               <ol className="relative flex flex-col gap-6 border-l border-line pl-6">
-                {events.slice(0, 10).map((e) => (
-                  <li key={e.id} className="relative flex flex-col gap-1">
+                {events.slice(0, 10).map((e, i) => (
+                  <li key={e.id} className={cn("relative flex-col gap-1", i < 4 ? "flex" : "hidden sm:flex")}>
                     <span
                       aria-hidden
                       className={cn(
@@ -329,7 +338,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                     />
                     <span className="text-xs text-ink-subtle">{formatDate(e.at)}</span>
                     <span className={cn("text-sm", e.type === "update" && "font-medium")}>{e.title}</span>
-                    {e.body && <p className="text-sm leading-relaxed text-ink-muted">{e.body}</p>}
+                    {e.body && <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{e.body}</p>}
                   </li>
                 ))}
               </ol>
@@ -337,6 +346,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
           )}
 
           <Block title="Vad Avtryck har granskat">
+            <MobileMore label="Visa granskningen">
             <div className="grid gap-6 text-sm sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <h3 className="font-medium">Granskat av Avtryck</h3>
@@ -352,11 +362,13 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </p>
               </div>
             </div>
+            </MobileMore>
           </Block>
         </div>
 
         <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-          <div className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6">
+          {/* På mobil står finansieringen redan överst på sidan, så kortet visas bara på dator. */}
+          <div className="hidden flex-col gap-6 rounded-lg border border-line bg-surface p-6 lg:flex">
             <FundingBar project={project} funding={funding} />
             <div className="grid grid-cols-2 gap-4 border-t border-line pt-5">
               <Stat value={sponsorCount} label="Företag" />

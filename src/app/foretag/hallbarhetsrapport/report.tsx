@@ -40,7 +40,7 @@ function Content() {
             {r.company.name} · Översikt
           </Link>
           <span className="eyebrow">Hållbarhetsrapport {r.year}</span>
-          <h1 className="text-4xl tracking-tight">Samhällsengagemang via Avtryck</h1>
+          <h1 className="text-3xl tracking-tight [overflow-wrap:anywhere] sm:text-4xl">Samhällsengagemang via Avtryck</h1>
           <p className="text-ink-muted">
             {r.company.name} · Underlag sammanställt {formatDate(today)}
           </p>
@@ -88,8 +88,8 @@ function Content() {
               <tr>
                 <th className="py-2 font-medium">Resultat</th>
                 <th className="py-2 text-right font-medium">Er andel</th>
-                <th className="py-2 text-right font-medium">Projektens totalt</th>
-                <th className="py-2 pl-6 font-medium">Underlag</th>
+                <th className="hidden sm:table-cell print:table-cell py-2 text-right font-medium">Projektens totalt</th>
+                <th className="hidden sm:table-cell print:table-cell py-2 pl-6 font-medium">Underlag</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -99,10 +99,10 @@ function Content() {
                   <td className="tabular py-2.5 text-right font-medium">
                     {formatNumber(m.attributed)} {m.unit}
                   </td>
-                  <td className="tabular py-2.5 text-right text-ink-muted">
+                  <td className="hidden sm:table-cell print:table-cell tabular py-2.5 text-right text-ink-muted">
                     {formatNumber(m.projectTotal)} {m.unit}
                   </td>
-                  <td className="py-2.5 pl-6 text-ink-muted">{measurementKindLabel[m.weakestKind]}</td>
+                  <td className="hidden sm:table-cell print:table-cell py-2.5 pl-6 text-ink-muted">{measurementKindLabel[m.weakestKind]}</td>
                 </tr>
               ))}
             </tbody>
@@ -116,10 +116,10 @@ function Content() {
           <thead className="border-b border-line-strong text-left text-xs text-ink-muted">
             <tr>
               <th className="py-2 font-medium">Projekt</th>
-              <th className="py-2 font-medium">Område</th>
-              <th className="py-2 font-medium">Nivå</th>
+              <th className="hidden sm:table-cell print:table-cell py-2 font-medium">Område</th>
+              <th className="hidden sm:table-cell print:table-cell py-2 font-medium">Nivå</th>
               <th className="py-2 text-right font-medium">Belopp</th>
-              <th className="py-2 pl-6 font-medium">Status</th>
+              <th className="py-2 pl-3 font-medium sm:pl-6">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -131,12 +131,12 @@ function Content() {
                     <div className="font-medium">{row.project.name}</div>
                     <div className="text-xs text-ink-subtle">{row.project.location.municipality}</div>
                   </td>
-                  <td className="py-2.5 text-ink-muted">{categoryName(dataset, row.project.categoryId)}</td>
-                  <td className="py-2.5">
+                  <td className="hidden sm:table-cell print:table-cell py-2.5 text-ink-muted">{categoryName(dataset, row.project.categoryId)}</td>
+                  <td className="hidden sm:table-cell print:table-cell py-2.5">
                     <TierMark tone={row.tier.tone} name={row.tier.name} className="font-normal" />
                   </td>
                   <td className="tabular py-2.5 text-right">{formatSek(row.sponsorship.amountOre)}</td>
-                  <td className="py-2.5 pl-6">
+                  <td className="py-2.5 pl-3 sm:pl-6">
                     <Badge tone={done ? "positive" : "neutral"}>
                       {done
                         ? "Genomfört"

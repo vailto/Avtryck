@@ -8,6 +8,7 @@ import { AvoidedWork, FeeCalculator, Givebacks, ReuseFlow } from "./benefits";
 import { BeforeAfter } from "@/components/project/before-after";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { MobileMore } from "@/components/ui/mobile-more";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { exampleBudget, exampleInitiative as ex, journeyStages } from "@/data/journey";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
@@ -69,7 +70,7 @@ export function ForOrganizations() {
                   {i < 2 && <Badge tone="outline">Kommande</Badge>}
                 </span>
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">{s.body}</p>
+                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{s.body}</p>
               </li>
             ))}
           </ol>
@@ -158,7 +159,9 @@ export function ForOrganizations() {
                   <dd className="tabular font-semibold">{formatSek(budget.grossOre)}</dd>
                 </div>
               </dl>
-              <ProjectBrief />
+              <MobileMore label="Visa beskrivningen till företagen">
+                <ProjectBrief />
+              </MobileMore>
             </article>
           </div>
         </section>

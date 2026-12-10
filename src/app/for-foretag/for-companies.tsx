@@ -106,14 +106,14 @@ export function ForCompanies() {
           <SectionHeading eyebrow="Det här får ni" title="Ert engagemang syns, länge">
             Allt material tas fram ur projektets egna data, så siffrorna stämmer alltid med det som faktiskt hänt.
           </SectionHeading>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
             {deliverables.map((d) => (
               <article key={d.title} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={d.image} alt={d.alt} className="aspect-[16/10] w-full object-cover" loading="lazy" />
-                <div className="flex flex-col gap-2 p-6">
-                  <h3 className="font-semibold">{d.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">{d.body}</p>
+                <div className="flex flex-col gap-2 p-3 sm:p-6">
+                  <h3 className="text-sm leading-snug font-semibold sm:text-base sm:leading-normal">{d.title}</h3>
+                  <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{d.body}</p>
                 </div>
               </article>
             ))}
@@ -152,7 +152,7 @@ export function ForCompanies() {
               <li key={s.title} className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4">
                 <span className="text-xs text-ink-subtle tabular-nums">Steg {i + 1}</span>
                 <h3 className="font-semibold">{s.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">{s.body}</p>
+                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{s.body}</p>
               </li>
             ))}
           </ol>
