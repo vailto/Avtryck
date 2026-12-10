@@ -125,6 +125,14 @@ export interface FundingSnapshot {
   isOpenForSponsoring: boolean;
 }
 
+/**
+ * Avtrycks avgift om insamlingen stängde på det här beloppet. Under grundnivån blir projektet inte av,
+ * inga pengar dras och avgiften är 0 kr.
+ */
+export function feeIfClosedNow(project: Project, committedOre: Ore): Ore {
+  return committedOre >= fundingTargets(project).goal.grossOre ? platformFee(committedOre) : 0;
+}
+
 export function daysBetween(from: IsoDate, to: IsoDate): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 }

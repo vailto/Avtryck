@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Building2, ChartColumnIncreasing, HeartHandshake, Leaf, Users } from "lucide-react";
+import { ArrowRight, ChartColumnIncreasing, HeartHandshake, Leaf, Lightbulb, Users } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { BigStat, CtaBand, Quote, Section, ValueColumn } from "@/components/marketing/blocks";
@@ -92,11 +92,11 @@ export default function HomePage() {
                 upp.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/for-foretag" size="lg" variant="accent">
-                  <Building2 /> Jag representerar ett företag
+                <ButtonLink href="/projekt" size="lg" variant="accent">
+                  <HeartHandshake /> Jag vill stötta ett projekt
                 </ButtonLink>
                 <ButtonLink href="/for-foreningar" size="lg" variant="inverted">
-                  <HeartHandshake /> Jag driver en förening
+                  <Lightbulb /> Jag vill starta ett projekt
                 </ButtonLink>
               </div>
             </div>
@@ -284,13 +284,14 @@ export default function HomePage() {
       </Section>
 
       {/* 6. Avtryck i siffror */}
-      <Section tone="dark" eyebrow="Avtryck i siffror" title="Det som redan har blivit av.">
+      <Section tone="dark" eyebrow="Avtryck i siffror" title="Så ser det ut i demon.">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
-          <BigStat dark value={formatSekCompact(stats.committedOre)} label="Finansierat via Avtryck" />
+          <BigStat dark value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
           <BigStat dark value={stats.completedProjects} label="Genomförda projekt" />
           <BigStat dark value={stats.backingCompanies} label="Backande företag" />
           <BigStat dark value={stats.municipalities} label="Kommuner" />
         </div>
+        <p className="text-sm text-white/60">Räknat ur demons påhittade projekt, inte verklig försäljning.</p>
       </Section>
 
       {/* 7. Pågående projekt */}

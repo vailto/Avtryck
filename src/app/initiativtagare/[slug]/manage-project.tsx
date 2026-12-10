@@ -28,7 +28,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 
 export function ManageProject({ slug }: { slug: string }) {
   return (
-    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: "o-kvarnbacken" }} title="Projektportalen är till för initiativtagare">
+    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: "o-kvarnbacken" }} title="Projektportalen är till för föreningar">
       <Manage slug={slug} />
     </RequirePersona>
   );

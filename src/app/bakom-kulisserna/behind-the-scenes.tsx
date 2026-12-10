@@ -12,9 +12,9 @@ import { MobileMore } from "@/components/ui/mobile-more";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
-import { ILLUSTRATIVE_REPEAT_RATE, investorMetrics, projectById, projectSummary } from "@/data/selectors";
+import { feeExample, investorMetrics, projectById } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
-import { formatSek, formatSekCompact, platformFee } from "@/domain/money";
+import { formatSek, formatSekCompact } from "@/domain/money";
 
 /** Spridningsloopen: varje projekt marknadsför Avtryck från två håll. */
 
@@ -36,6 +36,35 @@ const revenue = [
   },
 ];
 
+/** Vad avgiften täcker, vad projektets budget betalar och vad som säljs separat. Ett utgångsläge, inte en prislista. */
+const feeCoverage = [
+  {
+    title: "Ingår i avgiften, 5 %",
+    items: [
+      "Granskningen innan insamlingen öppnar",
+      "Projektsida, avtal, fakturering och utbetalning",
+      "Digitalt diplom, SoMe-paket och slutrapport, som skapas ur projektets data",
+      "Treårsuppföljningen: korta frågor och ett artikelutkast",
+    ],
+  },
+  {
+    title: "Betalas av projektets budget",
+    items: [
+      "Fysisk plakett och skylt på plats",
+      "Invigningen",
+      "Föreningen tar upp dem som poster i budgeten, så de finansieras av insamlingen",
+    ],
+  },
+  {
+    title: "Säljs separat, ej verifierat",
+    items: [
+      "Film och artikelserie utöver det som ingår i de högsta nivåerna i större projekt",
+      "Sponsorpaket med extra synlighet för företag",
+      "Marknadsföring av projektet för föreningar",
+    ],
+  },
+];
+
 const roadmap = [
   {
     title: "Demo av plattformen",
@@ -43,7 +72,7 @@ const roadmap = [
   },
   {
     title: "De första föreningarna",
-    body: "Vi tar in några initiativtagare och hjälper dem igång, med mer handpåläggning i början.",
+    body: "Vi tar in några föreningar och hjälper dem igång, med mer handpåläggning i början.",
   },
   {
     title: "Matcha sponsorer för hand",
@@ -126,7 +155,7 @@ export function BehindTheScenes() {
   const stats = investorMetrics(dataset, today);
   const pct = (r: number) => `${Math.round(r * 100)} %`;
   const main = projectById(dataset, MAIN_PROJECT_ID)!;
-  const mainFunding = projectSummary(dataset, main, today).funding;
+  const fee = feeExample(dataset);
 
   return (
     <div className={hydrated ? "" : "opacity-0"}>
@@ -193,9 +222,8 @@ export function BehindTheScenes() {
             />
             <Stat size="lg" value={stats.completedProjects} label="Genomförda projekt" />
           </div>
-          <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-3">
             <Stat value={stats.backingCompanies} label="Backande företag" />
-            <Stat value={pct(ILLUSTRATIVE_REPEAT_RATE)} label="Företag som backat mer än ett projekt" hint="Exempelvärde" />
             <Stat value={stats.sponsorsPerFunded.toLocaleString("sv-SE", { maximumFractionDigits: 1 })} label="Företag per finansierat projekt" />
             <Stat value={stats.updates} label="Uppdateringar till partners" />
           </div>
@@ -257,21 +285,58 @@ export function BehindTheScenes() {
               </div>
             </dl>
           </div>
-          <p className="rounded-lg bg-sand-100 p-5 text-sm leading-relaxed">
-            <span className="font-medium">Räkneexempel ur demon:</span> {main.name}{" "}
-            {mainFunding.isOpenForSponsoring ? (
-              <>
-                har fått {formatSek(mainFunding.committedOre)} utlovat. Stängde insamlingen nu skulle Avtrycks avgift bli{" "}
-                {formatSek(platformFee(mainFunding.committedOre))}, och föreningen får resten.
-              </>
-            ) : (
-              <>
-                samlade in {formatSek(mainFunding.committedOre)}. Avtrycks avgift blev {formatSek(platformFee(mainFunding.committedOre))}, och föreningen fick
-                resten.
-              </>
-            )}{" "}
-            Det är demons påhittade siffror, ingen verklig försäljning.
-          </p>
+          <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 md:p-8">
+            <div className="flex flex-col gap-2">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="eyebrow">Vad avgiften täcker</span>
+                <Badge tone="outline">Utgångsläge, att validera</Badge>
+              </span>
+              <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
+                Ett typiskt projekt ger {formatSek(stats.unit.feeOre)} i avgift. Den räcker till det plattformen gör ur projektets egna data, inte till
+                specialproducerat material för varje sponsor. Det som kostar på riktigt ligger i projektets budget eller säljs separat.
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {feeCoverage.map((c) => (
+                <div key={c.title} className="flex flex-col gap-2 rounded-md bg-sand-50 p-4 text-sm">
+                  <h3 className="font-semibold">{c.title}</h3>
+                  <ul className="flex flex-col gap-1.5 leading-relaxed text-ink-muted">
+                    {c.items.map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+          {fee && (
+            <div className="flex flex-col gap-4 rounded-lg bg-sand-100 p-5 text-sm leading-relaxed md:p-6">
+              <p>
+                <span className="font-medium">Räkneexempel ur demon: {fee.project.name}.</span> Avgiften tas bara ut om grundnivån nås. Därför är
+                Nordviks bidrag det ögonblick då Avtryck tjänar pengar.
+              </p>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1 rounded-md bg-surface p-4">
+                  <dt className="text-xs text-ink-muted">Före Nordvik</dt>
+                  <dd className="tabular text-lg font-semibold">{formatSek(fee.beforeOre)} utlovat</dd>
+                  <dd className="text-ink-muted">
+                    Under grundnivån på {formatSek(fee.goalOre)}. Stängde insamlingen här blev planen inte av: inga pengar dras och avgiften blir{" "}
+                    {formatSek(fee.feeBeforeOre)}.
+                  </dd>
+                </div>
+                <div className="flex flex-col gap-1 rounded-md bg-surface p-4">
+                  <dt className="text-xs text-ink-muted">
+                    Efter Nordvik, {fee.tierName} med {formatSek(fee.amountOre)}
+                  </dt>
+                  <dd className="tabular text-lg font-semibold text-forest-800">{formatSek(fee.afterOre)} utlovat</dd>
+                  <dd className="text-ink-muted">
+                    Avtryck får {formatSek(fee.feeAfterOre)} och projektet {formatSek(fee.netAfterOre)}.
+                  </dd>
+                </div>
+              </dl>
+              <p className="text-xs text-ink-muted">Det är demons påhittade siffror, ingen verklig försäljning.</p>
+            </div>
+          )}
         </section>
 
         <section data-tour="spridning" className="flex flex-col gap-8">

@@ -6,7 +6,7 @@ import { formatSek, formatSekCompact } from "@/domain/money";
 import type { CategoryId, Dataset } from "@/domain/types";
 import { activeSponsorships, fundingSnapshot } from "@/domain/funding";
 import { currentMetricValues } from "@/domain/impact";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, metricPhrase } from "@/lib/format";
 import { companyById, companyInsights, organizationById, projectById } from "./selectors";
 
 /** Globala målen som varje område främst bidrar till. Vägledande koppling, inte en certifiering. */
@@ -188,7 +188,7 @@ export function sponsorBriefText(b: SponsorBrief, url: string): string {
     `Vårt bidrag: ${formatSek(b.amountOre)} som ${b.tierName}, ${Math.round(b.share * 100)} % av det som samlats in.`,
     `Projektet totalt: ${formatSek(b.totalOre)} från ${b.partners} företag.`,
   ];
-  if (b.results.length > 0) lines.push(`Resultat hittills: ${listSv(b.results.map((r) => `${formatNumber(r.value)} ${r.unit} (${lower(r.label)})`))}.`);
+  if (b.results.length > 0) lines.push(`Resultat hittills: ${listSv(b.results.map((r) => `${formatNumber(r.value)} ${metricPhrase(r.unit, r.label)}`))}.`);
   lines.push("", `Mer om projektet: ${url}`);
   return lines.join("\n");
 }

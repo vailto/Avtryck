@@ -2,7 +2,7 @@
  * Läsfunktioner mot datamängden. Sidor och komponenter hämtar data härifrån,
  * aldrig direkt ur arrayerna, så att ett riktigt datalager kan bytas in senare.
  */
-import { activeSponsorships, fundingSnapshot, fundingTargets, projectLedger, type FundingSnapshot } from "@/domain/funding";
+import { activeSponsorships, feeIfClosedNow, fundingSnapshot, fundingTargets, projectLedger, type FundingSnapshot } from "@/domain/funding";
 import { companyImpact, companyTotals, currentMetricValues } from "@/domain/impact";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
 import { platformFee } from "@/domain/money";
@@ -303,13 +303,26 @@ export function companyInsights(d: Dataset, companyId: string, now: string) {
  * Affären när Nordvik backar huvudprojektet: insamlat före och efter, vilken nivå som passerades och vilken avgift
  * Avtryck skulle ta ut om insamlingen stängde på beloppet. Avgiften är beräknad, inte intäktsförd.
  */
+/** Utfäst belopp på huvudprojektet just före och just efter Nordviks bidrag. Senare bidrag räknas inte med. */
+function pledgesAroundNordvik(d: Dataset, projectId: string, sponsorshipId: string | null): { beforeOre: number; afterOre: number | null } {
+  const cancelled = new Set(d.transactions.filter((t) => t.type === "pledge_cancelled").map((t) => t.sponsorshipId));
+  let before = 0;
+  for (const t of d.transactions) {
+    if (t.projectId !== projectId || t.type !== "pledge" || cancelled.has(t.sponsorshipId)) continue;
+    if (sponsorshipId && t.sponsorshipId === sponsorshipId) return { beforeOre: before, afterOre: before + t.amountOre };
+    before += t.amountOre;
+  }
+  return { beforeOre: before, afterOre: null };
+}
+
 export function nordvikDeal(d: Dataset, now: string) {
   const project = projectById(d, MAIN_PROJECT_ID);
   if (!project) return null;
   const own = activeSponsorships(d.sponsorships, d.transactions).find((s) => s.projectId === project.id && s.companyId === MAIN_COMPANY_ID);
   if (!own) return null;
-  const after = fundingSnapshot(project, d.transactions, now).committedOre;
-  const before = after - own.amountOre;
+  const around = pledgesAroundNordvik(d, project.id, own.id);
+  const before = around.beforeOre;
+  const after = around.afterOre ?? fundingSnapshot(project, d.transactions, now).committedOre;
   const targets = fundingTargets(project);
   const crossed = targets.all.filter((t) => t.grossOre > before && t.grossOre <= after);
   const ledger = projectLedger(project.id, d.transactions);
@@ -322,22 +335,45 @@ export function nordvikDeal(d: Dataset, now: string) {
     goal: targets.goal,
     top: targets.top,
     crossed,
-    ratioToTop: after / targets.top.grossOre,
-    feeIfClosedOre: platformFee(after),
+    /** Nästa nivå efter Nordviks bidrag, t.ex. belysningen. */
+    next: targets.all.find((t) => t.grossOre > after) ?? null,
+    feeIfClosedOre: feeIfClosedNow(project, after),
     /** Avgift som faktiskt har tagits ut, dvs. bokförd när pengarna dragits. 0 så länge insamlingen pågår. */
     feeCollectedOre: ledger.platformFeeOre,
   };
 }
 
 /**
+ * Avgiftsexemplet för investerare: huvudprojektet före och efter Nordviks bidrag. Före är grundnivån inte nådd,
+ * så avgiften är 0 kr. Gäller oavsett var i rundturen demon står.
+ */
+export function feeExample(d: Dataset) {
+  const project = projectById(d, MAIN_PROJECT_ID);
+  if (!project) return null;
+  const tier = project.tiers.find((t) => t.id === `${MAIN_PROJECT_ID}-main`);
+  if (!tier) return null;
+  const own = activeSponsorships(d.sponsorships, d.transactions).find((s) => s.projectId === project.id && s.companyId === MAIN_COMPANY_ID);
+  const around = pledgesAroundNordvik(d, project.id, own?.id ?? null);
+  const beforeOre = around.beforeOre;
+  const afterOre = around.afterOre ?? beforeOre + tier.amountOre;
+  const goalOre = fundingTargets(project).goal.grossOre;
+  const feeAfterOre = feeIfClosedNow(project, afterOre);
+  return {
+    project,
+    tierName: tier.name,
+    amountOre: afterOre - beforeOre,
+    beforeOre,
+    goalOre,
+    feeBeforeOre: feeIfClosedNow(project, beforeOre),
+    afterOre,
+    feeAfterOre,
+    netAfterOre: afterOre - feeAfterOre,
+  };
+}
+
+/**
  * Nyckeltal för investerarvyn, framräknade ur demodatan. Inga prognoser: bara det som har hänt i datan.
  */
-/**
- * Andel företag som backat mer än ett projekt. Exempelvärde: demons seedade
- * företag backar många projekt var, så ett uträknat värde blir orealistiskt (100 %).
- */
-export const ILLUSTRATIVE_REPEAT_RATE = 0.23;
-
 export function investorMetrics(d: Dataset, now: string) {
   const biz = businessStats(d, now);
   const snaps = publishedProjects(d).map((p) => ({ p, s: fundingSnapshot(p, d.transactions, now) }));

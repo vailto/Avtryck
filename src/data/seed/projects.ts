@@ -1,4 +1,5 @@
 import type { CategoryId, Location, ProjectImage } from "@/domain/types";
+import { exampleBudgetLines } from "../journey";
 import { MAIN_PROJECT_ID } from "./catalog";
 
 /**
@@ -67,10 +68,10 @@ export const projectDefs: ProjectDef[] = [
   {
     id: MAIN_PROJECT_ID,
     slug: "spontanidrott-for-alla-goteborg",
-    name: "Spontanidrott för alla – Göteborg",
-    shortDescription: "En ny 7-manna konstgräsplan i Backa, öppen för föreningsidrott, skolor och spontanspel.",
+    name: "Konstgräsplan i Backa",
+    shortDescription: "En ny 7-manna konstgräsplan vid Backavallen, öppen för föreningsidrott, skolor och spontanspel.",
     description:
-      "Kvarnbackens IF vill bygga en ny 7-manna konstgräsplan vid Backavallen på Hisingen. Planen ska användas av föreningens 420 barn och ungdomar, av två närliggande skolor dagtid och vara öppen för spontanspel kvällar och helger. Föreningen står för ideellt arbete med markberedning, staket och invigning.",
+      "Kvarnbackens IF vill bygga en ny 7-manna konstgräsplan vid Backavallen på Hisingen. Planen ska användas av föreningens barn- och ungdomslag, av två närliggande skolor dagtid och vara öppen för spontanspel kvällar och helger. Föreningen står för ideellt arbete med invigningen och den löpande skötseln av planen.",
     problem:
       "Barn- och ungdomsfotbollen i Backa har fler lag än det finns träningstider. I dag får de yngsta lagen träna en gång i veckan, och området saknar en öppen yta för spontanidrott.",
     beneficiaries: "Barn och unga 6–19 år i Backa, elever på två grundskolor och boende i området.",
@@ -84,6 +85,8 @@ export const projectDefs: ProjectDef[] = [
       after: { src: "/images/foto/backa-efter.webp", alt: "Samma plats efter invigningen: en ny konstgräsplan med staket där barn och unga spelar fotboll" },
     },
     netKr: 1_200_000,
+    // Samma budget som projektplanen på För föreningar: de valda offerterna plus föreningens egna poster.
+    budget: exampleBudgetLines(),
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
     scenario: { kind: "open", ratio: 0.7 },

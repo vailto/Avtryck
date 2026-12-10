@@ -121,6 +121,14 @@ export function companyTotals(
   };
 }
 
+/** Rubrik för en grupp resultat, t.ex. "Rapporterade resultat". */
+export const resultsKindLabel: Record<MeasurementKind, string> = {
+  expected: "Förväntade resultat",
+  reported: "Rapporterade resultat",
+  measured: "Uppmätta resultat",
+  verified: "Verifierade resultat",
+};
+
 export const measurementKindLabel: Record<MeasurementKind, string> = {
   expected: "Förväntad",
   reported: "Rapporterad",

@@ -7,6 +7,8 @@ import { activeSponsorships, fundingTargets, projectLedger } from "@/domain/fund
 import { companyShare, currentMetricValues, type MetricValue } from "@/domain/impact";
 import { formatSek } from "@/domain/money";
 import type { Company, Dataset, Organization, Project, Sponsorship, SponsorshipTier } from "@/domain/types";
+import { exampleInitiative } from "./journey";
+import { MAIN_PROJECT_ID } from "./seed/catalog";
 import { categoryName, companyById, organizationById, projectById, projectEvents, projectSponsors } from "./selectors";
 
 /** Stabil, läsbar certifikatsidentitet, t.ex. AVT-2025-K4F9QZ. */
@@ -92,6 +94,8 @@ export interface ReportData {
   updates: { at: string; title: string; body?: string }[];
   /** När treårsuppföljningen är planerad. */
   followUpAt: string;
+  /** Måtten som föreningen satte mål för i projektplanen: utgångsläge, mål och rapporterat utfall. */
+  goals: { label: string; now: string; target: string; outcome: string }[];
 }
 
 export function reportFor(d: Dataset, projectId: string, companyId?: string): ReportData | null {
@@ -112,6 +116,7 @@ export function reportFor(d: Dataset, projectId: string, companyId?: string): Re
     metrics: currentMetricValues(project, d.measurements),
     milestones: project.milestones,
     followUpAt: addYears(project.completedAt, FOLLOW_UP_YEARS),
+    goals: project.id === MAIN_PROJECT_ID ? exampleInitiative.baseline.answers.map((a) => ({ ...a })) : [],
     updates: projectEvents(d, projectId)
       .filter((e) => e.type === "update" || e.type === "completed" || e.type === "impact_reported")
       .map((e) => ({ at: e.at, title: e.title, body: e.body })),
@@ -125,4 +130,32 @@ export function companyLibrary(d: Dataset, companyId: string) {
     .map((s) => projectById(d, s.projectId)!)
     .filter((p) => p.completedAt)
     .sort((a, b) => b.completedAt!.localeCompare(a.completedAt!));
+}
+
+export interface BenefitDelivery {
+  benefit: string;
+  status: "delivered" | "planned";
+  /** Planerat datum för det som ännu inte levererats. */
+  at?: string;
+  /** Var det levererade går att se: ett avsnitt på materialsidan eller en sida. */
+  href?: string;
+  /** Artikelserien visas som listan över publicerade delar. */
+  articles?: boolean;
+}
+
+/**
+ * Status för en motprestation i ett genomfört projekt. Uppföljningen ligger i framtiden och är planerad,
+ * resten levereras senast vid invigningen och pekar på var det går att se.
+ */
+export function benefitDelivery(benefit: string, project: Project, followUpAt: string): BenefitDelivery {
+  const b = benefit.toLowerCase();
+  if (/uppföljning|efter tre år/.test(b)) return { benefit, status: "planned", at: followUpAt };
+  if (b.includes("artikelserie")) return { benefit, status: "delivered", articles: true };
+  if (/plakett|skylt/.test(b)) return { benefit, status: "delivered", href: "#plakett" };
+  if (b.includes("diplom")) return { benefit, status: "delivered", href: "#diplom" };
+  if (b.includes("film")) return { benefit, status: "delivered", href: "#film" };
+  if (/inlägg|some|bilder|marknadsföring/.test(b)) return { benefit, status: "delivered", href: "#some" };
+  if (b.includes("slutrapport")) return { benefit, status: "delivered", href: "#rapport" };
+  if (/projektsida|namn/.test(b)) return { benefit, status: "delivered", href: `/projekt/${project.slug}` };
+  return { benefit, status: "delivered" };
 }

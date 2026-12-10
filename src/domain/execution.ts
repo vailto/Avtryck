@@ -125,7 +125,7 @@ export function reportImpact(input: {
   return {
     project,
     measurements,
-    events: [{ id: newId("ev"), projectId: project.id, type: "impact_reported", at: now, title: "Resultaten rapporterades", body: `${measurements.length} mätpunkter rapporterades av initiativtagaren.` }],
+    events: [{ id: newId("ev"), projectId: project.id, type: "impact_reported", at: now, title: "Resultaten rapporterades", body: `${measurements.length} mätpunkter rapporterades av föreningen.` }],
   };
 }
 

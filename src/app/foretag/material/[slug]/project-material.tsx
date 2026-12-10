@@ -15,7 +15,7 @@ import { linkedInText, SomeCard, someFormats, Template } from "@/components/mate
 import { useOrigin } from "@/components/material/use-origin";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { certificateFor, plaqueFor, reportFor } from "@/data/materials";
+import { benefitDelivery, certificateFor, plaqueFor, reportFor } from "@/data/materials";
 import { pressReleaseFor, pressReleaseText } from "@/data/press";
 import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
 import { projectBySlug } from "@/data/selectors";
@@ -23,7 +23,7 @@ import { useDemoData } from "@/data/use-demo-data";
 import { measurementKindLabel } from "@/domain/impact";
 import { formatPercent, formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatMonth, formatNumber } from "@/lib/format";
 
 const sections = [
   { id: "diplom", label: "Diplom" },
@@ -306,19 +306,80 @@ function Content({ slug }: { slug: string }) {
             </Button>
           }
         >
+          {report.goals.length > 0 && (
+            <div data-tour="mal" className="flex max-w-3xl flex-col gap-4 rounded-lg border border-forest-100 bg-forest-50 p-5 md:p-6">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-lg font-semibold">Fick barnen mer tid att spela?</h3>
+                <p className="text-sm text-ink-muted">
+                  Måtten som {report.organization.name} satte mål för i projektplanen, med utfallet efter invigningen.
+                </p>
+              </div>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-ink-muted">
+                    <th className="pb-2 font-medium">Mått</th>
+                    <th className="pb-2 text-right font-medium">Före</th>
+                    <th className="pb-2 text-right font-medium">Mål</th>
+                    <th className="pb-2 text-right font-medium">Utfall</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.goals.map((g) => (
+                    <tr key={g.label} className="border-t border-forest-100">
+                      <td className="py-2 pr-3">{g.label}</td>
+                      <td className="tabular py-2 text-right text-ink-muted">{g.now}</td>
+                      <td className="tabular py-2 text-right">{g.target}</td>
+                      <td className="tabular py-2 text-right text-lg font-semibold text-forest-800">{g.outcome}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="text-xs text-ink-muted">Rapporterat av {report.organization.name}. Samma mått följs upp igen om tre år.</p>
+            </div>
+          )}
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             {project.beforeAfter && <BeforeAfter pair={project.beforeAfter} initial="after" />}
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 text-sm">
                 <h3 className="font-semibold">Motprestationer, {cert.tier.name}</h3>
-                <ul className="flex flex-col gap-1.5">
-                  {cert.tier.benefits.map((b) => (
-                    <li key={b} className="flex items-start gap-2">
-                      <Check className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden /> {b}
-                    </li>
-                  ))}
+                <ul className="flex flex-col gap-2.5">
+                  {cert.tier.benefits.map((b) => {
+                    const d = benefitDelivery(b, project, report.followUpAt);
+                    return (
+                      <li key={b} className="flex flex-col gap-1">
+                        <span className="flex items-start justify-between gap-3">
+                          <span>{b}</span>
+                          {d.status === "delivered" ? (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-forest-50 px-2 py-0.5 text-xs font-medium text-forest-800">
+                              <Check className="size-3" aria-hidden /> Levererat
+                            </span>
+                          ) : (
+                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">
+                              Planerat {d.at ? formatMonth(d.at) : ""}
+                            </span>
+                          )}
+                        </span>
+                        {d.href && (
+                          <a href={d.href} className="text-xs text-forest-700 underline-offset-4 hover:underline">
+                            Se det som levererats
+                          </a>
+                        )}
+                        {d.articles && report.updates.length > 0 && (
+                          <details className="text-xs">
+                            <summary className="cursor-pointer text-forest-700">Se de {report.updates.length} publicerade delarna</summary>
+                            <ol className="mt-1.5 flex flex-col gap-1 border-l border-line pl-3 text-ink-muted">
+                              {report.updates.map((u) => (
+                                <li key={u.at + u.title}>
+                                  {formatDate(u.at)} · <span className="text-ink">{u.title}</span>
+                                </li>
+                              ))}
+                            </ol>
+                          </details>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
-                <p className="hidden text-xs text-ink-subtle sm:block">Med länkar till publicerade inlägg och bilder på skyltningen.</p>
               </div>
               <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-sm">
                 <h3 className="font-semibold">Underlag till bokföringen</h3>
@@ -326,8 +387,11 @@ function Content({ slug }: { slug: string }) {
                   {cert.amount} till {report.organization.name} via Avtryck, med datum, avtal och avtalade motprestationer.
                 </p>
               </div>
-              <div className="flex flex-col gap-2 rounded-lg border border-line bg-forest-50 p-5 text-sm">
-                <h3 className="font-semibold">Uppföljning {formatDate(report.followUpAt)}</h3>
+              <div className="flex flex-col gap-2 rounded-lg border border-dashed border-line-strong bg-surface p-5 text-sm">
+                <h3 className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                  Treårsuppföljning
+                  <span className="rounded-full border border-line px-2 py-0.5 text-xs font-normal text-ink-muted">Planerad {formatDate(report.followUpAt)}</span>
+                </h3>
                 <p className="text-ink-muted">
                   Ni får några korta frågor och kan skicka med en bild. Svaren och föreningens mätning blir ett reportage som ni kan dela.
                 </p>

@@ -28,6 +28,7 @@ export function DemoPanel() {
   const [holding, setHolding] = useState(false);
   /** På mobil kortas stegets text till några rader tills man trycker på den. */
   const [expanded, setExpanded] = useState(false);
+  const [showEnd, setShowEnd] = useState(false);
   const { dataset, persona, today, guideOpen, tourId, tourStep, setPersona, setGuideOpen, setTourId, setTourStep, ensureTourStage, reset } = useDemo();
 
   const tour = tours(dataset).find((t) => t.id === "pitch")!;
@@ -138,26 +139,34 @@ export function DemoPanel() {
               )}
             </div>
 
-            {isLast && current.endLinks && (
-              <nav aria-label="Vidare" className="flex flex-col gap-1.5">
-                {current.endLinks.map((l) => (
-                  <Button
-                    key={l.href}
-                    size="sm"
-                    variant="secondary"
-                    className="justify-between"
-                    onClick={() => {
-                      if (l.persona) setPersona(l.persona);
-                      router.push(l.href);
-                    }}
-                  >
-                    {l.label} <ArrowRight />
-                  </Button>
-                ))}
-              </nav>
-            )}
             {isLast ? (
-              <Invitation onRestart={restart} />
+              <>
+                {/* På mobil fälls vägarna vidare ihop, så att rapporten syns bakom guiden. */}
+                <Button size="sm" variant="secondary" className="justify-between sm:hidden" aria-expanded={showEnd} onClick={() => setShowEnd(!showEnd)}>
+                  {showEnd ? "Dölj vägarna vidare" : "Vart vill du gå nu?"} <ArrowRight className={cn("transition-transform", showEnd && "rotate-90")} />
+                </Button>
+                <div className={cn(showEnd ? "flex" : "hidden sm:flex", "flex-col gap-2.5")}>
+                {isLast && current.endLinks && (
+                  <nav aria-label="Vidare" className="flex flex-col gap-1.5">
+                    {current.endLinks.map((l) => (
+                      <Button
+                        key={l.href}
+                        size="sm"
+                        variant="secondary"
+                        className="justify-between"
+                        onClick={() => {
+                          if (l.persona) setPersona(l.persona);
+                          router.push(l.href);
+                        }}
+                      >
+                        {l.label} <ArrowRight />
+                      </Button>
+                    ))}
+                  </nav>
+                )}
+                  <Invitation onRestart={restart} />
+                </div>
+              </>
             ) : (
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" disabled={stepIndex === 0} onClick={() => goTo(stepIndex - 1)}>

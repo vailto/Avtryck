@@ -82,6 +82,27 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           {p.beneficiaries}
         </Text>
 
+        {data.goals.length > 0 && (
+          <>
+            <Text style={s.h2}>Projektets mål</Text>
+            <View style={[s.row, { borderBottomColor: c.ink }]}>
+              <Text style={{ flex: 3, fontWeight: 600 }}>Mått</Text>
+              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Före</Text>
+              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Mål</Text>
+              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Utfall</Text>
+            </View>
+            {data.goals.map((g) => (
+              <View key={g.label} style={s.row}>
+                <Text style={{ flex: 3 }}>{g.label}</Text>
+                <Text style={{ flex: 1, textAlign: "right", color: c.muted }}>{g.now}</Text>
+                <Text style={{ flex: 1, textAlign: "right" }}>{g.target}</Text>
+                <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>{g.outcome}</Text>
+              </View>
+            ))}
+            <Text style={[s.muted, { marginTop: 4 }]}>Rapporterat av {data.organization.name} efter invigningen. Samma mått följs upp om tre år.</Text>
+          </>
+        )}
+
         <Text style={s.h2}>Samhällsnytta</Text>
         <View style={[s.row, { borderBottomColor: c.ink }]}>
           <Text style={{ flex: 3, fontWeight: 600 }}>Mätpunkt</Text>
@@ -116,7 +137,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
       <Page size="A4" style={s.page}>
         <Text style={s.h2}>Finansiering</Text>
         <View style={s.row}>
-          <Text>Finansieringsmål</Text>
+          <Text>Grundnivå</Text>
           <Text>{formatSek(data.goalOre)}</Text>
         </View>
         <View style={s.row}>
@@ -160,8 +181,8 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
 
         <Text style={s.h2}>Underhåll och fortsatt uppföljning</Text>
         <Text>
-          {data.organization.name} ansvarar för drift och underhåll. Projektets underhållsfond täcker de första åren. Avtryck följer upp användningen efter sex
-          och tolv månader och uppdaterar sponsorernas översikter med nya resultat.
+          {data.organization.name} ansvarar för drift och underhåll. Projektets underhållsfond täcker de första åren. Tre år efter invigningen följer Avtryck upp
+          samma mått igen och skickar resultatet till alla partners.
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20 }}>
           <QrPdf text={`${origin}/projekt/${p.slug}`} size={54} />

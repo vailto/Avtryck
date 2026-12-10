@@ -89,7 +89,7 @@ export function Discover() {
             <span className="eyebrow">Upptäck projekt</span>
             <h1 className="text-3xl tracking-tight sm:text-4xl">Hitta ett projekt att lämna avtryck i</h1>
             <p className="hidden max-w-2xl text-ink-muted sm:block">
-              Alla projekt är granskade av Avtryck och har en tydlig budget, en ansvarig initiativtagare och mätbar samhällsnytta.
+              Alla projekt är granskade av Avtryck och har en tydlig budget, en ansvarig förening och mätbar samhällsnytta.
             </p>
           </div>
 

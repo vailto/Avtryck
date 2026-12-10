@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
@@ -10,6 +10,8 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/ui/panel";
 import { TierMark } from "@/components/ui/tier-mark";
+import { exampleInitiative } from "@/data/journey";
+import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, organizationById, projectBySlug } from "@/data/selectors";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
@@ -64,6 +66,7 @@ function ReviewView({ slug }: { slug: string }) {
   const targets = fundingTargets(project);
   const canDecide = project.reviewStatus === "submitted";
   const done = reviewChecks.filter((c) => checks[c.id] === "ok" || checks[c.id] === "not_applicable").length;
+  const highlights = project.id === MAIN_PROJECT_ID ? exampleInitiative.reviewHighlights : [];
   const needsInfo = reviewChecks.filter((c) => checks[c.id] === "needs_info").length;
 
   const submit = (decision: ReviewDecision) => {
@@ -104,6 +107,41 @@ function ReviewView({ slug }: { slug: string }) {
 
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="flex min-w-0 flex-col gap-6">
+          {project.reviewStatus === "approved" && (
+            <Panel title="Granskat av Avtryck" tour="granskning" className="border-forest-100">
+              <p className="text-sm text-ink-muted">
+                Alla {reviewChecks.length} kontroller var godkända innan insamlingen öppnade
+                {project.campaignOpensAt ? ` ${formatDate(project.campaignOpensAt)}` : ""}.
+                {highlights.length > 0 && " Tre av dem:"}
+              </p>
+              {highlights.length > 0 && (
+                <ul className="grid gap-3 md:grid-cols-3">
+                  {highlights.map((h) => (
+                    <li key={h.check} className="flex flex-col gap-1.5 rounded-md bg-forest-50 p-4 text-sm">
+                      <span className="flex items-start gap-1.5 font-semibold text-forest-800">
+                        <Check className="mt-0.5 size-4 shrink-0" aria-hidden /> {h.title}
+                      </span>
+                      <span className="leading-relaxed text-ink-muted">{h.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <details className="text-sm">
+                <summary className="cursor-pointer font-medium text-forest-700">Visa alla {reviewChecks.length} kontroller</summary>
+                <ul className="mt-3 flex flex-col gap-1.5">
+                  {reviewChecks.map((c) => (
+                    <li key={c.id} className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden />
+                      <span>
+                        {c.label}
+                        {checks[c.id] === "not_applicable" && <span className="text-ink-subtle"> (ej aktuellt)</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </Panel>
+          )}
           <Panel title="Ansökan">
             <dl className="flex flex-col gap-4 text-sm">
               {(

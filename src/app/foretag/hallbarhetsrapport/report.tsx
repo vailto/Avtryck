@@ -178,7 +178,7 @@ function Content() {
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-muted">
             <li>Belopp är det ni har åtagit er, inklusive Avtrycks avgift på 5 procent.</li>
             <li>Er andel av ett resultat är er del av projektets finansiering.</li>
-            <li>Föreningen rapporterar resultaten och Avtryck följer upp efter sex månader.</li>
+            <li>Föreningen rapporterar resultaten efter invigningen, och Avtryck följer upp samma mått tre år senare.</li>
           </ul>
         </div>
       </section>

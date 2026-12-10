@@ -17,7 +17,7 @@ export const journeyStages = [
 ] as const;
 
 export const exampleInitiative = {
-  name: "Spontanidrott för alla – Göteborg",
+  name: "Konstgräsplan i Backa",
   organization: "Kvarnbackens IF",
   pitch:
     "Vi har fler lag än träningstider, och de yngsta får bara träna en gång i veckan. Vi vill bygga en 7-manna konstgräsplan vid Backavallen som är öppen för skolor och spontanspel.",
@@ -43,12 +43,15 @@ export const exampleInitiative = {
   fundableParts: "konstgräset, markarbetet eller staketet och målen",
   /** Genomfört projekt som föreningen utgår från. */
   similar: { name: "Skateparken i Angered", slug: "skatepark-angered" },
-  /** Avtrycks fråga om nuläget och föreningens svar. Blir projektets mått att följa upp. */
+  /**
+   * Avtrycks fråga om nuläget och föreningens svar. Blir projektets mått att följa upp.
+   * `outcome` är vad föreningen rapporterar efter invigningen och visas i slutrapporten.
+   */
   baseline: {
     question: "Hur används planen i dag?",
     answers: [
-      { label: "Träningar i veckan för de yngsta lagen", now: "1", target: "2" },
-      { label: "Kvällstimmar öppna för spontanspel", now: "0", target: "10" },
+      { label: "Träningar i veckan för de yngsta lagen", now: "1", target: "2", outcome: "2" },
+      { label: "Kvällstimmar i veckan öppna för spontanspel", now: "0", target: "10", outcome: "12" },
     ],
   },
   /**
@@ -65,6 +68,24 @@ export const exampleInitiative = {
       },
     },
   ],
+  /** Tre av Avtrycks elva kontroller, med vad som faktiskt kontrollerades. Visas i granskningen. */
+  reviewHighlights: [
+    {
+      check: "budget_reasonable",
+      title: "Budgeten bygger på riktiga offerter",
+      detail: "Två offerter på konstgräset jämfördes. Grönplan Konstgräs valdes och var 55 000 kr lägre. Markarbete och staket har egna offerter.",
+    },
+    {
+      check: "landowner",
+      title: "Markägaren har sagt ja",
+      detail: "Göteborgs Stad äger Backavallen och har godkänt att planen byggs där. Bygglovet var sökt när insamlingen öppnade.",
+    },
+    {
+      check: "benefits_deliverable",
+      title: "Motprestationerna går att leverera",
+      detail: "Skylten får sitta vid planen i tre år enligt avtalet med staden, och artikelserien följer föreningens tidsplan.",
+    },
+  ],
   /** Mottagare i exempelmailet. */
   mailTo: "Grönplan Konstgräs AB",
 };
@@ -77,4 +98,12 @@ export function exampleBudget(): { netOre: Ore; grossOre: Ore; feeOre: Ore } {
   const grossOre = grossFromNet(netOre);
   // Avgiften visas som skillnaden så att raderna summerar exakt; avrundningen till hela kronor hamnar hos föreningen.
   return { netOre, grossOre, feeOre: grossOre - netOre };
+}
+
+/** Budgetraderna i hela kronor, netto: valda offerter och övriga poster. Huvudprojektets budget i demodatan. */
+export function exampleBudgetLines(): { label: string; kr: number }[] {
+  return [
+    ...exampleInitiative.quotes.filter((q) => q.chosen).map((q) => ({ label: `${q.scope}, ${q.supplier}`, kr: q.amountOre / 100 })),
+    ...exampleInitiative.otherCosts.map((o) => ({ label: o.label, kr: o.amountOre / 100 })),
+  ];
 }

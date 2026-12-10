@@ -15,7 +15,7 @@ export const avoided: { title: string; own: string; avtryck: string }[] = [
   {
     title: "Hitta finansiärer",
     own: "Leta fonder och ringa runt till företag, ett i taget.",
-    avtryck: "Företag i regionen får projektet föreslaget för sig och backar det direkt.",
+    avtryck: "Projektet syns för företag i regionen, och Avtryck hjälper er att nå dem.",
   },
   {
     title: "Ansökningar",
@@ -30,7 +30,7 @@ export const avoided: { title: string; own: string; avtryck: string }[] = [
   {
     title: "Motprestationer",
     own: "Ta fram skyltar, diplom och inlägg till varje sponsor.",
-    avtryck: "Diplom, plakett, SoMe-paket och pressmeddelande skapas automatiskt.",
+    avtryck: "Diplom, plakett, SoMe-paket och pressmeddelande tas fram åt er ur projektets uppgifter.",
   },
   {
     title: "Rapportering",

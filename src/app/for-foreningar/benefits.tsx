@@ -95,7 +95,7 @@ export function FeeCalculator() {
           <NumberField label="Er tid, med Avtryck" value={avtryckHours} onChange={setAvtryckHours} suffix="timmar" step={10} />
         </div>
         <p className="text-xs leading-relaxed text-ink-subtle">
-          Räkneexempel. Förvalen kommer från exemplet i Avtrycks investerarpresentation och timmarna är uppskattningar, inte mätta värden. Ändra siffrorna så
+          Räkneexempel. Förvalen är ett exempel och timmarna är uppskattningar, inte mätta värden. Ändra siffrorna så
           att de passar ert projekt.{" "}
           <button onClick={reset} className="underline underline-offset-2 hover:text-ink">
             Återställ exemplet

@@ -19,7 +19,7 @@ import { executionStatusLabel, fundingStatusLabel, reviewStatusLabel } from "@/d
 
 export function InitiatorOverview() {
   return (
-    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: "o-kvarnbacken" }} title="Projektportalen är till för initiativtagare">
+    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: "o-kvarnbacken" }} title="Projektportalen är till för föreningar">
       <Overview />
     </RequirePersona>
   );

@@ -38,8 +38,8 @@ export function SponsorDialog({ project, tier, onClose }: { project: Project; ti
           <div className="flex items-start gap-3 rounded-md bg-forest-50 p-4 text-sm text-forest-800">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
             <p>
-              {company?.name} är nu {done.tier.name} i {project.name}. Insamlingen är nu {formatSek(after.committedOre)}, {formatPercent(after.ratioToTop)} av finansieringsmålet
-              {after.ratioToGoal >= 1 ? ", och grundnivån är nådd: projektet blir av." : "."}
+              {company?.name} är nu {done.tier.name} i {project.name}. Insamlingen är nu {formatSek(after.committedOre)}
+              {after.ratioToGoal >= 1 ? ", och grundnivån är nådd: projektet blir av." : `, ${formatPercent(after.ratioToGoal)} av grundnivån.`}
             </p>
           </div>
           <p className="text-sm leading-relaxed text-ink-muted">

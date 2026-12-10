@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ProjectVisual } from "@/components/project/project-visual";
 import type { ReportData } from "@/data/materials";
 import { cn } from "@/lib/cn";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, metricPhrase } from "@/lib/format";
 
 /**
  * Förhandsvisning av projektfilmen som ett bildspel med kapitel. Den riktiga filmen produceras
@@ -18,7 +18,7 @@ export function FilmPreview({ report }: { report: ReportData }) {
     { title: "Ideella krafter", caption: `${report.organization.name} och volontärer planerar och bygger tillsammans.` },
     { title: "Bygget", caption: report.milestones.map((m) => m.title).slice(1, 3).join(" och ") + "." },
     { title: "Invigningen", caption: `${report.project.name} invigs med barn, föreningar och sponsorer.` },
-    { title: "Resultatet", caption: top ? `${formatNumber(top.value)} ${top.metric.unit} ${top.metric.label.toLowerCase()}.` : report.project.shortDescription },
+    { title: "Resultatet", caption: top ? `${formatNumber(top.value)} ${metricPhrase(top.metric.unit, top.metric.label)}.` : report.project.shortDescription },
   ];
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);
