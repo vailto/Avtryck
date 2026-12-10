@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { feeIfClosedNow, fundingTargets, type FundingSnapshot } from "@/domain/funding";
+import { fundingTargets, type FundingSnapshot } from "@/domain/funding";
 import { formatPercent, formatSek } from "@/domain/money";
 import type { Project } from "@/domain/types";
 import { cn } from "@/lib/cn";
@@ -144,14 +144,11 @@ export function GoalFundingBar({
   funding,
   goalLabel = "grundnivån",
   reachedText = "Grundnivån är nådd",
-  showFee = false,
 }: {
   project: Project;
   funding: FundingSnapshot;
   goalLabel?: string;
   reachedText?: string;
-  /** Visa vad Avtrycks avgift blir om insamlingen stänger på nuvarande belopp. */
-  showFee?: boolean;
 }) {
   const targets = fundingTargets(project);
   const goal = targets.goal.grossOre;
@@ -191,11 +188,6 @@ export function GoalFundingBar({
           <span className="flex items-center gap-1.5 font-semibold text-forest-800">
             <Check className="size-4" aria-hidden /> {reachedText}
           </span>
-          {showFee && funding.isOpenForSponsoring && (
-            <span className="text-xs text-ink-muted">
-              Om insamlingen stänger här blir Avtrycks projektavgift {formatSek(feeIfClosedNow(project, funding.committedOre))}.
-            </span>
-          )}
           {next && funding.isOpenForSponsoring && (
             <div className="flex flex-col gap-1 border-t border-forest-100 pt-2">
               <span className="flex justify-between gap-3 text-xs">

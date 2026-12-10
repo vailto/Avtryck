@@ -1,5 +1,6 @@
 "use client";
 
+import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { ArrowLeft, Check, CheckCircle2, MapPin, Share2, ShieldCheck, Sprout, Tag, Users } from "lucide-react";
 import Link from "next/link";
 import { MobileMore } from "@/components/ui/mobile-more";
@@ -128,7 +129,6 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   funding={funding}
                   goalLabel="byggstart"
                   reachedText={completed ? "Planen är byggd" : "Nu kan planen byggas"}
-                  showFee
                 />
               ) : (
                 <GoalFundingBar project={project} funding={funding} />
@@ -290,19 +290,15 @@ export function ProjectDetail({ slug }: { slug: string }) {
                     <td className="tabular py-2.5 text-right">{formatSek(b.amountOre)}</td>
                   </tr>
                 ))}
+                <tr>
+                  <td className="py-2.5">{FEE_BUDGET_LABEL}</td>
+                  <td className="tabular py-2.5 text-right">{formatSek(budget.platformFeeOre)}</td>
+                </tr>
               </tbody>
               <tfoot className="border-t-2 border-line-strong">
                 <tr>
-                  <td className="pt-3 font-medium">Kostnad, netto</td>
-                  <td className="tabular pt-3 text-right font-medium">{formatSek(budget.netBudgetOre)}</td>
-                </tr>
-                <tr className="text-ink-muted">
-                  <td className="py-1.5">Avtrycks avgift, 8 % av insamlat belopp</td>
-                  <td className="tabular py-1.5 text-right">{formatSek(budget.platformFeeOre)}</td>
-                </tr>
-                <tr>
-                  <td className="font-semibold">Grundnivå inklusive avgift</td>
-                  <td className="tabular text-right font-semibold">{formatSek(budget.goalGrossOre)}</td>
+                  <td className="pt-3 font-semibold">Grundnivå</td>
+                  <td className="tabular pt-3 text-right font-semibold">{formatSek(budget.goalGrossOre)}</td>
                 </tr>
               </tfoot>
             </table>

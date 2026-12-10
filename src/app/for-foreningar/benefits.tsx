@@ -85,8 +85,8 @@ export function FeeCalculator() {
   return (
     <section id="kalkylator" className="grid scroll-mt-24 gap-10 rounded-lg border border-line bg-surface p-6 md:p-10 lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col gap-6">
-        <SectionHeading eyebrow="Kalkylator" title="Vad kostar åtta procent?">
-          Avgiften betalar för granskning, spridning och rapporter som gör att fler företag går in, och med mer. Jämför med vad ni tror att ni hade fått ihop själva, och hur mycket tid det hade tagit.
+        <SectionHeading eyebrow="Kalkylator" title="Räkna på ert projekt">
+          Avtrycks del, 8 % av det insamlade, betalar för granskning, spridning och rapporter som gör att fler företag går in, och med mer. Jämför med vad ni tror att ni hade fått ihop själva, och hur mycket tid det hade tagit.
         </SectionHeading>
         <div className="grid gap-4 sm:grid-cols-2">
           <NumberField label="Insamlat via Avtryck" value={via} onChange={setVia} suffix="kr" step={50_000} />
@@ -109,7 +109,7 @@ export function FeeCalculator() {
             <dd className="tabular">{formatSek(kr(via))}</dd>
           </div>
           <div className="flex justify-between gap-4 py-3">
-            <dt className="text-white/70">Avtrycks avgift, 8 %</dt>
+            <dt className="text-white/70">Avtrycks del, 8 %</dt>
             <dd className="tabular">−{formatSek(r.feeOre)}</dd>
           </div>
           <div className="flex justify-between gap-4 py-3 font-semibold">

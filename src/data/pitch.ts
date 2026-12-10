@@ -26,7 +26,7 @@ export const problems = {
 export const pillars = [
   { title: "Granskade projekt", body: "Elva kontrollpunkter innan ett projekt får samla in pengar." },
   { title: "Allt eller inget", body: "Når projektet inte grundnivån dras inga pengar. Ingen betalar för ett halvt projekt." },
-  { title: "8\u00a0% när projektet blir av", body: "Ingen startavgift. Avgiften tas bara ut när grundnivån nås." },
+  { title: "Allt ingår i budgeten", body: "Granskning, spridning och rapporter ligger som en rad i projektets budget. Inga startkostnader." },
 ];
 
 /** Hur det fungerar, från båda håll. */
@@ -53,7 +53,10 @@ export const lanes = [
   },
 ];
 
-/** Värdet för företagen. Det som motiverar avgiften och får företag att komma tillbaka. */
+/** Budgetraden för Avtrycks del. Procentsatsen visas först på investerarsidan och i slutrapporten. */
+export const FEE_BUDGET_LABEL = "Granskning, spridning och rapporter (Avtryck)";
+
+/** Värdet för företagen. Det som får företag att gå in och komma tillbaka. */
 export const companyValue = [
   {
     title: "Rapporter",

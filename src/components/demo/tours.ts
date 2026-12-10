@@ -72,7 +72,7 @@ export function tours(d: Dataset): Tour[] {
         {
           title: "Avtryck",
           part: "Presentation",
-          text: "En marknadsplats där lokala företag finansierar granskade projekt nära dem. Allt eller inget, och 8\u00a0% bara när projektet blir av.",
+          text: "En marknadsplats där lokala företag finansierar granskade projekt nära dem. Allt eller inget: pengarna dras bara när projektet blir av.",
           href: "/presentation",
           persona: visitor,
           stage: "start",
