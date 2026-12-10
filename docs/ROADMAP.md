@@ -52,7 +52,7 @@ Svaren här styr hur erbjudandet, paketen och priserna utformas. Inget i horison
 4. **Vad avgiften täcker.** Om Avtryck visar ett utgångsläge (i avgiften, i projektets budget, säljs separat). Stämmer gränsen?
 5. **Tillägg som säljs separat.** Vill föreningar köpa marknadsföring av sitt projekt, och företag köpa sponsorpaket? Båda är intäkter och marknadsför samtidigt Avtryck.
 6. **Överskott.** Återbetalning i proportion till insatsen, eller erbjudande att flytta överskottet till ett liknande projekt (väntar enligt beslut 8 december).
-7. **Mått som går att följa upp.** Kan föreningar realistiskt ta fram nuläge och följa upp två mått efter tre år, till exempel bokade timmar och tid för spontanspel?
+7. **Uppföljning utan räkning av alla besökare.** Räcker en fråga före (”Hur används platsen i dag, och vad skulle göra att fler vill använda den?”), en fråga efter (”Vad har ni märkt sedan …?”) och en bild före och efter från samma plats för att sponsorn ska vara nöjd? När behövs en uppskattning av användningen, och vilket underlag kan föreningar ta fram själva?
 
 ## Horisont 3: plattformen efter demon
 
@@ -86,7 +86,7 @@ Grundtanken är att samma uppgifter används flera gånger. Föreningen lämnar 
 
 - **Nuläge och mål redan i projektplaneringen.** Hjälp föreningen välja ett fåtal mått som säger något om nyttan och är rimliga att följa upp. Om nuläget är okänt föreslår plattformen ett enkelt sätt att ta reda på det. Spara källa, period och mätmetod, så att företaget senare kan visa vad det bidrog med, vilket mål projektet hade och vad som uppnåddes.
 - **Databas med kommunala och nationella mål.** Avtryck kopplar initiativet till relevanta, beslutade mål utifrån kommun, målgrupp och vad projektet ska förändra. Varje koppling har en kort motivering och en hänvisning till originalkällan, gärna med sida eller avsnitt. Giltighetstid och version sparas. Börja med nationella mål och de kommuner där Avtryck har projekt. Inga mål eller källor hittas på i demon innan biblioteket finns.
-- **Målen styr frågorna.** En förening i Göteborg som söker pengar till belysning på en fotbollsplan får frågan ”Ska kvällstiderna bokas av lag eller vara öppna för spontanspel?” Vid öppet spel: ”Hur många kvällstimmar i veckan kan vem som helst spela gratis i dag, och hur många vill ni nå efter upprustningen?” Då får projektet ett nuläge, ett mål och en enkel uppföljning.
+- **Målen styr frågorna.** Backaplanen i demon visar mönstret: före projektet frågar Avtryck ”Hur används grusplanen i dag, och vad skulle göra att fler vill spela här?” och efter upprustningen ”Vad har ni märkt sedan planen fick konstgräs?” Svaren visas med en bild före och efter från samma plats. Uppskattas användningen visas ett avrundat tal eller intervall med ”Så har vi räknat”: förväntat före projektet, uppskattat när det finns underlag efteråt. Saknas underlag räcker det att visa vad som byggts och vad de boende har sett. Sponsorn får sitt bidrag i kronor och sin andel av finansieringen, inte en andel av resultaten.
 - **Forskning per projekttyp och kommun:** spontanidrott och fysisk aktivitet, kommunala idrotts- och hållbarhetsmål, nationella mål. Forskningen förklarar varför en satsning är relevant; projektets egna uppgifter visar vad som hände på platsen.
 
 ### 4.4 Material och spridning under hela projektet

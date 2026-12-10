@@ -102,11 +102,11 @@ function applyPatch(d: Dataset, p: Patch): Dataset {
 /** Initiativtagarens uppdatering när huvudprojektet är invigt i rundturen. */
 const MAIN_COMPLETION_UPDATE = {
   title: "Planen är invigd",
-  body: "Konstgräsplanen vid Backavallen är byggd, med mål, staket och dränering. De yngsta lagen tränar nu två gånger i veckan, och planen är öppen för skolorna dagtid och för spontanspel kvällar och helger. Tack till alla partners som gjorde det möjligt.",
+  body: "Grusplanen i bostadsområdet har fått konstgräs, dränering, bollstaket och två mål. Planen är öppen för alla, utan bokning, och barnen var där redan första eftermiddagen. Tack till de boende som var med från början och till alla partners som gjorde det möjligt.",
 };
 
 const STORAGE_KEY = "avtryck-demo";
-const STORAGE_VERSION = 10;
+const STORAGE_VERSION = 11;
 
 function need<T>(x: T | undefined): T {
   if (x === undefined) throw new Error("Posten hittades inte");
@@ -273,7 +273,11 @@ export const useDemo = create<DemoState>()(
           steps.push(() => {
             const p = projectById(get().dataset, projectId)!;
             if (get().dataset.measurements.some((m) => m.projectId === projectId)) return { ok: true };
-            return get().reportImpact(projectId, Object.fromEntries(p.impactMetrics.map((m) => [m.id, Math.round(m.expectedValue * 1.08)])));
+            // Ytan blir den som byggdes enligt planen; övriga mått hamnar något över det förväntade.
+            return get().reportImpact(
+              projectId,
+              Object.fromEntries(p.impactMetrics.map((m) => [m.id, m.key === "area_m2" ? m.expectedValue : Math.round(m.expectedValue * 1.08)])),
+            );
           });
           for (const step of steps) {
             const res = step();

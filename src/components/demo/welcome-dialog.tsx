@@ -28,8 +28,8 @@ export function WelcomeDialog() {
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
       <p className="-mt-2 text-lg leading-relaxed">
-        Följ Kvarnbackens IF från målet att fler barn i Backa ska kunna spela fotboll till vad det blev. Du får se hur föreningen får hjälp, varför ett
-        företag vill betala och vad det får tillbaka.
+        Följ Kvarnbackens IF och de boende i Backa när grusplanen mellan husen blir en konstgräsplan för spontanfotboll. Du får se hur föreningen får
+        hjälp, varför ett företag vill betala och vad som förändrades för barnen som bor där.
       </p>
       {chain && (
         <button

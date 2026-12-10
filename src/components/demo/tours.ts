@@ -56,11 +56,11 @@ export function tours(d: Dataset): Tour[] {
       icon: "pitch",
       persona: visitor,
       label: "Följ ett projekt från mål till resultat",
-      pitch: "Följ Kvarnbackens IF från målet om en fotbollsplan till vad det blev. Cirka sju minuter.",
+      pitch: "Följ grusplanen i Backa från idé till konstgräs, och se vad som förändrades för barnen som bor där. Cirka sju minuter.",
       steps: [
         {
           title: "Målet",
-          text: "Fler barn i Backa ska kunna spela fotboll efter skolan. Kvarnbackens IF lägger upp idén och grannar visar stöd.",
+          text: "Barn i Backa ska kunna gå ner med en boll och spela, utan bokning. Kvarnbackens IF och de boende vill lägga konstgräs på grusplanen.",
           href: "/for-foreningar#ide",
           persona: visitor,
           stage: "start",
@@ -68,7 +68,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Planen tar form",
-          text: "Föreningen utgår från ett liknande projekt, gör budgeten av offerterna och svarar på hur planen används i dag. Firmorna som lämnat offert bjuds in som partner.",
+          text: "Föreningen gör budgeten av offerterna och svarar på hur grusplanen används i dag. Svaret blir utgångsläget. Firmorna som lämnat offert bjuds in som partner.",
           href: "/for-foreningar#plan",
           persona: visitor,
           stage: "start",
@@ -120,11 +120,11 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Vad det blev",
-          text: "Fick barnen mer tid att spela? Nordviks rapport visar utgångsläge, mål och utfall, vilka motprestationer som levererats och vad som är planerat.",
+          text: "Vad förändrades för barnen och ungdomarna som bor här? Nordviks rapport visar svaret före och efter, Nordviks bidrag och motprestationerna.",
           href: materialHref,
           persona: company,
           stage: "completed",
-          target: "mal",
+          target: "uppfoljning",
           endLinks: [
             { label: "Nordviks andra projekt", href: companyPath(MAIN_COMPANY_ID), persona: visitor },
             { label: "Starta ett liknande initiativ", href: "/initiativtagare/ansok", persona: initiator },

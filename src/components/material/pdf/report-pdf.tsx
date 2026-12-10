@@ -65,11 +65,20 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           </View>
           {data.company && (
             <View style={s.stat}>
-              <Text style={s.statValue}>{formatPercent(data.share)}</Text>
-              <Text style={s.muted}>{data.company.name}s andel</Text>
+              <Text style={s.statValue}>{formatSek(data.amountOre)}</Text>
+              <Text style={s.muted}>
+                {data.company.name}s bidrag, {formatPercent(data.share)} av finansieringen
+              </Text>
             </View>
           )}
         </View>
+
+        {data.company && data.followUp && (
+          <View style={s.callout}>
+            <Text style={s.eyebrow}>Ett budskap {data.company.name} kan använda</Text>
+            <Text>”{data.followUp.sponsorMessage}”</Text>
+          </View>
+        )}
 
         <Text style={s.h2}>Bakgrund och syfte</Text>
         <Text>{p.description}</Text>
@@ -82,24 +91,39 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           {p.beneficiaries}
         </Text>
 
-        {data.goals.length > 0 && (
+        {data.followUp && (
           <>
-            <Text style={s.h2}>Projektets mål</Text>
-            <View style={[s.row, { borderBottomColor: c.ink }]}>
-              <Text style={{ flex: 3, fontWeight: 600 }}>Mått</Text>
-              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Före</Text>
-              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Mål</Text>
-              <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Utfall</Text>
+            <Text style={s.h2}>{data.followUp.question}</Text>
+            <Text style={s.muted}>{data.followUp.goal}</Text>
+            <View style={s.callout}>
+              <Text style={s.eyebrow}>Före · Avtryck frågade</Text>
+              <Text style={{ fontWeight: 600 }}>{data.followUp.before.question}</Text>
+              <Text style={{ marginTop: 3 }}>{data.followUp.before.answer}</Text>
             </View>
-            {data.goals.map((g) => (
-              <View key={g.label} style={s.row}>
-                <Text style={{ flex: 3 }}>{g.label}</Text>
-                <Text style={{ flex: 1, textAlign: "right", color: c.muted }}>{g.now}</Text>
-                <Text style={{ flex: 1, textAlign: "right" }}>{g.target}</Text>
-                <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>{g.outcome}</Text>
+            <View style={s.callout}>
+              <Text style={s.eyebrow}>Efter · Avtryck frågade</Text>
+              <Text style={{ fontWeight: 600 }}>{data.followUp.after.question}</Text>
+              <Text style={{ marginTop: 3 }}>{data.followUp.after.answer}</Text>
+              <Text style={[s.muted, { marginTop: 3, fontSize: 8 }]}>Svar från {data.organization.name} och de boende</Text>
+            </View>
+            <View style={[s.stats, { marginTop: 10 }]}>
+              <View style={s.stat}>
+                <Text style={{ fontWeight: 600, marginBottom: 3 }}>Det här byggdes</Text>
+                {data.followUp.built.map((b) => (
+                  <Text key={b}>· {b}</Text>
+                ))}
               </View>
-            ))}
-            <Text style={[s.muted, { marginTop: 4 }]}>Rapporterat av {data.organization.name} efter invigningen. Samma mått följs upp om tre år.</Text>
+              <View style={s.stat}>
+                <Text style={s.statValue}>
+                  {data.followUp.usage.estimated.figure} {data.followUp.usage.estimated.unit}
+                </Text>
+                <Text style={s.muted}>{data.followUp.usage.estimated.label}</Text>
+              </View>
+            </View>
+            <Text style={[s.muted, { marginTop: 6, fontSize: 8.5 }]}>
+              <Text style={{ fontWeight: 600 }}>Så har vi räknat: </Text>
+              {data.followUp.usage.estimated.method}
+            </Text>
           </>
         )}
 
@@ -108,7 +132,6 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           <Text style={{ flex: 3, fontWeight: 600 }}>Mätpunkt</Text>
           <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Förväntat</Text>
           <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Resultat</Text>
-          {data.company && <Text style={{ flex: 1, textAlign: "right", fontWeight: 600 }}>Er andel</Text>}
         </View>
         {data.metrics.map((m) => (
           <View key={m.metric.id} style={s.row}>
@@ -117,9 +140,6 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
             </Text>
             <Text style={{ flex: 1, textAlign: "right", color: c.muted }}>{formatNumber(m.metric.expectedValue)}</Text>
             <Text style={{ flex: 1, textAlign: "right" }}>{m.kind === "expected" ? "–" : `${formatNumber(m.value)}`}</Text>
-            {data.company && (
-              <Text style={{ flex: 1, textAlign: "right" }}>{m.metric.aggregatable && m.kind !== "expected" ? formatNumber(m.value * data.share) : "–"}</Text>
-            )}
           </View>
         ))}
         <View style={s.callout}>
@@ -127,10 +147,18 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
             {reported.length > 0
               ? `Resultaten är ${measurementKindLabel[reported[0].kind].toLowerCase()} av ${data.organization.name}. `
               : "Resultaten rapporteras efter färdigställandet. "}
-            Företagets andel räknas i proportion till dess bidrag av den totala finansieringen, så att resultatet inte räknas flera gånger när flera företag
-            bidragit.
+            Resultaten gäller projektet som helhet, som alla partners har finansierat tillsammans.
           </Text>
         </View>
+        {data.followUp && (
+          <View style={{ marginTop: 14 }}>
+            <Text style={s.eyebrow}>Vad forskningen säger, allmänt</Text>
+            <Text>{data.followUp.research.text}</Text>
+            <Text style={[s.muted, { fontSize: 8.5, marginTop: 2 }]}>
+              Källa: {data.followUp.research.source.label}. Allmän kunskap, inte ett resultat som följts upp i projektet.
+            </Text>
+          </View>
+        )}
         <Footer name={p.name} />
       </Page>
 
@@ -182,7 +210,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
         <Text style={s.h2}>Underhåll och fortsatt uppföljning</Text>
         <Text>
           {data.organization.name} ansvarar för drift och underhåll. Projektets underhållsfond täcker de första åren. Tre år efter invigningen följer Avtryck upp
-          samma mått igen och skickar resultatet till alla partners.
+          samma frågor igen och skickar resultatet till alla partners.
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20 }}>
           <QrPdf text={`${origin}/projekt/${p.slug}`} size={54} />

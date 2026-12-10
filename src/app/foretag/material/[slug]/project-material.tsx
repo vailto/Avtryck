@@ -2,6 +2,7 @@
 
 import { Check, Copy, Download } from "lucide-react";
 import { BeforeAfter } from "@/components/project/before-after";
+import { FollowUpPanel } from "@/components/project/follow-up";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
@@ -77,6 +78,7 @@ function Content({ slug }: { slug: string }) {
   const { busy, run } = useBusy();
   const [copied, setCopied] = useState(false);
   const [pressCopied, setPressCopied] = useState(false);
+  const [messageCopied, setMessageCopied] = useState(false);
 
   const project = projectBySlug(dataset, slug);
   if (persona.role !== "company" || !project) return null;
@@ -194,7 +196,7 @@ function Content({ slug }: { slug: string }) {
         <Section
           id="some"
           title="SoMe-paket"
-          lead="Ett färdigt inlägg som både ni och föreningen kan dela. Avtryck delar det också och taggar er båda. Siffrorna hämtas från projektets rapporterade resultat."
+          lead="Ett färdigt inlägg som både ni och föreningen kan dela. Avtryck delar det också och taggar er båda. Innehållet hämtas från projektets uppföljning."
         >
           <div className="grid items-center gap-10 rounded-lg bg-sand-100 p-8 md:grid-cols-[300px_minmax(0,1fr)]">
             <figure className="flex flex-col gap-3">
@@ -299,44 +301,14 @@ function Content({ slug }: { slug: string }) {
         <Section
           id="rapport"
           title="Slutrapport"
-          lead="Vad det blev: före och efter, ert bidrag, levererade motprestationer och resultat. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
+          lead="Vad det blev: före och efter, vad projektet som helhet har åstadkommit, ert bidrag och levererade motprestationer. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
           actions={
             <Button onClick={() => run("report", () => downloadReportPdf(report, origin))} disabled={busy === "report"}>
               <Download /> {busy === "report" ? "Skapar PDF…" : "Ladda ner slutrapport"}
             </Button>
           }
         >
-          {report.goals.length > 0 && (
-            <div data-tour="mal" className="flex max-w-3xl flex-col gap-4 rounded-lg border border-forest-100 bg-forest-50 p-5 md:p-6">
-              <div className="flex flex-col gap-1">
-                <h3 className="text-lg font-semibold">Fick barnen mer tid att spela?</h3>
-                <p className="text-sm text-ink-muted">
-                  Måtten som {report.organization.name} satte mål för i projektplanen, med utfallet efter invigningen.
-                </p>
-              </div>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-ink-muted">
-                    <th className="pb-2 font-medium">Mått</th>
-                    <th className="pb-2 text-right font-medium">Före</th>
-                    <th className="pb-2 text-right font-medium">Mål</th>
-                    <th className="pb-2 text-right font-medium">Utfall</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.goals.map((g) => (
-                    <tr key={g.label} className="border-t border-forest-100">
-                      <td className="py-2 pr-3">{g.label}</td>
-                      <td className="tabular py-2 text-right text-ink-muted">{g.now}</td>
-                      <td className="tabular py-2 text-right">{g.target}</td>
-                      <td className="tabular py-2 text-right text-lg font-semibold text-forest-800">{g.outcome}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="text-xs text-ink-muted">Rapporterat av {report.organization.name}. Samma mått följs upp igen om tre år.</p>
-            </div>
-          )}
+          {report.followUp && <FollowUpPanel followUp={report.followUp} stage="after" organization={report.organization.name} />}
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             {project.beforeAfter && <BeforeAfter pair={project.beforeAfter} initial="after" />}
             <div className="flex flex-col gap-4">
@@ -393,31 +365,54 @@ function Content({ slug }: { slug: string }) {
                   <span className="rounded-full border border-line px-2 py-0.5 text-xs font-normal text-ink-muted">Planerad {formatDate(report.followUpAt)}</span>
                 </h3>
                 <p className="text-ink-muted">
-                  Ni får några korta frågor och kan skicka med en bild. Svaren och föreningens mätning blir ett reportage som ni kan dela.
+                  Ni och föreningen får samma frågor igen och kan skicka med en bild. Svaren blir ett reportage som ni kan dela.
                 </p>
               </div>
             </div>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
             <div className="flex flex-col gap-1 bg-surface p-5">
-              <span className="tabular text-2xl font-semibold">{formatSek(report.committedOre)}</span>
-              <span className="text-sm text-ink-muted">Total finansiering</span>
+              <span className="tabular text-2xl font-semibold">{formatSek(report.amountOre)}</span>
+              <span className="text-sm text-ink-muted">{cert.company.name}s bidrag</span>
             </div>
             <div className="flex flex-col gap-1 bg-surface p-5">
               <span className="tabular text-2xl font-semibold">{formatPercent(report.share)}</span>
-              <span className="text-sm text-ink-muted">Er andel</span>
+              <span className="text-sm text-ink-muted">Andel av finansieringen</span>
             </div>
-            {reported.slice(0, 2).map((m) => (
+            <div className="flex flex-col gap-1 bg-surface p-5">
+              <span className="tabular text-2xl font-semibold">{formatSek(report.committedOre)}</span>
+              <span className="text-sm text-ink-muted">Total finansiering från {report.sponsors.length} företag</span>
+            </div>
+            {reported.slice(0, 1).map((m) => (
               <div key={m.metric.id} className="flex flex-col gap-1 bg-surface p-5">
                 <span className="tabular text-2xl font-semibold">
-                  {formatNumber(m.value * report.share)} <span className="text-base font-normal text-ink-muted">{m.metric.unit}</span>
+                  {formatNumber(m.value)} <span className="text-base font-normal text-ink-muted">{m.metric.unit}</span>
                 </span>
                 <span className="text-sm text-ink-muted">
-                  {m.metric.label}, er andel · {measurementKindLabel[m.kind].toLowerCase()}
+                  {m.metric.label}, hela projektet · {measurementKindLabel[m.kind].toLowerCase()}
                 </span>
               </div>
             ))}
           </div>
+          {report.followUp && (
+            <div className="flex max-w-3xl flex-col gap-2 rounded-lg border-l-4 border-forest-800 bg-surface p-5 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <span className="font-semibold">Ett budskap ni kan använda</span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(report.followUp!.sponsorMessage);
+                    setMessageCopied(true);
+                    window.setTimeout(() => setMessageCopied(false), 2000);
+                  }}
+                >
+                  {messageCopied ? <Check /> : <Copy />} {messageCopied ? "Kopierat" : "Kopiera"}
+                </Button>
+              </div>
+              <p className="leading-relaxed">”{report.followUp.sponsorMessage}”</p>
+            </div>
+          )}
         </Section>
       </Container>
     </div>

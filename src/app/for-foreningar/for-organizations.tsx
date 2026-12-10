@@ -10,7 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { MobileMore } from "@/components/ui/mobile-more";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { exampleBudget, exampleInitiative as ex, journeyStages } from "@/data/journey";
+import { backaFollowUp as fu, exampleBudget, exampleInitiative as ex, journeyStages } from "@/data/journey";
+import { FollowUpAnswer, ResearchNote, UsageEstimate } from "@/components/project/follow-up";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { projectById } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -78,7 +79,7 @@ export function ForOrganizations() {
 
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Exempel" title={ex.name}>
-            Så här såg fotbollsprojektet ut innan insamlingen startade. Idé och projektplan förhandsvisar kommande funktioner.
+            Så här såg projektet med grusplanen ut innan insamlingen startade. Idé och projektplan förhandsvisar kommande funktioner.
           </SectionHeading>
 
           <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
@@ -91,7 +92,7 @@ export function ForOrganizations() {
               </div>
               <div className="flex flex-col gap-1">
                 <h3 className="text-lg font-semibold">{ex.name}</h3>
-                <span className="text-sm text-ink-muted">{ex.organization}</span>
+                <span className="text-sm text-ink-muted">{fu.together}</span>
               </div>
               {main.beforeAfter && <BeforeAfter pair={main.beforeAfter} initial="before" only="before" />}
               <p className="text-sm leading-relaxed">{ex.pitch}</p>
@@ -113,7 +114,7 @@ export function ForOrganizations() {
                 </li>
               </ul>
               <blockquote className="rounded-md bg-sand-100 p-4 text-sm leading-relaxed text-ink-muted">
-                ”{ex.quote}” <span className="text-ink-subtle">· Förälder i Backa</span>
+                ”{ex.quote}” <span className="text-ink-subtle">· Förälder i området</span>
               </blockquote>
             </article>
 
@@ -161,7 +162,7 @@ export function ForOrganizations() {
               </dl>
               <div data-tour="nulage" className="flex scroll-mt-24 flex-col gap-3 rounded-md border border-line p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium">Nuläge och mål</span>
+                  <span className="font-medium">Utgångsläge och mål</span>
                   <Badge tone="outline">Förhandsvisning</Badge>
                 </div>
                 <p className="text-ink-muted">
@@ -169,27 +170,24 @@ export function ForOrganizations() {
                   <Link href={`/projekt/${ex.similar.slug}`} className="text-forest-700 underline">
                     {ex.similar.name}
                   </Link>
-                  . {ex.baseline.question}
+                  . {fu.goal}
                 </p>
-                <ul className="flex flex-col gap-1.5">
-                  {ex.baseline.answers.map((a) => (
-                    <li key={a.label} className="flex justify-between gap-4">
-                      <span>{a.label}</span>
-                      <span className="tabular shrink-0 text-ink-muted">
-                        {a.now} → <span className="font-semibold text-ink">{a.target}</span>
-                      </span>
-                    </li>
+                <FollowUpAnswer question={fu.before.question} answer={fu.before.answer} by={ex.organization} className="bg-sand-50 p-3" />
+                <UsageEstimate followUp={fu} stage="before" />
+                <MobileMore label="Visa mål och forskning">
+                  {ex.goals.map((g) => (
+                    <p key={g.label} className="border-t border-line pt-3 text-ink-muted">
+                      <span className="font-medium text-ink">{g.label}.</span> {g.why}{" "}
+                      <a href={g.source.href} target="_blank" rel="noreferrer" className="text-forest-700 underline">
+                        {g.source.label}
+                      </a>
+                    </p>
                   ))}
-                </ul>
-                {ex.goals.map((g) => (
-                  <p key={g.label} className="border-t border-line pt-3 text-ink-muted">
-                    <span className="font-medium text-ink">{g.label}.</span> {g.why}{" "}
-                    <a href={g.source.href} target="_blank" rel="noreferrer" className="text-forest-700 underline">
-                      {g.source.label}
-                    </a>
-                  </p>
-                ))}
-                <p className="hidden text-xs text-ink-subtle sm:block">Målen och måtten följer med in i sponsorernas rapport.</p>
+                  <ResearchNote followUp={fu} />
+                </MobileMore>
+                <p className="hidden text-xs text-ink-subtle sm:block">
+                  Efter invigningen frågar Avtryck: ”{fu.after.question}” Svaret och en bild före och efter följer med in i sponsorernas rapport.
+                </p>
               </div>
               <MobileMore label="Visa beskrivningen till företagen">
                 <ProjectBrief />
