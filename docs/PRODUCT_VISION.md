@@ -25,4 +25,4 @@ Budskap: *Gör skillnad. Lämna avtryck.*
 7. Skalbarhet
 8. Avancerade tilläggsfunktioner
 
-Fullständig plan: se Claude-dokumentet "Avtryck – Plan för första demon".
+Planen framåt finns i `ROADMAP.md`. Claude-dokumentet "Avtryck – Plan för första demon" är den ursprungliga planen för demon och uppdateras inte längre.
