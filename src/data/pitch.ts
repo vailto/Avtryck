@@ -22,14 +22,18 @@ export const problems = {
   },
 };
 
-/** Guidens första del: vad som behövs för att grusplanen i Backa ska bli verklighet, sett från båda håll. */
-export const needs = {
-  image: { src: "/images/foto/backa-fore.webp", alt: "Grusplan med två rostiga mål mellan flerfamiljshus i Backa", caption: "Grusplanen mellan husen i Backa i dag" },
-  sides: [
-    { title: "De boende och föreningen", questions: ["Vad kostar upprustningen?", "Vilka kan hjälpa till?"] },
-    { title: "Ett lokalt företag", questions: ["Vad skulle just vårt bidrag räcka till?", "Hur får vi veta om planen sedan används?"] },
+/** Öppningen: berättelsen om barnen i Backa (välkomstrutan) och varför Avtryck finns (guidens första steg). */
+export const backaStory = {
+  image: { src: "/images/foto/backa-fore.webp", alt: "Grusplan med två rostiga mål mellan flerfamiljshus i Backa", caption: "Den leriga grusplanen mellan husen i Backa" },
+  paragraphs: [
+    "Efter skolan spelar barnen spontanfotboll på Kvarnbackens IF:s konstgräsplan. När lagträningen börjar måste ledarna be dem kliva av mitt i matchen. Det tar emot. Föreningen vill ju att barnen ska komma dit och spela.",
+    "Finns det någon annan plats där de kan spela klart? Alldeles i närheten, mellan husen i Backa, ligger en gammal grusplan som blir lerig när det regnar.",
   ],
-  bridge: "Avtryck hjälper båda: med plan, budget och företag som vill bidra, och med uppföljning av vad planen betyder för barnen.",
+  question: "Skulle Kvarnbackens IF och de boende kunna rusta upp den tillsammans?",
+  why: {
+    title: "Fler barn och unga ska kunna röra på sig tillsammans.",
+    body: "Därför finns Avtryck. Vi hjälper människor med en lokal idé, som Kvarnbackens IF och de boende i Backa, att hitta stöd och företag som vill bidra.",
+  },
 };
 
 /** Det som gör Avtryck till något annat än en insamlingssida. */
