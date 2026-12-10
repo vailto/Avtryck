@@ -50,3 +50,13 @@ describe("resultat i löptext", () => {
     expect(metricPhrase("m²", "Ny lekyta")).toBe("m² ny lekyta");
   });
 });
+
+describe("lokala sponsorer", () => {
+  it("backar huvudprojektet med företag från Västra Götaland och grannlänet", () => {
+    const ids = data.sponsorships.filter((s) => s.projectId === MAIN_PROJECT_ID).map((s) => s.companyId);
+    for (const id of ids) {
+      const c = data.companies.find((x) => x.id === id)!;
+      expect(c.regions.some((r) => r === "Västra Götaland" || r === "Halland")).toBe(true);
+    }
+  });
+});

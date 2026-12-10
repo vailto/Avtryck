@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowRight, Mail, FileText, HeartHandshake, Megaphone, Repeat, Share2, ShieldCheck, MessageCircle } from "lucide-react";
+import { ArrowRight, Mail, HeartHandshake, Megaphone, Repeat, Share2, MessageCircle } from "lucide-react";
 import { brand } from "@/brand/brand";
 import { useRouter } from "next/navigation";
 import { Fragment } from "react";
 import { exampleInitiative as ex } from "@/data/journey";
+import { trustPoints } from "@/data/about";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { MobileMore } from "@/components/ui/mobile-more";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
@@ -89,18 +89,6 @@ const roadmap = [
 ];
 
 /** Varför plattformen är värd att bygga. */
-/** Källor till texten Varför Avtryck finns. Kontrollerade mot utgivarnas egna sidor. */
-const sources = [
-  {
-    label: "Folkhälsomyndigheten: Skolbarn som är fysiskt aktiva rapporterar bättre psykisk hälsa (2021)",
-    href: "https://www.folkhalsomyndigheten.se/publikationer-och-material/publikationsarkiv/s/skolbarn-som-ar-fysiskt-aktiva-rapporterar-battre-psykisk-halsa-/",
-  },
-  {
-    label: "Riksidrottsförbundet: Vår idrott – eller deras? Unga idrottares perspektiv på delaktighet (FoU-rapport 2022:2)",
-    href: "https://www.rf.se/download/18.7e76e6bd183a68d7b71148a/1664975790750/FOU2022_2%20V%C3%A5r%20idrott%20%E2%80%93%20eller%20deras.pdf",
-  },
-];
-
 const why = [
   {
     title: "Båda sidor behöver varandra",
@@ -128,23 +116,6 @@ const why = [
   },
 ];
 
-const trust = [
-  {
-    icon: ShieldCheck,
-    title: "Granskning före publicering",
-    body: "Elva kontrollpunkter innan ett projekt får samla in pengar.",
-  },
-  {
-    icon: Repeat,
-    title: "Allt eller inget",
-    body: "Når projektet inte grundnivån dras inga pengar. Ingen sponsor betalar för ett halvt projekt.",
-  },
-  {
-    icon: FileText,
-    title: "Öppen budget och rapportering",
-    body: "Budget, avgift, uppdateringar och resultat syns för alla partners.",
-  },
-];
 
 export function BehindTheScenes() {
   const hydrated = useDemoHydration();
@@ -161,7 +132,7 @@ export function BehindTheScenes() {
     <div className={hydrated ? "" : "opacity-0"}>
       <section className="border-b border-line">
         <Container className="flex flex-col gap-6 py-16 md:py-20">
-          <span className="eyebrow">Bakom kulisserna</span>
+          <span className="eyebrow">Bakom kulisserna, för investerare och partners</span>
           <h1 className="max-w-3xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">
             Varje projekt finansierar plattformen och marknadsför den.
           </h1>
@@ -172,36 +143,12 @@ export function BehindTheScenes() {
         </Container>
       </section>
 
-      <section id="varfor" aria-labelledby="varfor-rubrik" className="scroll-mt-24 border-b border-line">
-        <Container className="grid gap-8 py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-16">
-          <h2 id="varfor-rubrik" className="text-2xl leading-tight tracking-tight md:text-3xl">
-            Varför Avtryck finns
-          </h2>
-          <div className="flex max-w-2xl flex-col gap-5 text-lg leading-relaxed text-ink">
-            <p>
-              Vi tror att det är lättare att röra på sig när det också är ett sätt att umgås. För en del är veckans träning ett tillfälle att träffa kompisarna.
-              För andra börjar det med att någon frågar om man ska gå ut en stund. Båda delarna behöver få plats där barn och unga bor.
-            </p>
-            <MobileMore label="Läs mer">
-            <p>
-              Svensk forskning visar att barn som rör sig mer också uppger att de mår bättre. När unga själva berättar vad de uppskattar med idrotten återkommer
-              vänskapen och känslan av att höra till.
-            </p>
-            <p>
-              Med Avtryck vill vi göra det lättare för den som ser en möjlighet i sitt närområde att hitta företag som vill bidra. En lokal idé kan då bli en
-              plats att gå till, något att göra tillsammans och en anledning att komma tillbaka.
-            </p>
-            <ul aria-label="Källor" className="flex flex-col gap-1.5 border-t border-line pt-4 text-sm text-ink-muted">
-              {sources.map((src) => (
-                <li key={src.href}>
-                  <a href={src.href} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-4 hover:text-ink">
-                    {src.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            </MobileMore>
-          </div>
+      <section aria-label="Varför Avtryck finns" className="border-b border-line">
+        <Container className="flex flex-wrap items-center justify-between gap-4 py-6 text-sm">
+          <p className="text-ink-muted">Den här sidan är till för investerare och partners. Varför Avtryck finns och hur det fungerar står på Om Avtryck.</p>
+          <ButtonLink href="/om-avtryck" variant="secondary" size="sm">
+            Om Avtryck <ArrowRight />
+          </ButtonLink>
         </Container>
       </section>
 
@@ -427,7 +374,7 @@ export function BehindTheScenes() {
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Förtroende" title="Därför vågar företag och föreningar använda Avtryck" />
           <div className="grid gap-4 md:grid-cols-3">
-            {trust.map((t) => (
+            {trustPoints.map((t) => (
               <article key={t.title} className="flex gap-4 rounded-lg border border-line bg-surface p-4 sm:p-6">
                 <t.icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
                 <div className="flex flex-col gap-1.5">

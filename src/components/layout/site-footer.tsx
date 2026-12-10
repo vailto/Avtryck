@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "./container";
 
@@ -11,9 +12,14 @@ export function SiteFooter() {
             Avtryck gör det enkelt för företag att finansiera konkreta samhällsprojekt, och för föreningar att genomföra dem.
           </p>
         </div>
-        <p className="max-w-sm text-xs leading-relaxed text-white/50">
-          Detta är en demo. Alla projekt, föreningar, företag, belopp och resultat är fiktiva och inga riktiga betalningar görs.
-        </p>
+        <div className="flex max-w-sm flex-col gap-3">
+          <Link href="/bakom-kulisserna" className="text-sm text-white/80 underline-offset-4 hover:text-white hover:underline">
+            För investerare och partners: Bakom kulisserna
+          </Link>
+          <p className="text-xs leading-relaxed text-white/50">
+            Detta är en demo. Alla projekt, föreningar, företag, belopp och resultat är fiktiva och inga riktiga betalningar görs.
+          </p>
+        </div>
       </Container>
     </footer>
   );

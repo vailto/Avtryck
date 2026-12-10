@@ -367,18 +367,36 @@ export function generateDataset(): Dataset {
   };
 }
 
+/** Län som ligger nära varandra. Används när länets egna företag inte räcker till ett projekt. */
+const NEAR_REGIONS: Record<string, string[]> = {
+  "Västra Götaland": ["Halland"],
+  Halland: ["Västra Götaland", "Skåne"],
+  Skåne: ["Halland"],
+  Stockholm: ["Uppsala"],
+  Uppsala: ["Stockholm"],
+  Östergötland: ["Jönköping", "Örebro"],
+  Jönköping: ["Östergötland", "Västra Götaland"],
+  Örebro: ["Östergötland", "Stockholm"],
+  Västerbotten: [],
+};
+
 function pickCompany(rand: () => number, project: Project, used: Set<string>): Company | undefined {
   // Demoföretagen har en kurerad historik och slumpas aldrig in.
   const candidates = companies.filter((c) => !used.has(c.id) && !CURATED_COMPANY_IDS.includes(c.id));
   if (candidates.length === 0) return undefined;
-  const weights = candidates.map((c) => 1 + (c.regions.includes(project.location.region) ? 6 : 0) + (c.focusCategories.includes(project.categoryId) ? 2 : 0));
+  // Lokala projekt backas av lokala företag. Grannlän tas med när länets egna företag inte räcker,
+  // och företag långt bort bara om inga andra finns kvar.
+  const local = (c: Company) => c.regions.includes(project.location.region);
+  const near = (c: Company) => c.regions.some((r) => (NEAR_REGIONS[project.location.region] ?? []).includes(r));
+  const pool = candidates.filter(local).length > 0 ? candidates.filter(local) : candidates.filter(near).length > 0 ? candidates.filter(near) : candidates;
+  const weights = pool.map((c) => 1 + (c.focusCategories.includes(project.categoryId) ? 2 : 0));
   const total = weights.reduce((a, b) => a + b, 0);
   let r = rand() * total;
-  for (let i = 0; i < candidates.length; i++) {
+  for (let i = 0; i < pool.length; i++) {
     r -= weights[i];
-    if (r <= 0) return candidates[i];
+    if (r <= 0) return pool[i];
   }
-  return candidates[candidates.length - 1];
+  return pool[pool.length - 1];
 }
 
 function reviewFor(project: Project, kind: ProjectDef["scenario"]["kind"]): Review {
