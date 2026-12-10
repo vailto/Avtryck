@@ -141,6 +141,7 @@ export function DemoPanel() {
 
             {isLast ? (
               <>
+                {current.closing && <p className="text-sm font-medium leading-relaxed text-forest-800">{current.closing}</p>}
                 {/* På mobil fälls vägarna vidare ihop, så att rapporten syns bakom guiden. */}
                 <Button size="sm" variant="secondary" className="justify-between sm:hidden" aria-expanded={showEnd} onClick={() => setShowEnd(!showEnd)}>
                   {showEnd ? "Dölj vägarna vidare" : "Vart vill du gå nu?"} <ArrowRight className={cn("transition-transform", showEnd && "rotate-90")} />

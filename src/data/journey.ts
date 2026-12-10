@@ -100,9 +100,9 @@ export const backaFollowUp = {
   after: {
     question: "Vad har ni märkt sedan planen fick konstgräs?",
     /** Kort version för inlägg, film och press. */
-    short: "Planen används varje dag, också när det har regnat, och barnen spelar nära hemmet.",
+    short: "Planen används varje dag, också när det har regnat. När lagträningen börjar spelar barnen klart här.",
     answer:
-      "Planen används varje dag, också när det har regnat. Efter skolan spelar barn i olika åldrar, och på kvällarna kommer äldre ungdomar. Flera föräldrar säger att barnen nu spelar nära hemmet i stället för att ta bussen till en annan plan.",
+      "Planen används varje dag, också när det har regnat. Barnen som förut fick kliva av föreningens plan när lagträningen började går nu hit och spelar klart. På kvällarna kommer äldre ungdomar, och flera föräldrar säger att barnen spelar nära hemmet.",
   },
   /** Det som byggts, enligt offerterna och slutbesiktningen. */
   built: ["Konstgräs på hela grusplanen, cirka 1\u00a0300\u00a0m²", "Ny dränering under ytan", "Bollstaket, nät och två mål"],

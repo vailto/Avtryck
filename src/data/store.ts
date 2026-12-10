@@ -106,7 +106,7 @@ const MAIN_COMPLETION_UPDATE = {
 };
 
 const STORAGE_KEY = "avtryck-demo";
-const STORAGE_VERSION = 12;
+const STORAGE_VERSION = 13;
 
 function need<T>(x: T | undefined): T {
   if (x === undefined) throw new Error("Posten hittades inte");

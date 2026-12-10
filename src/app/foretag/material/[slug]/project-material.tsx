@@ -140,7 +140,7 @@ function Content({ slug }: { slug: string }) {
         <Section
           id="diplom"
           title="Projektdiplom"
-          lead={`Unikt för ${cert.company.name} och projektet, med certifikatsnummer och QR-kod till projektsidan.${physical ? " Er nivå ingår ett inramat, tryckt diplom." : ""}`}
+          lead={`Unikt för ${cert.company.name} och projektet, med certifikatsnummer och QR-kod till projektsidan.${physical ? " I er nivå ingår ett inramat, tryckt diplom." : ""}`}
           actions={
             <Button onClick={() => run("cert", () => downloadCertificatePdf(cert, origin))} disabled={busy === "cert"}>
               <Download /> {busy === "cert" ? "Skapar PDF…" : "Ladda ner PDF"}

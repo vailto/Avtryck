@@ -21,6 +21,8 @@ export interface TourStep {
   targetDone?: string;
   /** Avsnittet som steget hör till, visas överst i guiden. */
   part?: string;
+  /** Sammanfattning i sista steget: vad Avtryck är, sagt rakt ut. */
+  closing?: string;
   /** Vägar vidare som visas i sista steget. */
   endLinks?: { label: string; href: string; persona?: Persona }[];
 }
@@ -63,7 +65,7 @@ export function tours(d: Dataset): Tour[] {
         {
           title: "Därför finns Avtryck",
           part: "Backa",
-          text: "Fler barn och unga ska kunna röra på sig tillsammans. Avtryck hjälper lokala idéer att hitta stöd och företag som vill bidra.",
+          text: "Kvarnbackens IF har idén, men inte pengarna. Avtryck finns för att idéer som deras ska bli av.",
           href: "/presentation",
           persona: visitor,
           stage: "start",
@@ -126,6 +128,7 @@ export function tours(d: Dataset): Tour[] {
           persona: company,
           stage: "completed",
           target: "uppfoljning",
+          closing: "Det är Avtryck: lokala idéer som granskas, betalas av företag i närheten och följs upp. I Backa betyder det att barnen spelar klart.",
           endLinks: [
             { label: "Nordviks andra projekt", href: companyPath(MAIN_COMPANY_ID), persona: visitor },
             { label: "Starta ett liknande initiativ", href: "/initiativtagare/ansok", persona: initiator },
