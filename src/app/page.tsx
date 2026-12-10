@@ -70,8 +70,11 @@ export default function HomePage() {
               <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Marknadsplatsen för lokala samhällsprojekt</span>
               <h1 className="text-[2.75rem] leading-[1.02] text-balance sm:text-5xl md:text-[4.25rem]">{brand.tagline}</h1>
               <p className="max-w-xl leading-relaxed text-white/85 sm:text-lg md:text-xl">
-                Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att visa
-                upp.
+                Runt om i Sverige finns människor med idéer för sitt område. Avtryck hjälper dem att planera projekten, hitta företag som vill bidra och visa
+                vad som förändras när idéerna blir verklighet.
+              </p>
+              <p className="hidden max-w-xl text-sm leading-relaxed text-white/70 sm:block">
+                En privatperson, en förening eller ett företag kan ta initiativet. Backa är exemplet vi följer i demon.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href="/projekt" size="lg" variant="accent">
