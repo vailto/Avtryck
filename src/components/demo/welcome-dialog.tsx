@@ -28,8 +28,8 @@ export function WelcomeDialog() {
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
       <p className="-mt-2 text-lg leading-relaxed">
-        Först vad Avtryck är och varför det behövs. Sedan följer du Kvarnbackens IF och de boende i Backa när grusplanen mellan husen blir en
-        konstgräsplan, och ser hur föreningen får hjälp, varför ett företag vill betala och vad som förändrades för barnen.
+        Först en kort presentation av Avtryck. Sedan följer du Kvarnbackens IF och de boende i Backa när grusplanen mellan husen blir en konstgräsplan, och
+        ser varför ett företag vill betala och vad som förändrades för barnen.
       </p>
       {chain && (
         <button
@@ -45,7 +45,7 @@ export function WelcomeDialog() {
         Titta runt på egen hand
       </button>
       <p className="text-xs leading-relaxed text-ink-muted">
-        Ungefär sju minuter. Allt i demon fungerar, men projekt, företag och belopp är påhittade. Guiden längst ner till höger tar dig vidare steg för steg.
+        Ungefär nio minuter. Allt i demon fungerar, men projekt, företag och belopp är påhittade. Guiden längst ner till höger tar dig vidare steg för steg.
       </p>
     </Dialog>
   );

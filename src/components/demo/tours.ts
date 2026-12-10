@@ -19,6 +19,8 @@ export interface TourStep {
   /** Del av sidan som guiden pekar ut (`data-tour`). `targetDone` används efter stegets händelse. */
   target?: string;
   targetDone?: string;
+  /** Avsnittet som steget hör till, visas överst i guiden. */
+  part?: string;
   /** Vägar vidare som visas i sista steget. */
   endLinks?: { label: string; href: string; persona?: Persona }[];
 }
@@ -56,26 +58,47 @@ export function tours(d: Dataset): Tour[] {
       icon: "pitch",
       persona: visitor,
       label: "Vad Avtryck är, och ett projekt från mål till resultat",
-      pitch: "Vad Avtryck är och varför det behövs. Sedan grusplanen i Backa från idé till konstgräs. Cirka sju minuter.",
+      pitch: "Vad Avtryck är och varför det behövs. Sedan grusplanen i Backa från idé till konstgräs. Cirka nio minuter.",
       steps: [
         {
+          title: "Problemet",
+          part: "Presentation",
+          text: "Initiativtagare har idéerna men saknar tid och kontakter. Företag vill stötta lokalt men får sällan något att visa upp.",
+          href: "/presentation",
+          persona: visitor,
+          stage: "start",
+          target: "problemet",
+        },
+        {
           title: "Avtryck",
-          text: "En marknadsplats där lokala företag finansierar konkreta projekt nära dem. Föreningen får pengarna, företaget något att visa upp.",
-          href: "/",
+          part: "Presentation",
+          text: "En marknadsplats där lokala företag finansierar granskade projekt nära dem. Allt eller inget, och 8\u00a0% bara när projektet blir av.",
+          href: "/presentation",
           persona: visitor,
           stage: "start",
-          target: "lofte",
+          target: "avtryck",
         },
         {
-          title: "Varför det behövs",
-          text: "I dag byggs varje sponsoravtal från grunden. Det kostar föreningen tid och ger företaget för lite tillbaka. Nu följer vi ett exempel.",
-          href: "/",
+          title: "Så fungerar det",
+          part: "Presentation",
+          text: "Initiativtagaren beskriver idén och får hjälp hela vägen. Företaget väljer projekt, ser vad det får och följer bygget.",
+          href: "/presentation",
           persona: visitor,
           stage: "start",
-          target: "varfor",
+          target: "sa-fungerar",
         },
         {
-          title: "Exemplet i Backa",
+          title: "Värdet för företagen",
+          part: "Presentation",
+          text: "Rapporter, marknadsföring, reportage och uppföljning. Det är därför företag går in, och med mer.",
+          href: "/presentation",
+          persona: visitor,
+          stage: "start",
+          target: "vardet",
+        },
+        {
+          title: "Följ med i ett exempel",
+          part: "Exempel: Backa",
           text: "Kvarnbackens IF och de boende vill lägga konstgräs på grusplanen. Avtryck hjälper till med budget, utgångsläge och att bjuda in firmorna.",
           href: "/for-foreningar#ide",
           persona: visitor,
@@ -84,6 +107,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Avtryck granskar",
+          part: "Exempel: Backa",
           text: "Avtryck kontrollerar elva punkter innan insamlingen öppnar, här tre av dem för Kvarnbackens plan. Därför vågar ett företag lägga pengar på en förening det inte känner.",
           href: reviewHref,
           persona: { role: "admin" },
@@ -92,6 +116,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Nordvik går in",
+          part: "Exempel: Backa",
           text: "Före beslutet ser Nordvik vad Main Partner ger: artikelserie, taggade inlägg och skylt vid planen. Grundnivån är allt eller inget.",
           href: mainHref,
           persona: company,
@@ -102,6 +127,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Bygget",
+          part: "Exempel: Backa",
           text: "Avtryck ställer en enkel fråga i taget. Ett svar blir uppdatering, sponsorinlägg och en del av artikelserien. Spola fram till invigningen.",
           href: manageHref,
           persona: initiator,
@@ -112,6 +138,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Invigningen",
+          part: "Exempel: Backa",
           text: "Planen är invigd. Här är ett färdigt inlägg som både Nordvik och föreningen kan dela. Plaketten finns på samma sida.",
           href: materialHref,
           persona: company,
@@ -120,6 +147,7 @@ export function tours(d: Dataset): Tour[] {
         },
         {
           title: "Vad det blev",
+          part: "Exempel: Backa",
           text: "Vad förändrades för barnen och ungdomarna som bor här? Nordviks rapport visar svaret före och efter, Nordviks bidrag och motprestationerna.",
           href: materialHref,
           persona: company,
