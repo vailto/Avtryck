@@ -14,6 +14,6 @@ describe("investorMetrics", () => {
   });
   it("enhetsekonomin går ihop: avgift plus netto är insamlat", () => {
     expect(m.unit.feeOre + m.unit.netOre).toBe(m.unit.grossOre);
-    expect(m.unit.feeOre).toBe(Math.round(m.unit.grossOre * 0.05));
+    expect(m.unit.feeOre).toBe(Math.round(m.unit.grossOre * 0.08));
   });
 });

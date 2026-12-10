@@ -35,7 +35,7 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
             <span className="tabular text-3xl font-bold tracking-tight text-forest-800">{formatSek(deal.afterOre)}</span>
           </div>
           <div className="flex flex-col border-l border-line pl-8">
-            <span className="text-xs text-ink-muted">Avtrycks avgift, 5 %, om insamlingen stängde nu</span>
+            <span className="text-xs text-ink-muted">Avtrycks avgift, 8 %, om insamlingen stängde nu</span>
             <span className="tabular text-3xl font-bold tracking-tight">{formatSek(deal.feeIfClosedOre)}</span>
           </div>
         </div>

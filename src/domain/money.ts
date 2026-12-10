@@ -4,7 +4,7 @@
  */
 export type Ore = number;
 
-export const PLATFORM_FEE_BASIS_POINTS = 500; // 5,00 %
+export const PLATFORM_FEE_BASIS_POINTS = 800; // 8,00 %
 
 export function kr(amountKr: number): Ore {
   return Math.round(amountKr * 100);

@@ -173,7 +173,7 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
           <Text>{formatSek(data.committedOre)}</Text>
         </View>
         <View style={s.row}>
-          <Text style={s.muted}>Avtrycks avgift, 5 %</Text>
+          <Text style={s.muted}>Avtrycks avgift, 8 %</Text>
           <Text style={s.muted}>{formatSek(data.feeOre)}</Text>
         </View>
         <View style={[s.row, { borderBottomColor: c.ink }]}>

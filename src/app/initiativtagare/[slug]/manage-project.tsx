@@ -110,7 +110,7 @@ function Manage({ slug }: { slug: string }) {
             <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-line pt-4 text-sm">
               <dt className="text-ink-muted">Utfäst av sponsorer</dt>
               <dd className="tabular text-right">{formatSek(ledger.committedOre)}</dd>
-              <dt className="text-ink-muted">Avtrycks avgift, 5 %</dt>
+              <dt className="text-ink-muted">Avtrycks avgift, 8 %</dt>
               <dd className="tabular text-right">{formatSek(funding.feeOre)}</dd>
               <dt className="font-medium">Netto till projektet</dt>
               <dd className="tabular text-right font-medium">{formatSek(funding.netOre)}</dd>

@@ -102,7 +102,7 @@ describe("rundturens lägen", () => {
     expect(deal.beforeOre).toBeLessThan(deal.goal.grossOre);
     expect(deal.afterOre).toBeGreaterThanOrEqual(deal.goal.grossOre);
     expect(deal.crossed.some((c) => c.level.kind === "goal")).toBe(true);
-    expect(deal.feeIfClosedOre).toBe(Math.round(deal.afterOre * 0.05));
+    expect(deal.feeIfClosedOre).toBe(Math.round(deal.afterOre * 0.08));
     expect(deal.feeCollectedOre).toBe(0);
   });
 });

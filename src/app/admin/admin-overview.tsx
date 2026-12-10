@@ -41,7 +41,7 @@ function Overview() {
         <Stat value={o.openCount} label="Pågående insamlingar" />
         <Stat value={o.inProgressCount} label="Under genomförande" />
         <Stat value={formatSekCompact(o.stats.committedOre)} label="Utfäst totalt" />
-        <Stat value={formatSekCompact(o.feeOre)} label="Avgiftsintäkter" hint="5 % av fakturerade belopp" />
+        <Stat value={formatSekCompact(o.feeOre)} label="Avgiftsintäkter" hint="8 % av fakturerade belopp" />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">

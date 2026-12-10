@@ -4,7 +4,7 @@ Avtryck är en tvåsidig marknadsplats där företag finansierar konkreta, avgr�
 
 - **Företaget** köper ett dokumenterat resultat och material att visa upp: diplom, plakett, film, SoMe-material och slutrapport.
 - **Initiativtagaren** slipper agera sponsringschef, marknadschef och administratör. Avtryck standardiserar allt runt projektet.
-- **Avtryck** tar 5 % av framgångsrikt finansierat bruttobelopp. Ingen startavgift för föreningar.
+- **Avtryck** tar 8 % av framgångsrikt finansierat bruttobelopp. Ingen startavgift för föreningar.
 
 Budskap: *Gör skillnad. Lämna avtryck.*
 

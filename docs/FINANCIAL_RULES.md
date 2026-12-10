@@ -9,8 +9,8 @@ All logik finns i `src/domain/` och är testad i `src/domain/__tests__/`.
 
 ## Plattformsavgift
 
-- 5 % av **bruttobeloppet** som faktiskt samlats in (`platformFee`).
-- Ett projekts mål räknas fram ur nettobehovet: `grossFromNet(net) = net / 0,95`, avrundat uppåt till hel krona.
+- 8 % av **bruttobeloppet** som faktiskt samlats in (`platformFee`).
+- Ett projekts mål räknas fram ur nettobehovet: `grossFromNet(net) = net / 0,92`, avrundat uppåt till hel krona.
 - Exempel: 1 500 000 kr netto ger målet 1 578 948 kr.
 - Avgiften tas på hela det insamlade beloppet, även den del som ligger över målet.
 

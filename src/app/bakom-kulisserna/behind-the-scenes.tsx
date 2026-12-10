@@ -20,18 +20,18 @@ import { formatSek, formatSekCompact } from "@/domain/money";
 
 const revenue = [
   {
-    title: "Avgift på insamlade pengar",
-    body: "5 % av allt som samlas in. Avgiften syns öppet i varje budget och tas bara ut när grundnivån nås.",
+    title: "Transaktionsavgift, 8 %",
+    body: "Tas på insamlat kapital när ett projekt når sin grundnivå. Under grundnivån dras inga pengar och avgiften är 0 kr. Avgiften betalar för granskning, spridning, material, rapporter och uppföljning, alltså det som får företag att gå in och att gå in med mer.",
     status: "I demon",
   },
   {
-    title: "Marknadsföring för föreningar",
-    body: "Föreningen kan köpa till marknadsföring av sitt projekt för att nå fler sponsorer. Reklamen bär Avtrycks namn.",
+    title: "Marknadsföring för initiativtagare",
+    body: "Betald spridning av ett projekt mot fler potentiella sponsorer. Ökar andelen projekt som når grundnivån och bär Avtrycks varumärke. Pris inte satt.",
     status: "Ej verifierad",
   },
   {
     title: "Sponsorpaket för företag",
-    body: "Paket med extra synlighet, fler material och flera projekt per år. Företaget betalar för sin synlighet och sprider samtidigt Avtryck.",
+    body: "Årsavtal med flera projekt, utökad synlighet och material. Ger återkommande intäkt per företag. Innehåll och pris valideras innan något säljs.",
     status: "Ej verifierad",
   },
 ];
@@ -39,12 +39,13 @@ const revenue = [
 /** Vad avgiften täcker, vad projektets budget betalar och vad som säljs separat. Ett utgångsläge, inte en prislista. */
 const feeCoverage = [
   {
-    title: "Ingår i avgiften, 5 %",
+    title: "Ingår i avgiften, 8 %",
     items: [
       "Granskningen innan insamlingen öppnar",
       "Projektsida, avtal, fakturering och utbetalning",
-      "Digitalt diplom, SoMe-paket och slutrapport, som skapas ur projektets data",
-      "Treårsuppföljningen: korta frågor och ett artikelutkast",
+      "Spridning i Avtrycks egna kanaler, där initiativtagaren och sponsorerna taggas",
+      "Digitalt diplom, SoMe-paket, slutrapport och underlag till hållbarhetsredovisningen",
+      "Treårsuppföljningen och ett reportage som sponsorerna kan dela",
     ],
   },
   {
@@ -88,33 +89,42 @@ const roadmap = [
   },
 ];
 
-/** Varför plattformen är värd att bygga. */
+/** Varför marginalen ökar med volymen. Bara mekanismer, inga prognoser. */
 const why = [
   {
-    title: "Båda sidor behöver varandra",
-    body: "Föreningar har projekten men saknar pengar. Företag har pengar men saknar konkreta, lokala projekt att visa upp. Varje ny förening gör plattformen mer värd för företagen, och tvärtom.",
+    title: "Tvåsidig marknad",
+    body: "Varje ny initiativtagare gör plattformen mer värd för företagen, och varje nytt företag gör det lättare för nästa projekt att nå grundnivån.",
   },
   {
-    title: "Intäkten följer nyttan",
-    body: "Avtryck tjänar pengar när ett projekt blir av. Det håller kvaliteten uppe och gör affären lätt att förklara för båda sidor.",
+    title: "Låg kostnad för att nå kunder",
+    body: "Offertförfrågningar, plaketter, inlägg och rapporter når nya företag och föreningar i varje projekt, utan köpt annonsering.",
   },
   {
-    title: "Kunderna kommer tillbaka",
-    body: "Företag har samhällsbudgetar som återkommer varje år. Den som backat ett projekt och fått material att visa vill göra det igen.",
+    title: "Återkommande budgetar",
+    body: "Företagens sponsrings- och hållbarhetsbudgetar återkommer varje år. Ett företag som fått dokumenterat resultat är billigare att behålla än ett nytt att vinna.",
   },
   {
-    title: "Marknadsföringen är inbyggd",
-    body: "Plaketter, inlägg och rapporter sprider Avtryck till nya företag och föreningar utan att vi betalar för det.",
+    title: "Sjunkande marginalkostnad",
+    body: "Granskning, avtal, fakturering, material och rapporter är regelstyrda och genereras ur projektets data. Varje projekt kostar mindre att hantera än det förra.",
   },
   {
-    title: "Det skalar med automatisering",
-    body: "Granskning, matchning och material är regelstyrda och byggs in i plattformen. Varje nytt projekt kostar mindre att hantera än det förra.",
+    title: "Intäkt i linje med utfall",
+    body: "Avgiften tas bara när ett projekt blir av. Det ger Avtryck samma incitament som initiativtagaren och sponsorn: att fler projekt genomförs.",
   },
   {
-    title: "Företagen behöver underlag",
-    body: "Hållbarhetsrapporter och kommunikation kräver konkreta, mätbara exempel. Avtryck levererar dem färdiga, med siffror som går att följa upp.",
+    title: "Efterfrågan på underlag",
+    body: "Företag behöver konkreta, uppföljda exempel till hållbarhetsredovisning och kommunikation. Avtryck levererar dem som en del av processen.",
   },
 ];
+
+/** Antaganden som ska valideras innan affärsmodellen byggs ut. Samma frågor som horisont 2 i färdplanen. */
+const assumptions = [
+  "Avgiftsnivån: att initiativtagare accepterar 8 %, och att synligheten och materialet ger större och fler sponsorbidrag än de hade fått på egen hand.",
+  "Betalningsviljan för sponsorpaket och för marknadsföring av projekt.",
+  "Hur motprestationer värderas, och avdragsrätten för partnerpaket. Inget avdrag utlovas förrän det är utrett.",
+  "Hur stor andel av projekten som når grundnivån när plattformen är verklig.",
+];
+
 
 
 export function BehindTheScenes() {
@@ -134,11 +144,11 @@ export function BehindTheScenes() {
         <Container className="flex flex-col gap-6 py-16 md:py-20">
           <span className="eyebrow">Bakom kulisserna, för investerare och partners</span>
           <h1 className="max-w-3xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">
-            Varje projekt finansierar plattformen och marknadsför den.
+            En transaktionsplattform för lokal sponsring, med inbyggd distribution.
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-            Avtryck tjänar pengar när föreningar får sina projekt finansierade. Samtidigt sprider varje projekt Avtryck vidare, både genom föreningen och genom
-            företagen som backar det.
+            Avtryck tar 8 % av insamlat kapital när ett projekt når sin grundnivå. Intäkten uppstår bara när ett projekt blir av, och varje genomfört projekt ger
+            nya kontakter på båda sidor av marknaden.
           </p>
         </Container>
       </section>
@@ -160,7 +170,7 @@ export function BehindTheScenes() {
           </div>
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <Stat size="lg" value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
-            <Stat size="lg" value={formatSekCompact(stats.feeOnCommittedOre)} label="Avgifter på det, 5 %" />
+            <Stat size="lg" value={formatSekCompact(stats.feeEarnedOre)} label="Intjänade avgifter" hint="8 % på insamlingar som nått grundnivån" />
             <Stat
               size="lg"
               value={pct(stats.successRate)}
@@ -171,29 +181,16 @@ export function BehindTheScenes() {
           </div>
           <div className="grid grid-cols-2 gap-8 border-t border-line pt-8 md:grid-cols-3">
             <Stat value={stats.backingCompanies} label="Backande företag" />
-            <Stat value={stats.sponsorsPerFunded.toLocaleString("sv-SE", { maximumFractionDigits: 1 })} label="Företag per finansierat projekt" />
             <Stat value={stats.updates} label="Uppdateringar till partners" />
           </div>
         </Container>
       </section>
 
       <Container className="flex flex-col gap-14 py-12 sm:gap-20 sm:py-16">
-        <section className="flex flex-col gap-8">
-          <SectionHeading eyebrow="Som affär" title="Därför är det här en bra plattform att bygga" />
-          <div className="grid gap-4 md:grid-cols-3">
-            {why.map((w, i) => (
-              <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:p-6">
-                <span className="text-xs text-ink-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="font-semibold">{w.title}</h3>
-                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{w.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
 
         <section data-tour="affarsmodell" className="flex flex-col gap-8">
-          <SectionHeading eyebrow="Affärsmodellen" title="Tre intäkter, alla kopplade till verklig nytta">
-            Grunden är avgiften på insamlade pengar. Ovanpå den kommer betald synlighet, och den synligheten marknadsför också Avtryck.
+          <SectionHeading eyebrow="Affärsmodellen" title="Intäktsmodell">
+            Kärnan är en transaktionsavgift på insamlat kapital. Två tilläggsintäkter är identifierade men inte validerade, och anges därför utan belopp.
           </SectionHeading>
           <div className="grid gap-4 md:grid-cols-3">
             {revenue.map((r) => (
@@ -223,7 +220,7 @@ export function BehindTheScenes() {
                 <dd className="tabular">{formatSek(stats.unit.grossOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3 font-semibold">
-                <dt>Avtrycks avgift, 5 %</dt>
+                <dt>Avtrycks avgift, 8 %</dt>
                 <dd className="tabular">{formatSek(stats.unit.feeOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 pt-3">
@@ -235,12 +232,29 @@ export function BehindTheScenes() {
           <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 md:p-8">
             <div className="flex flex-col gap-2">
               <span className="flex flex-wrap items-center gap-2">
+                <span className="eyebrow">Intäktsdrivare</span>
+                <Badge tone="outline">Räkneexempel ur demon</Badge>
+              </span>
+              <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
+                Avgiftsintäkt = antal projekt som når grundnivån × insamlat per projekt × 8 %. Tre nyckeltal avgör utvecklingen.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+              <Stat value={pct(stats.successRate)} label="Når grundnivån" hint={`${stats.fundedCount} av ${stats.closedCount} avslutade insamlingar`} />
+              <Stat value={stats.sponsorsPerFunded.toLocaleString("sv-SE", { maximumFractionDigits: 1 })} label="Företag per finansierat projekt" />
+              <Stat value={pct(stats.repeatRate)} label="Företag som backat mer än ett projekt" hint={`${stats.repeatCompanies} företag`} />
+            </div>
+          </div>
+          <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-6 md:p-8">
+            <div className="flex flex-col gap-2">
+              <span className="flex flex-wrap items-center gap-2">
                 <span className="eyebrow">Vad avgiften täcker</span>
                 <Badge tone="outline">Utgångsläge, att validera</Badge>
               </span>
               <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
-                Ett typiskt projekt ger {formatSek(stats.unit.feeOre)} i avgift. Den räcker till det plattformen gör ur projektets egna data, inte till
-                specialproducerat material för varje sponsor. Det som kostar på riktigt ligger i projektets budget eller säljs separat.
+                Ett typiskt projekt ger {formatSek(stats.unit.feeOre)} i avgift. Den betalar för det som gör ett sponsorbidrag värt mer för företaget:
+                granskade projekt, synlighet i Avtrycks kanaler, färdigt material, rapporter och uppföljning. Fysiska saker på plats ligger i projektets budget,
+                och specialproduktion säljs separat.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
@@ -284,6 +298,21 @@ export function BehindTheScenes() {
               <p className="text-xs text-ink-muted">Det är demons påhittade siffror, ingen verklig försäljning.</p>
             </div>
           )}
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Skalbarhet" title="Varför marginalen ökar med volymen">
+            Mekanismer, inte prognoser. Inga framtida volymer eller intäkter anges innan de första projekten är genomförda.
+          </SectionHeading>
+          <div className="grid gap-4 md:grid-cols-3">
+            {why.map((w, i) => (
+              <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:p-6">
+                <span className="text-xs text-ink-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-semibold">{w.title}</h3>
+                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{w.body}</p>
+              </article>
+            ))}
+          </div>
         </section>
 
         <section data-tour="spridning" className="flex flex-col gap-8">
@@ -369,6 +398,18 @@ export function BehindTheScenes() {
               <Megaphone /> Se en projektsida
             </ButtonLink>
           </div>
+        </section>
+
+        <section className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-6 md:p-8">
+          <SectionHeading eyebrow="Att validera" title="Antaganden bakom modellen" />
+          <ol className="flex flex-col gap-3 text-sm leading-relaxed">
+            {assumptions.map((a, i) => (
+              <li key={a} className="flex gap-3">
+                <span className="w-5 shrink-0 text-ink-subtle tabular-nums">{i + 1}</span>
+                <span className="text-ink-muted">{a}</span>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="flex flex-col gap-8">

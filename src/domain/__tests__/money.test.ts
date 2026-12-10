@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { formatSek, grossFromNet, kr, netFromGross, platformFee } from "../money";
 
-describe("plattformsavgift 5 %", () => {
-  it("räknar 5 % av bruttobeloppet", () => {
-    expect(platformFee(kr(1_000_000))).toBe(kr(50_000));
+describe("plattformsavgift 8 %", () => {
+  it("räknar 8 % av bruttobeloppet", () => {
+    expect(platformFee(kr(1_000_000))).toBe(kr(80_000));
   });
 
-  it("ger mål på cirka 1 578 947 kr för 1,5 mnkr netto, avrundat uppåt till hel krona", () => {
+  it("ger mål på cirka 1 630 435 kr för 1,5 mnkr netto, avrundat uppåt till hel krona", () => {
     const gross = grossFromNet(kr(1_500_000));
-    expect(gross).toBe(kr(1_578_948));
+    expect(gross).toBe(kr(1_630_435));
     expect(netFromGross(gross)).toBeGreaterThanOrEqual(kr(1_500_000));
   });
 
