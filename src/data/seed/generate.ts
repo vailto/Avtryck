@@ -337,7 +337,7 @@ export function generateDataset(): Dataset {
           type: "update",
           at: "2026-11-04",
           title: "Markundersökningen är klar",
-          body: "Marken håller för konstgräs utan extra dränering, vilket sparar cirka 80 000 kr i oförutsedda kostnader.",
+          body: "Marken håller för konstgräs. Markarbetet och dräneringen kan börja så snart insamlingen är klar.",
         },
         {
           id: newId("ev"),

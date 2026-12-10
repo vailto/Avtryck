@@ -39,7 +39,6 @@ export function certificateFor(d: Dataset, projectId: string, companyId: string)
   if (!s) return null;
   const company = companyById(d, companyId)!;
   const tier = project.tiers.find((t) => t.id === s.tierId)!;
-  const first = project.shortDescription.charAt(0).toLowerCase() + project.shortDescription.slice(1).replace(/\.$/, "");
   return {
     id: certificateId(s, project.completedAt.slice(0, 4)),
     project,
@@ -49,7 +48,7 @@ export function certificateFor(d: Dataset, projectId: string, companyId: string)
     amount: formatSek(s.amountOre),
     location: `${project.location.area}, ${project.location.municipality}`,
     completedAt: project.completedAt,
-    text: `${company.name} har som ${tier.name} varit med och möjliggjort ${first}.`,
+    text: `${company.name} har som ${tier.name} varit med och möjliggjort ${project.name}.`,
     publicPath: `/projekt/${project.slug}`,
   };
 }
