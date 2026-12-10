@@ -250,7 +250,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 {usage.map(({ tier, remaining, isFull }) => {
                   const disabled = !funding.isOpenForSponsoring || isFull || Boolean(ownSponsorship);
                   return (
-                    <li key={tier.id} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                    <li key={tier.id} data-tour={tier.tone === "main" ? "main-partner" : undefined} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
                       <div className="flex flex-col gap-2">
                         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                           <TierMark tone={tier.tone} name={tier.name} className="text-base" />

@@ -41,6 +41,30 @@ export const exampleInitiative = {
   need: "En 7-manna konstgräsplan med mål, staket och dränering vid Backavallen, öppen för föreningen, två skolor och spontanspel.",
   /** Delar av planen som ett företag kan ta på sig, utifrån offerterna. */
   fundableParts: "konstgräset, markarbetet eller staketet och målen",
+  /** Genomfört projekt som föreningen utgår från. */
+  similar: { name: "Skateparken i Angered", slug: "skatepark-angered" },
+  /** Avtrycks fråga om nuläget och föreningens svar. Blir projektets mått att följa upp. */
+  baseline: {
+    question: "Hur används planen i dag?",
+    answers: [
+      { label: "Träningar i veckan för de yngsta lagen", now: "1", target: "2" },
+      { label: "Kvällstimmar öppna för spontanspel", now: "0", target: "10" },
+    ],
+  },
+  /**
+   * Beslutade mål som projektet kan kopplas till, med källa. Förhandsvisning av målbiblioteket.
+   * Bara mål med riktig källa; kommunala mål väntar tills biblioteket finns.
+   */
+  goals: [
+    {
+      label: "Nationella folkhälsomålet, målområde Levnadsvanor",
+      why: "Fler barn kan röra sig efter skolan.",
+      source: {
+        label: "Riksdagens beslut 2018 (prop. 2017/18:249)",
+        href: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/god-och-jamlik-halsa-en-utvecklad_h501sou26/",
+      },
+    },
+  ],
   /** Mottagare i exempelmailet. */
   mailTo: "Grönplan Konstgräs AB",
 };

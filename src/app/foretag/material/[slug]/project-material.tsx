@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Download } from "lucide-react";
+import { BeforeAfter } from "@/components/project/before-after";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
@@ -193,7 +194,7 @@ function Content({ slug }: { slug: string }) {
         <Section
           id="some"
           title="SoMe-paket"
-          lead="Färdiga bilder i rätt format och en text att utgå från. Siffrorna hämtas från projektets rapporterade resultat."
+          lead="Ett färdigt inlägg som både ni och föreningen kan dela. Avtryck delar det också och taggar er båda. Siffrorna hämtas från projektets rapporterade resultat."
         >
           <div className="grid items-center gap-10 rounded-lg bg-sand-100 p-8 md:grid-cols-[300px_minmax(0,1fr)]">
             <figure className="flex flex-col gap-3">
@@ -298,13 +299,41 @@ function Content({ slug }: { slug: string }) {
         <Section
           id="rapport"
           title="Slutrapport"
-          lead="Rapport för hållbarhetsarbete och intern kommunikation, med finansiering, genomförande och resultat. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
+          lead="Vad det blev: före och efter, ert bidrag, levererade motprestationer och resultat. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
           actions={
             <Button onClick={() => run("report", () => downloadReportPdf(report, origin))} disabled={busy === "report"}>
               <Download /> {busy === "report" ? "Skapar PDF…" : "Ladda ner slutrapport"}
             </Button>
           }
         >
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            {project.beforeAfter && <BeforeAfter pair={project.beforeAfter} initial="after" />}
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 text-sm">
+                <h3 className="font-semibold">Motprestationer, {cert.tier.name}</h3>
+                <ul className="flex flex-col gap-1.5">
+                  {cert.tier.benefits.map((b) => (
+                    <li key={b} className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-forest-700" aria-hidden /> {b}
+                    </li>
+                  ))}
+                </ul>
+                <p className="hidden text-xs text-ink-subtle sm:block">Med länkar till publicerade inlägg och bilder på skyltningen.</p>
+              </div>
+              <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-sm">
+                <h3 className="font-semibold">Underlag till bokföringen</h3>
+                <p className="text-ink-muted">
+                  {cert.amount} till {report.organization.name} via Avtryck, med datum, avtal och avtalade motprestationer.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 rounded-lg border border-line bg-forest-50 p-5 text-sm">
+                <h3 className="font-semibold">Uppföljning {formatDate(report.followUpAt)}</h3>
+                <p className="text-ink-muted">
+                  Ni får några korta frågor och kan skicka med en bild. Svaren och föreningens mätning blir ett reportage som ni kan dela.
+                </p>
+              </div>
+            </div>
+          </div>
           <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             <div className="flex flex-col gap-1 bg-surface p-5">
               <span className="tabular text-2xl font-semibold">{formatSek(report.committedOre)}</span>

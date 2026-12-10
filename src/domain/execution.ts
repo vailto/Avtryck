@@ -19,6 +19,16 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return d.toISOString().slice(0, 10);
 }
 
+/** Samma datum ett antal år senare. 29 februari blir 28 februari när året inte är skottår. */
+export function addYears(date: IsoDate, years: number): IsoDate {
+  const [y, m, d] = date.split("-").map(Number);
+  const last = new Date(Date.UTC(y + years, m, 0)).getUTCDate();
+  return `${y + years}-${String(m).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
+}
+
+/** Uppföljningen av ett avslutat projekt görs tre år efter invigningen. */
+export const FOLLOW_UP_YEARS = 3;
+
 export const DEFAULT_MILESTONES = [
   "Projektering och tillstånd klara",
   "Markarbete och förberedelser",

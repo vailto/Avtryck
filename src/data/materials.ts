@@ -2,6 +2,7 @@
  * Underlag för marknadsföringsmaterial. Allt byggs ur samma projektdata, så att diplom,
  * plakett, SoMe, film och slutrapport alltid säger samma sak.
  */
+import { addYears, FOLLOW_UP_YEARS } from "@/domain/execution";
 import { activeSponsorships, fundingTargets, projectLedger } from "@/domain/funding";
 import { companyShare, currentMetricValues, type MetricValue } from "@/domain/impact";
 import { formatSek } from "@/domain/money";
@@ -89,6 +90,8 @@ export interface ReportData {
   metrics: MetricValue[];
   milestones: Project["milestones"];
   updates: { at: string; title: string; body?: string }[];
+  /** När treårsuppföljningen är planerad. */
+  followUpAt: string;
 }
 
 export function reportFor(d: Dataset, projectId: string, companyId?: string): ReportData | null {
@@ -108,6 +111,7 @@ export function reportFor(d: Dataset, projectId: string, companyId?: string): Re
     sponsors: projectSponsors(d, projectId).map((s) => ({ name: s.company.name, tier: project.tiers.find((t) => t.id === s.tierId)!.name, amount: formatSek(s.amountOre) })),
     metrics: currentMetricValues(project, d.measurements),
     milestones: project.milestones,
+    followUpAt: addYears(project.completedAt, FOLLOW_UP_YEARS),
     updates: projectEvents(d, projectId)
       .filter((e) => e.type === "update" || e.type === "completed" || e.type === "impact_reported")
       .map((e) => ({ at: e.at, title: e.title, body: e.body })),

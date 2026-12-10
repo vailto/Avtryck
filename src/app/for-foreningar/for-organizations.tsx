@@ -159,6 +159,38 @@ export function ForOrganizations() {
                   <dd className="tabular font-semibold">{formatSek(budget.grossOre)}</dd>
                 </div>
               </dl>
+              <div data-tour="nulage" className="flex scroll-mt-24 flex-col gap-3 rounded-md border border-line p-4 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium">Nuläge och mål</span>
+                  <Badge tone="outline">Förhandsvisning</Badge>
+                </div>
+                <p className="text-ink-muted">
+                  Utgår från{" "}
+                  <Link href={`/projekt/${ex.similar.slug}`} className="text-forest-700 underline">
+                    {ex.similar.name}
+                  </Link>
+                  . {ex.baseline.question}
+                </p>
+                <ul className="flex flex-col gap-1.5">
+                  {ex.baseline.answers.map((a) => (
+                    <li key={a.label} className="flex justify-between gap-4">
+                      <span>{a.label}</span>
+                      <span className="tabular shrink-0 text-ink-muted">
+                        {a.now} → <span className="font-semibold text-ink">{a.target}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {ex.goals.map((g) => (
+                  <p key={g.label} className="border-t border-line pt-3 text-ink-muted">
+                    <span className="font-medium text-ink">{g.label}.</span> {g.why}{" "}
+                    <a href={g.source.href} target="_blank" rel="noreferrer" className="text-forest-700 underline">
+                      {g.source.label}
+                    </a>
+                  </p>
+                ))}
+                <p className="hidden text-xs text-ink-subtle sm:block">Målen och måtten följer med in i sponsorernas rapport.</p>
+              </div>
               <MobileMore label="Visa beskrivningen till företagen">
                 <ProjectBrief />
               </MobileMore>
