@@ -123,8 +123,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 <GoalFundingBar
                   project={project}
                   funding={funding}
-                  goalLabel="Här kan planen byggas"
-                  topLabel="Med utbyggnad"
+                  goalLabel="byggstart"
                   reachedText={completed ? "Planen är byggd" : "Nu kan planen byggas"}
                   showFee
                 />
@@ -238,7 +237,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 ))}
               </div>
               <p className="hidden text-xs leading-relaxed text-ink-subtle sm:block">
-                Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av initiativtagaren, uppmätta värden bygger på räkning eller mätning.
+                Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av föreningen, uppmätta värden bygger på räkning eller mätning.
                 Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
               </p>
             </Block>
@@ -351,12 +350,12 @@ export function ProjectDetail({ slug }: { slug: string }) {
               <div className="flex flex-col gap-2">
                 <h3 className="font-medium">Granskat av Avtryck</h3>
                 <p className="leading-relaxed text-ink-muted">
-                  Initiativtagarens identitet, projektansvarig, budgetens rimlighet, finansieringsnivåer, plan för underhåll och uppföljning samt att
+                  Föreningens identitet, projektansvarig, budgetens rimlighet, finansieringsnivåer, plan för underhåll och uppföljning samt att
                   motprestationerna går att leverera.
                 </p>
               </div>
               <div className="flex flex-col gap-2">
-                <h3 className="font-medium">Initiativtagarens ansvar</h3>
+                <h3 className="font-medium">Föreningens ansvar</h3>
                 <p className="leading-relaxed text-ink-muted">
                   Genomförandet, nödvändiga tillstånd, markägarens godkännande, försäkringar och att rapporterade uppgifter är korrekta.
                 </p>

@@ -2,7 +2,7 @@
 
 import { ArrowRight, Check, Info } from "lucide-react";
 import type { nordvikDeal } from "@/data/selectors";
-import { formatPercent, formatSek } from "@/domain/money";
+import { formatSek } from "@/domain/money";
 
 type Deal = NonNullable<ReturnType<typeof nordvikDeal>>;
 
@@ -11,7 +11,7 @@ type Deal = NonNullable<ReturnType<typeof nordvikDeal>>;
  * Visar före och efter, vilken gräns som passerades och Avtrycks beräknade avgift. Alla siffror kommer från `nordvikDeal`.
  */
 export function NordvikDealCard({ deal }: { deal: Deal }) {
-  const scale = deal.top.grossOre;
+  const scale = Math.max(deal.afterOre, deal.goal.grossOre);
   const pos = (ore: number) => `${Math.min(100, (ore / scale) * 100)}%`;
   const crossedGoal = deal.crossed.some((c) => c.level.kind === "goal");
   return (
@@ -56,7 +56,6 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
             <span className="flex items-center gap-1.5">
               <span className="h-3 w-0.5 bg-ink" aria-hidden /> Grundnivå {formatSek(deal.goal.grossOre)}
             </span>
-            <span>Hela stapeln: finansieringsmålet {formatSek(deal.top.grossOre)}</span>
           </div>
         </div>
 
@@ -70,13 +69,15 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
               </span>
             </p>
           )}
-          <p className="flex items-start gap-2 rounded-lg bg-sand-50 p-4 text-sm leading-relaxed">
-            <Info className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />
-            <span>
-              <span className="font-semibold">Varför både &quot;Projektet blir av&quot; och &quot;{formatPercent(deal.ratioToTop)} finansierat&quot;?</span>{" "}
-              Procenten räknas mot det högre finansieringsmålet, som också omfattar belysning och en komplett anläggning.
-            </span>
-          </p>
+          {deal.next && (
+            <p className="flex items-start gap-2 rounded-lg bg-sand-50 p-4 text-sm leading-relaxed">
+              <Info className="mt-0.5 size-4 shrink-0 text-ink-muted" aria-hidden />
+              <span>
+                <span className="font-semibold">Nästa mål: {deal.next.level.name.toLowerCase()}.</span> {formatSek(deal.next.grossOre - deal.afterOre)} kvar.
+                Planen byggs redan nu, och fler företag kan ta den vidare.
+              </span>
+            </p>
+          )}
           <div className="flex flex-col gap-2 rounded-lg border border-line p-4 text-sm leading-relaxed">
             <dl className="flex flex-col gap-1">
               <div className="flex justify-between gap-3">

@@ -36,13 +36,13 @@ const deliverables = [
     image: "/images/material/film.webp",
     alt: "Glada barn springer på en fotbollsplan medan ledare applåderar",
     title: "Film från invigningen",
-    body: "En kort film om projektet och människorna det gör skillnad för, att visa internt och externt.",
+    body: "En kort film om projektet och människorna det gör skillnad för, att visa internt och externt. Ingår från de högre partnernivåerna.",
   },
   {
     image: "/images/material/impact.webp",
     alt: "Översikt över ett projekts resultat på en laptop",
-    title: "Mätbar nytta i realtid",
-    body: "Besökare, ideella timmar och andra resultat, rapporterade av föreningen och tydligt märkta som förväntade, rapporterade eller verifierade.",
+    title: "Mätbar nytta",
+    body: "Besökare, ideella timmar och andra resultat, rapporterade av föreningen och tydligt märkta som förväntade, rapporterade, uppmätta eller verifierade.",
   },
   {
     image: "/images/material/slutrapport.webp",
@@ -133,7 +133,7 @@ export function ForCompanies() {
                   <span className="tabular text-sm font-medium">{formatSek(t.amountOre)}</span>
                 </div>
                 <ul className="flex flex-col gap-1">
-                  {t.benefits.slice(0, 3).map((b) => (
+                  {t.benefits.map((b) => (
                     <li key={b} className="flex gap-2 text-sm text-ink-muted">
                       <Check className="mt-0.5 size-3.5 shrink-0 text-forest-700" aria-hidden />
                       {b}

@@ -6,9 +6,9 @@ import { Logo } from "@/components/brand/logo";
 import { ProjectVisual } from "@/components/project/project-visual";
 import { Button } from "@/components/ui/button";
 import type { CertificateData, ReportData } from "@/data/materials";
-import { measurementKindLabel } from "@/domain/impact";
+import { resultsKindLabel } from "@/domain/impact";
 import { formatPercent } from "@/domain/money";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, metricPhrase } from "@/lib/format";
 
 type Format = { id: string; label: string; channel: string; w: number; h: number };
 
@@ -61,7 +61,7 @@ function Results({ cert, report }: { cert: CertificateData; report: ReportData }
         <span>
           {cert.company.name} · {formatPercent(report.share)} av finansieringen
         </span>
-        <span>{top[0] ? measurementKindLabel[top[0].kind] : ""} resultat</span>
+        <span>{top[0] ? resultsKindLabel[top[0].kind] : ""}</span>
       </div>
     </div>
   );
@@ -136,12 +136,10 @@ export function SomeCard({ format, cert, report, previewWidth }: { format: Forma
 
 export function linkedInText(cert: CertificateData, report: ReportData): string {
   const top = report.metrics.filter((m) => m.metric.aggregatable).slice(0, 2);
-  const facts = top.map((m) => `${formatNumber(m.value)} ${metricPhrase(m.metric.unit, m.metric.label)}`).join(" och ");
-  return `Nu står den klar: ${cert.project.name}.\n\nTillsammans med ${cert.organization.name} och ${report.sponsors.length - 1} andra företag har vi som ${cert.tier.name} varit med och finansierat projektet i ${cert.location}. Resultatet hittills: ${facts}.\n\nTack till alla ideella krafter som gjort jobbet. Läs mer om projektet på Avtryck.\n\n#Avtryck #Samhällsengagemang #${cert.project.location.municipality.replace(/\s/g, "")}`;
-}
-
-/** "besök" + "Besök per månad" blir "besök per månad", "m²" + "Ny idrottsyta" blir "m² ny idrottsyta". */
-function metricPhrase(unit: string, label: string): string {
-  const l = label.toLowerCase();
-  return l.startsWith(unit.toLowerCase()) ? l : `${unit} ${l}`;
+  // Har föreningen satt mål i projektplanen berättar inlägget om dem: utgångsläge och utfall.
+  const facts =
+    report.goals.length > 0
+      ? report.goals.map((g) => `${g.label.toLowerCase()} gick från ${g.now} till ${g.outcome}`).join(", och ")
+      : top.map((m) => `${formatNumber(m.value)} ${metricPhrase(m.metric.unit, m.metric.label)}`).join(" och ");
+  return `Nu står den klar: ${cert.project.name}.\n\nTillsammans med ${cert.organization.name} och ${report.sponsors.length - 1} andra företag har vi som ${cert.tier.name} varit med och finansierat projektet i ${cert.location}. ${report.goals.length > 0 ? "Resultatet" : "Resultatet hittills"}: ${facts}.\n\nTack till alla ideella krafter som gjort jobbet. Läs mer om projektet på Avtryck.\n\n#Avtryck #Samhällsengagemang #${cert.project.location.municipality.replace(/\s/g, "")}`;
 }

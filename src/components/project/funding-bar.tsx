@@ -2,14 +2,14 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { fundingTargets, type FundingSnapshot } from "@/domain/funding";
+import { feeIfClosedNow, fundingTargets, type FundingSnapshot } from "@/domain/funding";
 import { formatPercent, formatSek } from "@/domain/money";
 import type { Project } from "@/domain/types";
 import { cn } from "@/lib/cn";
 
 /**
- * Finansieringsindikator. Skalan går till den högsta nivån (finansieringsmålet) och procenten
- * fortsätter över 100 % när fler företag ansluter. Markeringar visar nivåerna längs stapeln.
+ * Finansieringsindikator. Före grundnivån visar stapeln vägen dit: det är den som avgör om projektet blir av.
+ * När grundnivån är nådd är stapeln full och nästa nivå, till exempel belysning, visas som nästa mål.
  */
 export function FundingBar({
   project,
@@ -21,10 +21,10 @@ export function FundingBar({
   variant?: "full" | "compact";
 }) {
   const targets = fundingTargets(project);
-  const scale = targets.top.grossOre;
-  const pct = (ore: number) => `${Math.min(100, (ore / scale) * 100)}%`;
-  const markers = targets.all.slice(0, -1);
-  const baseReached = funding.committedOre >= targets.goal.grossOre;
+  const goal = targets.goal.grossOre;
+  const baseReached = funding.committedOre >= goal;
+  const next = targets.all.find((t) => t.grossOre > funding.committedOre) ?? null;
+  const fill = Math.min(100, (funding.committedOre / goal) * 100);
 
   return (
     <div className="flex flex-col gap-3">
@@ -32,40 +32,31 @@ export function FundingBar({
         <div className="flex flex-col gap-0.5">
           <div className="flex items-baseline justify-between gap-4">
             <span className={cn("tabular text-3xl font-semibold tracking-tight", baseReached && "text-forest-700")}>{formatSek(funding.committedOre)}</span>
-            <span className="tabular text-lg font-semibold whitespace-nowrap text-forest-700">{formatPercent(funding.ratioToTop)}</span>
+            <span className="tabular text-lg font-semibold whitespace-nowrap text-forest-700">
+              {baseReached ? "Blir av" : formatPercent(funding.ratioToGoal)}
+            </span>
           </div>
-          <span className="text-sm text-ink-muted">av finansieringsmålet {formatSek(scale)}</span>
+          <span className="text-sm text-ink-muted">{baseReached ? `Grundnivån ${formatSek(goal)} är nådd` : `av grundnivån ${formatSek(goal)}`}</span>
         </div>
       )}
-      <div className="relative">
-        <div
-          className={cn("relative w-full overflow-hidden rounded-full bg-sand-200", variant === "full" ? "h-2.5" : "h-1.5")}
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={scale}
-          aria-valuenow={Math.min(funding.committedOre, scale)}
-          aria-label="Andel av finansieringsmålet"
-        >
-          <div className="h-full rounded-full bg-forest-700 transition-[width] duration-700 ease-out" style={{ width: pct(funding.committedOre) }} />
-        </div>
-        {markers.map((m) => (
-          <span
-            key={m.level.id}
-            aria-hidden
-            className={cn(
-              "absolute top-1/2 w-px -translate-y-1/2",
-              variant === "full" ? "h-4" : "h-2.5",
-              funding.committedOre >= m.grossOre ? "bg-white/80" : "bg-ink-subtle",
-            )}
-            style={{ left: pct(m.grossOre) }}
-          />
-        ))}
+      <div
+        className={cn("relative w-full overflow-hidden rounded-full bg-sand-200", variant === "full" ? "h-2.5" : "h-1.5")}
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={goal}
+        aria-valuenow={Math.min(funding.committedOre, goal)}
+        aria-label="Andel av grundnivån"
+      >
+        <div className="h-full rounded-full bg-forest-700 transition-[width] duration-700 ease-out" style={{ width: `${fill}%` }} />
       </div>
-      {variant === "full" && targets.all.length > 1 && (
+      {variant === "full" && (
         <p className="flex items-center gap-1.5 text-xs text-ink-muted">
           {baseReached ? <Check className="size-3.5 text-forest-700" aria-hidden /> : null}
-          Grundnivå {formatSek(targets.goal.grossOre)}
-          {baseReached ? " nådd" : ", allt eller inget"}
+          {baseReached
+            ? next
+              ? `Nästa mål: ${next.level.name}, ${formatSek(next.grossOre - funding.committedOre)} kvar`
+              : "Alla nivåer är nådda"
+            : "Allt eller inget"}
         </p>
       )}
     </div>
@@ -79,8 +70,8 @@ export function FundingLevels({ project, funding }: { project: Project; funding:
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-ink-muted">
-        Finansieringsmål: <span className="tabular font-medium text-ink">{formatSek(scale)}</span>
-        {funding.committedOre > 0 && <> · {formatPercent(funding.ratioToTop)} uppnått</>}
+        Grundnivå: <span className="tabular font-medium text-ink">{formatSek(targets.goal.grossOre)}</span>
+        {funding.committedOre > 0 && <> · {funding.ratioToGoal >= 1 ? "nådd" : `${formatPercent(funding.ratioToGoal)} uppnått`}</>}
       </p>
       <ol className="flex flex-col gap-4">
         {targets.all.map((t) => {
@@ -145,78 +136,84 @@ function useAnimatedOre(target: number, { delayMs = 450, durationMs = 1600 } = {
 }
 
 /**
- * Projektsidans finansieringsstapel med utmärkt grundnivå och finansieringsmål. Fylls från föregående belopp
- * till det nya när insamlingen ändras, och säger till när grundnivån är nådd.
+ * Projektsidans finansieringsstapel. Huvudstapeln visar vägen till grundnivån, alltså byggstart, och fylls från föregående
+ * belopp till det nya när insamlingen ändras. När grundnivån är nådd visas nästa nivå som ett eget, mindre mål.
  */
 export function GoalFundingBar({
   project,
   funding,
-  goalLabel = "Grundnivå",
-  topLabel = "Finansieringsmål",
+  goalLabel = "grundnivån",
   reachedText = "Grundnivån är nådd",
   showFee = false,
 }: {
   project: Project;
   funding: FundingSnapshot;
   goalLabel?: string;
-  topLabel?: string;
   reachedText?: string;
   /** Visa vad Avtrycks avgift blir om insamlingen stänger på nuvarande belopp. */
   showFee?: boolean;
 }) {
   const targets = fundingTargets(project);
-  const scale = targets.top.grossOre;
+  const goal = targets.goal.grossOre;
   const shown = useAnimatedOre(funding.committedOre);
-  const pct = (ore: number) => Math.min(100, (ore / scale) * 100);
-  const reached = shown >= targets.goal.grossOre;
-  const goalPos = pct(targets.goal.grossOre);
+  const reached = shown >= goal;
+  const next = targets.all.find((t) => t.grossOre > shown) ?? null;
+  const prev = [...targets.all].reverse().find((t) => t.grossOre <= shown) ?? null;
+  const nextFill = next && prev ? Math.min(100, ((shown - prev.grossOre) / (next.grossOre - prev.grossOre)) * 100) : 0;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="tabular rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">{formatPercent(shown / scale)} finansierat</span>
+        <span className="tabular rounded-full bg-forest-50 px-2.5 py-1 font-semibold text-forest-800">
+          {reached ? `100 % av vägen till ${goalLabel}` : `${formatPercent(shown / goal)} av vägen till ${goalLabel}`}
+        </span>
         <span className="tabular text-ink-muted">
-          <span className="font-semibold text-ink">{formatSek(shown)}</span> av {formatSek(scale)}
+          <span className="font-semibold text-ink">{formatSek(shown)}</span> av {formatSek(goal)}
         </span>
       </div>
-      <div className="relative pt-6 pb-6">
-        <span
-          className={cn(
-            "absolute top-0 flex -translate-x-full items-center gap-1 pr-1.5 text-[11px] font-semibold whitespace-nowrap",
-            reached ? "text-forest-800" : "text-ink",
-          )}
-          style={{ left: `${Math.max(goalPos, 30)}%` }}
-        >
-          {goalLabel}
-        </span>
+      <div className="relative pb-5">
         <div
           className="relative h-3 w-full overflow-hidden rounded-full bg-sand-200"
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={scale}
-          aria-valuenow={Math.min(funding.committedOre, scale)}
-          aria-label="Andel av finansieringsmålet"
+          aria-valuemax={goal}
+          aria-valuenow={Math.min(funding.committedOre, goal)}
+          aria-label={`Andel av vägen till ${goalLabel}`}
         >
-          <div className={cn("h-full rounded-full", reached ? "bg-forest-800" : "bg-forest-500")} style={{ width: `${pct(shown)}%` }} />
+          <div className={cn("h-full rounded-full", reached ? "bg-forest-800" : "bg-forest-500")} style={{ width: `${Math.min(100, (shown / goal) * 100)}%` }} />
         </div>
-        <span aria-hidden className="absolute top-1 h-[26px] w-0.5 -translate-x-1/2 rounded bg-ink" style={{ left: `${goalPos}%` }} />
-        <span aria-hidden className="absolute top-5 right-0 h-[26px] w-0.5 rounded bg-ink-subtle" />
-        <span className="absolute right-0 bottom-0 pr-1.5 text-[11px] font-medium whitespace-nowrap text-ink-muted">{topLabel}</span>
+        <span className="absolute right-0 bottom-0 text-[11px] font-semibold whitespace-nowrap text-ink">{goalLabel.charAt(0).toUpperCase() + goalLabel.slice(1)}</span>
       </div>
-      {funding.committedOre >= targets.goal.grossOre && !reached ? (
+      {funding.committedOre >= goal && !reached ? (
         // Stapeln fylls fortfarande: håll platsen så att sidan inte hoppar.
         <div className="h-[52px]" aria-hidden />
       ) : reached ? (
-        <div className="flex flex-col gap-1 rounded-md bg-forest-50 px-3 py-2 text-sm" role="status">
+        <div className="flex flex-col gap-2 rounded-md bg-forest-50 px-3 py-2 text-sm" role="status">
           <span className="flex items-center gap-1.5 font-semibold text-forest-800">
             <Check className="size-4" aria-hidden /> {reachedText}
           </span>
           {showFee && funding.isOpenForSponsoring && (
-            <span className="text-xs text-ink-muted">Om insamlingen stänger här blir Avtrycks projektavgift {formatSek(funding.feeOre)}.</span>
+            <span className="text-xs text-ink-muted">
+              Om insamlingen stänger här blir Avtrycks projektavgift {formatSek(feeIfClosedNow(project, funding.committedOre))}.
+            </span>
+          )}
+          {next && funding.isOpenForSponsoring && (
+            <div className="flex flex-col gap-1 border-t border-forest-100 pt-2">
+              <span className="flex justify-between gap-3 text-xs">
+                <span>
+                  Nästa mål: <span className="font-semibold">{next.level.name}</span>
+                </span>
+                <span className="tabular text-ink-muted">{formatSek(next.grossOre - shown)} kvar</span>
+              </span>
+              <div className="h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden>
+                <div className="h-full rounded-full bg-forest-300" style={{ width: `${nextFill}%` }} />
+              </div>
+            </div>
           )}
         </div>
       ) : (
         <p className="text-xs text-ink-muted">
-          {formatSek(funding.remainingToGoalOre)} kvar till grundnivån på {formatSek(targets.goal.grossOre)}. Allt eller inget.
+          {formatSek(funding.remainingToGoalOre)} kvar till {goalLabel} på {formatSek(goal)}. Allt eller inget.
+          {targets.stretch.length > 0 && <> Därefter: {targets.stretch[0].level.name.toLowerCase()}.</>}
         </p>
       )}
     </div>

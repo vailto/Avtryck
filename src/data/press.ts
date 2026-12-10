@@ -4,7 +4,7 @@
  */
 import { formatSek } from "@/domain/money";
 import type { Dataset } from "@/domain/types";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, metricPhrase } from "@/lib/format";
 import { certificateFor, reportFor } from "./materials";
 
 export interface PressRelease {
@@ -42,7 +42,7 @@ export function pressReleaseFor(d: Dataset, projectId: string, companyId: string
         text: `Det här hade inte gått utan företagen i närområdet. Nu har vi en plats som ${p.beneficiaries.charAt(0).toLowerCase() + p.beneficiaries.slice(1).replace(/\.$/, "")} kan använda varje dag.`,
       },
       {
-        name: "Namn Efternamn",
+        name: "Hållbarhetsansvarig",
         role: `${cert.company.name}`,
         text: `Vi vill att orterna där vi verkar ska vara bra platser att leva i. Att se ${p.name.split(" – ")[0]} stå klart är precis den sortens avtryck vi vill lämna.`,
       },
@@ -74,10 +74,4 @@ export function pressReleaseText(pr: PressRelease): string {
     "Om Avtryck",
     pr.about,
   ].join("\n");
-}
-
-/** "besök" + "Besök per månad" blir "besök per månad", "m²" + "Ny idrottsyta" blir "m² ny idrottsyta". */
-function metricPhrase(unit: string, label: string): string {
-  const l = label.toLowerCase();
-  return l.startsWith(unit.toLowerCase()) ? l : `${unit} ${l}`;
 }

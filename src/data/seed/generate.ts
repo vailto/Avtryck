@@ -268,10 +268,15 @@ export function generateDataset(): Dataset {
       project.executionStatus = "in_progress";
       events.push(statusEvent(start, "Genomförandet har startat"));
       const until = sc.kind === "completed" ? sc.completedAt : DEMO_TODAY;
-      for (const ms of project.milestones) {
+      for (const [i, ms] of project.milestones.entries()) {
         if (ms.plannedDate <= until) {
-          ms.completedDate = addDays(ms.plannedDate, Math.floor(rand() * 6));
-          if (ms.completedDate > until) ms.completedDate = until;
+          const done = addDays(ms.plannedDate, Math.floor(rand() * 6));
+          // Ett projekt under genomförande är inte invigt: sista delmålet ligger kvar och flyttas fram.
+          if (sc.kind === "in_progress" && i === project.milestones.length - 1) {
+            ms.plannedDate = addDays(DEMO_TODAY, 21);
+            continue;
+          }
+          ms.completedDate = done > until ? until : done;
           events.push({ id: newId("ev"), projectId: project.id, type: "milestone_completed", at: ms.completedDate, title: ms.title });
         }
       }

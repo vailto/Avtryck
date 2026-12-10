@@ -13,7 +13,7 @@ export function personaName(d: Dataset, p: Persona): string {
     case "company":
       return companyById(d, p.companyId)?.name ?? "Företag";
     case "initiator":
-      return organizationById(d, p.organizationId)?.name ?? "Initiativtagare";
+      return organizationById(d, p.organizationId)?.name ?? "Förening";
     case "admin":
       return "Administratör";
   }
