@@ -1,11 +1,10 @@
 "use client";
 
-import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { ArrowRight, Check, FileText, Heart, Mail, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
-import { AvoidedWork, FeeCalculator, Givebacks, ReuseFlow } from "./benefits";
+import { AvoidedWork, Givebacks, ReuseFlow } from "./benefits";
 import { BeforeAfter } from "@/components/project/before-after";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -148,17 +147,14 @@ export function ForOrganizations() {
               </ul>
               <dl className="flex flex-col gap-1.5 rounded-md bg-forest-50 p-4 text-sm">
                 <div className="flex justify-between">
-                  <dt>Budget, blir grundnivån</dt>
+                  <dt>Budget</dt>
                   <dd className="tabular font-semibold">{formatSek(budget.netOre)}</dd>
                 </div>
-                <div className="flex justify-between text-ink-muted">
-                  <dt>{FEE_BUDGET_LABEL}</dt>
-                  <dd className="tabular">{formatSek(budget.feeOre)}</dd>
-                </div>
                 <div className="flex justify-between">
-                  <dt>Att samla in</dt>
+                  <dt>Grundnivå att samla in</dt>
                   <dd className="tabular font-semibold">{formatSek(budget.grossOre)}</dd>
                 </div>
+                <p className="text-xs text-ink-subtle">Grundnivån inkluderar även granskning, spridning och rapporter.</p>
               </dl>
               <div data-tour="nulage" className="flex scroll-mt-24 flex-col gap-3 rounded-md border border-line p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
@@ -239,7 +235,6 @@ export function ForOrganizations() {
 
         <ReuseFlow />
         <Givebacks />
-        <FeeCalculator />
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
           <h2 className="text-2xl tracking-tight">Steg 3 och 4 finns redan</h2>
@@ -291,8 +286,8 @@ function ProjectBrief() {
         <div className="flex flex-col gap-0.5 py-2.5">
           <dt className="text-xs text-ink-muted">Vad det kostar</dt>
           <dd className="leading-relaxed">
-            <span className="tabular font-medium">{formatSek(budget.netOre)}</span> enligt {chosen.length} offerter och föreningens egna poster. Med Avtrycks del
-            samlas <span className="tabular">{formatSek(budget.grossOre)}</span> in.
+            <span className="tabular font-medium">{formatSek(budget.netOre)}</span> enligt {chosen.length} offerter och föreningens egna poster. Grundnivån att
+            samla in blir <span className="tabular">{formatSek(budget.grossOre)}</span>.
           </dd>
         </div>
         <div className="flex flex-col gap-0.5 py-2.5 last:pb-0">

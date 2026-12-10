@@ -79,7 +79,7 @@ export function FundingCurve({ story }: { story: CaseStory }) {
       </svg>
       <figcaption className="text-sm text-ink-muted">
         {formatSek(story.committedOre)} från {story.sponsors.length} företag på {story.campaignDays} dagar. {formatSek(story.payoutOre)} betalades ut till
-        föreningen efter Avtrycks avgift.
+        föreningen.
       </figcaption>
     </figure>
   );

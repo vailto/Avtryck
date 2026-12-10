@@ -1,5 +1,5 @@
 /**
- * Innehåll för sidan För föreningar: vad föreningen slipper, kalkylatorns förval och vad som återanvänds.
+ * Innehåll för sidan För föreningar (vad föreningen slipper, vad som återanvänds) och kalkylatorns förval på investerarsidan.
  * Förvalen i kalkylatorn är ett räkneexempel från investerarpresentationen, inte uppmätta värden.
  */
 import { kr } from "@/domain/money";
