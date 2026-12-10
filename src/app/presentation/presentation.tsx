@@ -109,7 +109,7 @@ export function Presentation() {
           href="/for-foreningar#ide"
           className="inline-flex items-center gap-2 self-start rounded-lg bg-forest-800 px-5 py-3 font-semibold text-white hover:bg-forest-900"
         >
-          Se ett exempel: grusplanen i Backa <ArrowRight className="size-4" aria-hidden />
+          Följ projektet från idé till invigning <ArrowRight className="size-4" aria-hidden />
         </Link>
       </Slide>
     </div>
