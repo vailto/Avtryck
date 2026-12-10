@@ -3,7 +3,9 @@
  * aldrig direkt ur arrayerna, så att ett riktigt datalager kan bytas in senare.
  */
 import { activeSponsorships, feeIfClosedNow, fundingSnapshot, fundingTargets, projectLedger, type FundingSnapshot } from "@/domain/funding";
-import { companyImpact, companyTotals, currentMetricValues } from "@/domain/impact";
+import { companyShare, companyTotals, currentMetricValues, measurementKindLabel } from "@/domain/impact";
+import { formatNumber, metricPhrase } from "@/lib/format";
+import { backaFollowUp } from "./journey";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
 import { platformFee } from "@/domain/money";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "./seed/catalog";
@@ -66,9 +68,60 @@ export function companyOverview(d: Dataset, companyId: string) {
   return {
     ...totals,
     sponsorships,
-    /** Uppnådda resultat: bara rapporterade, uppmätta eller verifierade värden. */
-    impact: companyImpact({ companyId, projects, sponsorships: d.sponsorships, transactions: d.transactions, measurements: d.measurements, onlyKinds: ["reported", "measured", "verified"] }),
+    /** Genomförda projekt med företagets bidrag och vad projektet som helhet har åstadkommit. */
+    results: companyProjectResults(d, companyId, projects),
   };
+}
+
+export interface ProjectResult {
+  project: Project;
+  organizationName: string;
+  tierName: string;
+  /** Företagets eget bidrag. */
+  amountOre: number;
+  /** Företagets andel av projektets finansiering, 0–1. */
+  share: number;
+  /** Hela projektets finansiering och antal företag. */
+  totalOre: number;
+  partners: number;
+  /** Vad projektet som helhet har åstadkommit. Aldrig fördelat per sponsor. */
+  results: { value: string; label: string }[];
+  /** Underlaget, t.ex. "Rapporterad av föreningen". */
+  basis: string;
+}
+
+/**
+ * Genomförda projekt som företaget backat, nyast först. Resultaten gäller hela projektet, som alla partners
+ * finansierat tillsammans; företaget visas med sitt bidrag i kronor och sin andel av finansieringen.
+ */
+export function companyProjectResults(d: Dataset, companyId: string, projects?: Project[]): ProjectResult[] {
+  const own = activeSponsorships(d.sponsorships, d.transactions).filter((s) => s.companyId === companyId);
+  const list = projects ?? own.map((s) => projectById(d, s.projectId)!);
+  const seen = new Set<string>();
+  return list
+    .filter((p) => p.completedAt && !seen.has(p.id) && seen.add(p.id))
+    .sort((a, b) => b.completedAt!.localeCompare(a.completedAt!))
+    .map((project) => {
+      const mine = own.filter((s) => s.projectId === project.id);
+      const ledger = projectLedger(project.id, d.transactions);
+      const reported = currentMetricValues(project, d.measurements).filter((m) => m.metric.aggregatable && m.kind !== "expected");
+      const results = reported.slice(0, 2).map((m) => ({ value: formatNumber(m.value), label: metricPhrase(m.metric.unit, m.metric.label) }));
+      if (project.id === MAIN_PROJECT_ID) {
+        const u = backaFollowUp.usage.estimated;
+        results.splice(1, 0, { value: u.figure, label: `${u.unit}, uppskattat` });
+      }
+      return {
+        project,
+        organizationName: organizationById(d, project.organizationId)?.name ?? "",
+        tierName: project.tiers.find((t) => t.id === mine[0]?.tierId)?.name ?? "",
+        amountOre: mine.reduce((sum, s) => sum + s.amountOre, 0),
+        share: companyShare(project.id, companyId, d.sponsorships, d.transactions),
+        totalOre: ledger.committedOre,
+        partners: new Set(activeSponsorships(d.sponsorships, d.transactions).filter((s) => s.projectId === project.id).map((s) => s.companyId)).size,
+        results: results.slice(0, 3),
+        basis: reported[0] ? `${measurementKindLabel[reported[0].kind]} av föreningen` : "Resultaten rapporteras efter invigningen",
+      };
+    });
 }
 
 /** Sammanställd statistik för hela plattformen, framräknad ur datan. */
@@ -136,7 +189,7 @@ export function companyDashboard(d: Dataset, companyId: string, now: string) {
     completed,
     ongoing,
     municipalities: areas.size,
-    impact: overview.impact,
+    results: overview.results,
     updates,
   };
 }
@@ -218,7 +271,7 @@ export function companyProfile(d: Dataset, slug: string, now: string) {
     projectCount: rows.length,
     completedCount: rows.filter((r) => r.summary.project.completedAt).length,
     municipalities: new Set(rows.map((r) => r.summary.project.location.municipality)).size,
-    impact: overview.impact,
+    results: overview.results,
   };
 }
 

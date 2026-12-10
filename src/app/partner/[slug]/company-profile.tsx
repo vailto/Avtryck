@@ -5,7 +5,7 @@ import { CategoryBars } from "@/components/charts/charts";
 import { RegionMap } from "@/components/charts/region-map";
 import { PartnerBadge } from "@/components/profile/partner-badge";
 import { Container } from "@/components/layout/container";
-import { ImpactGrid } from "@/components/profile/impact-grid";
+import { ProjectResultCard } from "@/components/sponsor/project-result";
 import { ProfileHeader } from "@/components/profile/profile-header";
 import { FundingBar } from "@/components/project/funding-bar";
 import { ProjectVisual } from "@/components/project/project-visual";
@@ -59,9 +59,19 @@ export function CompanyProfile({ slug }: { slug: string }) {
       <Container className="flex flex-col gap-12 py-12">
         <section className="flex flex-col gap-5">
           <SectionHeading title="Resultat som företaget varit med och möjliggjort">
-            Företagets andel av rapporterade resultat, i proportion till hur stor del av varje projekt företaget finansierat.
+            Vad de genomförda projekten har åstadkommit som helhet. Företaget har finansierat dem tillsammans med andra.
           </SectionHeading>
-          <ImpactGrid rows={profile.impact.map((m) => ({ label: m.label, unit: m.unit, value: m.attributed }))} empty="Inga genomförda projekt med rapporterade resultat ännu." />
+          {profile.results.length === 0 ? (
+            <p className="text-sm text-ink-muted">Inga genomförda projekt med rapporterade resultat ännu.</p>
+          ) : (
+            <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {profile.results.slice(0, 6).map((r) => (
+                <li key={r.project.id}>
+                  <ProjectResultCard result={r} showAmount={false} />
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex flex-col gap-5">

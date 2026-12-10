@@ -57,12 +57,15 @@ export function sustainabilityReport(d: Dataset, companyId: string, now: string)
     }
   }
   const municipalities = [...new Set(i.rows.map((r) => r.project.location.municipality))].sort((a, b) => a.localeCompare(b, "sv"));
-  const topImpact = i.impact.slice(0, 3).map((m) => `${lower(m.label)} (${formatNumber(m.attributed)} ${m.unit})`);
+  const topResults = i.results
+    .filter((r) => r.results.length > 0)
+    .slice(0, 3)
+    .map((r) => `${r.project.name} (${r.results[0].value} ${lower(r.results[0].label)})`);
   const summary =
     `Under ${i.year} finansierade ${i.company.name} ${yearRows.length === 1 ? "ett lokalt samhällsprojekt" : `${yearRows.length} lokala samhällsprojekt`} via Avtryck med totalt ${formatSek(i.thisYearOre)}. ` +
     `Sedan starten har företaget backat ${i.projectCount} projekt drivna av ${i.organizationCount} föreningar i ${listSv(municipalities)}, varav ${i.completed} är genomförda. ` +
-    (topImpact.length
-      ? `Företagets andel av de rapporterade resultaten omfattar bland annat ${listSv(topImpact)}.`
+    (topResults.length
+      ? `Bland de genomförda projekten finns ${listSv(topResults)}. Resultaten gäller projekten som helhet, som företaget finansierat tillsammans med andra.`
       : "Resultaten rapporteras när projekten är genomförda.");
   return {
     ...i,
@@ -79,8 +82,10 @@ export function employerBranding(d: Dataset, companyId: string, now: string) {
   const areas = listSv(i.byCategory.slice(0, 3).map((c) => lower(c.name)));
   const latest = i.rows.filter((r) => r.project.completedAt).sort((a, b) => b.project.completedAt!.localeCompare(a.project.completedAt!))[0];
   const ongoing = i.rows.find((r) => !r.project.completedAt && r.project.executionStatus !== "cancelled");
-  const impact = i.impact[0];
-  const impactLine = impact ? ` Vår andel av resultaten hittills: ${lower(impact.label)}, ${formatNumber(impact.attributed)} ${impact.unit}.` : "";
+  const done = i.results.find((r) => r.results.length > 0);
+  const impactLine = done
+    ? ` Ett exempel: ${done.project.name} i ${done.project.location.municipality}, där vi tillsammans med ${done.partners - 1} andra företag har varit med och skapat ${done.results[0].value} ${lower(done.results[0].label)}.`
+    : "";
 
   return {
     insights: i,

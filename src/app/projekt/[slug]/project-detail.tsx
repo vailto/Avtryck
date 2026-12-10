@@ -247,7 +247,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               </div>
               <p className="hidden text-xs leading-relaxed text-ink-subtle sm:block">
                 Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av föreningen, uppmätta värden bygger på räkning eller mätning.
-                {followUp ? "Resultaten gäller projektet som helhet, som alla partners finansierar tillsammans." : "Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag."}
+                Resultaten gäller projektet som helhet, som alla partners finansierar tillsammans.
               </p>
             </Block>
           )}

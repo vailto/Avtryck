@@ -18,11 +18,11 @@ import { companyById, companyInsights, companyPath } from "@/data/selectors";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
 import { projectProgress } from "@/domain/execution";
-import { measurementKindLabel } from "@/domain/impact";
+import { ProjectResultCard } from "@/components/sponsor/project-result";
 import { formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel, isCompleted } from "@/domain/status";
 import { cn } from "@/lib/cn";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 export function CompanyDashboard() {
   const { hydrated, dataset, today, persona } = useDemoData();
@@ -142,28 +142,23 @@ export function CompanyDashboard() {
 
         <section className="flex flex-col gap-6">
           <SectionHeading eyebrow="Impact" title="Det ni har varit med och möjliggjort">
-            Er andel av de rapporterade resultaten från genomförda projekt, i proportion till ert bidrag. Projektens totala resultat visas under varje siffra.
+            Vad varje genomfört projekt har åstadkommit som helhet, med ert bidrag i kronor och er andel av finansieringen.
           </SectionHeading>
-          {d.impact.length === 0 ? (
+          {d.results.length === 0 ? (
             <EmptyState title="Inga resultat ännu">Resultaten visas här när era projekt börjar rapportera.</EmptyState>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {d.impact.map((m) => (
-                <div key={`${m.key}-${m.unit}`} className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-5">
-                  <span className="tabular text-3xl font-semibold tracking-tight">
-                    {formatNumber(m.attributed)} <span className="text-base font-normal text-ink-muted">{m.unit}</span>
-                  </span>
-                  <span className="text-sm">{m.label}</span>
-                  <span className="text-xs text-ink-subtle">
-                    av {formatNumber(m.projectTotal)} {m.unit} totalt · {measurementKindLabel[m.weakestKind].toLowerCase()}
-                  </span>
-                </div>
+            <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {d.results.slice(0, 6).map((r, i) => (
+                // Mobilen visar de tre senaste; resten finns i hållbarhetsrapporten.
+                <li key={r.project.id} className={i >= 3 ? "hidden md:block" : undefined}>
+                  <ProjectResultCard result={r} />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
           {d.ongoing > 0 && (
             <p className="text-sm text-ink-muted">
-              {d.ongoing} pågående projekt rapporterar sina resultat när de är genomförda. Siffrorna ovan uppdateras då automatiskt.
+              {d.ongoing} pågående projekt rapporterar sina resultat när de är genomförda. De visas då här automatiskt.
             </p>
           )}
         </section>

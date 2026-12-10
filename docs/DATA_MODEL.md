@@ -21,7 +21,7 @@ Typerna finns i `src/domain/types.ts`. Hela datamängden är en `Dataset`.
 
 Insamlat belopp, finansieringsgrad, sålda platser, diplom, plakett, rapporter och företagets samhällsnytta.
 
-Företagets andel av ett projekts nytta = företagets utfästa belopp / projektets totala utfästa belopp (`companyShare`). Det förhindrar dubbelräkning när flera företag backat samma projekt.
+Företagets andel av finansieringen = företagets utfästa belopp / projektets totala utfästa belopp (`companyShare`). Resultaten fördelas inte per sponsor: företaget visas med bidrag i kronor och andel av finansieringen, och projektets resultat som helhet (`companyProjectResults`). Då kan inget räknas dubbelt när flera företag backat samma projekt. `companyImpact` i domänen finns kvar men används inte i gränssnittet.
 
 ## Väntar
 
