@@ -20,8 +20,8 @@ import { formatSek, formatSekCompact } from "@/domain/money";
 
 const revenue = [
   {
-    title: "Transaktionsavgift, 5 %",
-    body: "Tas på insamlat kapital när ett projekt når sin grundnivå. Under grundnivån dras inga pengar och avgiften är 0 kr. Avgiften redovisas öppet i varje budget.",
+    title: "Transaktionsavgift, 8 %",
+    body: "Tas på insamlat kapital när ett projekt når sin grundnivå. Under grundnivån dras inga pengar och avgiften är 0 kr. Avgiften betalar för granskning, spridning, material, rapporter och uppföljning, alltså det som får företag att gå in och att gå in med mer.",
     status: "I demon",
   },
   {
@@ -39,12 +39,13 @@ const revenue = [
 /** Vad avgiften täcker, vad projektets budget betalar och vad som säljs separat. Ett utgångsläge, inte en prislista. */
 const feeCoverage = [
   {
-    title: "Ingår i avgiften, 5 %",
+    title: "Ingår i avgiften, 8 %",
     items: [
       "Granskningen innan insamlingen öppnar",
       "Projektsida, avtal, fakturering och utbetalning",
-      "Digitalt diplom, SoMe-paket och slutrapport, som skapas ur projektets data",
-      "Treårsuppföljningen: korta frågor och ett artikelutkast",
+      "Spridning i Avtrycks egna kanaler, där initiativtagaren och sponsorerna taggas",
+      "Digitalt diplom, SoMe-paket, slutrapport och underlag till hållbarhetsredovisningen",
+      "Treårsuppföljningen och ett reportage som sponsorerna kan dela",
     ],
   },
   {
@@ -118,7 +119,7 @@ const why = [
 
 /** Antaganden som ska valideras innan affärsmodellen byggs ut. Samma frågor som horisont 2 i färdplanen. */
 const assumptions = [
-  "Avgiftsnivån: att 5 % räcker för granskning, avtal och genererat material, och att initiativtagarna accepterar den.",
+  "Avgiftsnivån: att initiativtagare accepterar 8 %, och att synligheten och materialet ger större och fler sponsorbidrag än de hade fått på egen hand.",
   "Betalningsviljan för sponsorpaket och för marknadsföring av projekt.",
   "Hur motprestationer värderas, och avdragsrätten för partnerpaket. Inget avdrag utlovas förrän det är utrett.",
   "Hur stor andel av projekten som når grundnivån när plattformen är verklig.",
@@ -146,7 +147,7 @@ export function BehindTheScenes() {
             En transaktionsplattform för lokal sponsring, med inbyggd distribution.
           </h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-            Avtryck tar 5 % av insamlat kapital när ett projekt når sin grundnivå. Intäkten uppstår bara när ett projekt blir av, och varje genomfört projekt ger
+            Avtryck tar 8 % av insamlat kapital när ett projekt når sin grundnivå. Intäkten uppstår bara när ett projekt blir av, och varje genomfört projekt ger
             nya kontakter på båda sidor av marknaden.
           </p>
         </Container>
@@ -169,7 +170,7 @@ export function BehindTheScenes() {
           </div>
           <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
             <Stat size="lg" value={formatSekCompact(stats.committedOre)} label="Utlovat via Avtryck" />
-            <Stat size="lg" value={formatSekCompact(stats.feeEarnedOre)} label="Intjänade avgifter" hint="5 % på insamlingar som nått grundnivån" />
+            <Stat size="lg" value={formatSekCompact(stats.feeEarnedOre)} label="Intjänade avgifter" hint="8 % på insamlingar som nått grundnivån" />
             <Stat
               size="lg"
               value={pct(stats.successRate)}
@@ -219,7 +220,7 @@ export function BehindTheScenes() {
                 <dd className="tabular">{formatSek(stats.unit.grossOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3 font-semibold">
-                <dt>Avtrycks avgift, 5 %</dt>
+                <dt>Avtrycks avgift, 8 %</dt>
                 <dd className="tabular">{formatSek(stats.unit.feeOre)}</dd>
               </div>
               <div className="flex justify-between gap-4 pt-3">
@@ -235,7 +236,7 @@ export function BehindTheScenes() {
                 <Badge tone="outline">Räkneexempel ur demon</Badge>
               </span>
               <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
-                Avgiftsintäkt = antal projekt som når grundnivån × insamlat per projekt × 5 %. Tre nyckeltal avgör utvecklingen.
+                Avgiftsintäkt = antal projekt som når grundnivån × insamlat per projekt × 8 %. Tre nyckeltal avgör utvecklingen.
               </p>
             </div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -251,8 +252,9 @@ export function BehindTheScenes() {
                 <Badge tone="outline">Utgångsläge, att validera</Badge>
               </span>
               <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
-                Ett typiskt projekt ger {formatSek(stats.unit.feeOre)} i avgift. Den räcker till det plattformen gör ur projektets egna data, inte till
-                specialproducerat material för varje sponsor. Det som kostar på riktigt ligger i projektets budget eller säljs separat.
+                Ett typiskt projekt ger {formatSek(stats.unit.feeOre)} i avgift. Den betalar för det som gör ett sponsorbidrag värt mer för företaget:
+                granskade projekt, synlighet i Avtrycks kanaler, färdigt material, rapporter och uppföljning. Fysiska saker på plats ligger i projektets budget,
+                och specialproduktion säljs separat.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">

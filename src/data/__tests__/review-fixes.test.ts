@@ -12,19 +12,19 @@ const data = generateDataset();
 const main = data.projects.find((p) => p.id === MAIN_PROJECT_ID)!;
 
 describe("avgiften om insamlingen stängde nu", () => {
-  it("är 0 kr under grundnivån och 5 % över den", () => {
+  it("är 0 kr under grundnivån och 8 % över den", () => {
     const goal = fundingTargets(main).goal.grossOre;
     expect(feeIfClosedNow(main, goal - 1)).toBe(0);
-    expect(feeIfClosedNow(main, kr(1_280_000))).toBe(kr(64_000));
+    expect(feeIfClosedNow(main, kr(1_310_000))).toBe(kr(104_800));
   });
 
   it("räknas på läget efter Nordvik i investerarexemplet", () => {
     const ex = feeExample(data)!;
-    expect(ex.beforeOre).toBe(kr(880_000));
+    expect(ex.beforeOre).toBe(kr(910_000));
     expect(ex.feeBeforeOre).toBe(0);
-    expect(ex.afterOre).toBe(kr(1_280_000));
-    expect(ex.feeAfterOre).toBe(kr(64_000));
-    expect(ex.netAfterOre).toBe(kr(1_216_000));
+    expect(ex.afterOre).toBe(kr(1_310_000));
+    expect(ex.feeAfterOre).toBe(kr(104_800));
+    expect(ex.netAfterOre).toBe(kr(1_205_200));
   });
 });
 

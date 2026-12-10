@@ -297,7 +297,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   <td className="tabular pt-3 text-right font-medium">{formatSek(budget.netBudgetOre)}</td>
                 </tr>
                 <tr className="text-ink-muted">
-                  <td className="py-1.5">Avtrycks avgift, 5 % av insamlat belopp</td>
+                  <td className="py-1.5">Avtrycks avgift, 8 % av insamlat belopp</td>
                   <td className="tabular py-1.5 text-right">{formatSek(budget.platformFeeOre)}</td>
                 </tr>
                 <tr>

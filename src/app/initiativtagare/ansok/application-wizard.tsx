@@ -29,7 +29,7 @@ const steps: { id: ApplicationStep; title: string; intro: string }[] = [
     id: "funding",
     title: "Finansiering",
     intro:
-      "Bygg projektet i nivåer. Grundnivån är allt eller inget: nås den inte blir projektet inte av och ingen betalar. Varje nivå ovanpå visar vad mer pengarna räcker till. Belopp anges netto; Avtrycks avgift på 5 % läggs på.",
+      "Bygg projektet i nivåer. Grundnivån är allt eller inget: nås den inte blir projektet inte av och ingen betalar. Varje nivå ovanpå visar vad mer pengarna räcker till. Belopp anges netto; Avtrycks avgift på 8 % läggs på.",
   },
   { id: "plan", title: "Skötsel och skicka in", intro: "Avtryck granskar alla projekt innan de publiceras. Det tar normalt en till två veckor." },
 ];
@@ -401,7 +401,7 @@ function FundingStep(p: StepProps) {
         <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-md bg-sand-50 p-4 text-sm">
           <dt className="text-ink-muted">Högsta nivån, netto</dt>
           <dd className="tabular text-right">{formatSek(kr(topKr))}</dd>
-          <dt className="text-ink-muted">Avtrycks avgift, 5 %</dt>
+          <dt className="text-ink-muted">Avtrycks avgift, 8 %</dt>
           <dd className="tabular text-right">{formatSek(platformFee(topGross))}</dd>
           <dt className="font-medium">Finansieringsmål som företagen ser</dt>
           <dd className="tabular text-right font-medium">{formatSek(topGross)}</dd>

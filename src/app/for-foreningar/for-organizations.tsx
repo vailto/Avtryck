@@ -152,7 +152,7 @@ export function ForOrganizations() {
                   <dd className="tabular font-semibold">{formatSek(budget.netOre)}</dd>
                 </div>
                 <div className="flex justify-between text-ink-muted">
-                  <dt>Avtrycks avgift, 5 %</dt>
+                  <dt>Avtrycks avgift, 8 %</dt>
                   <dd className="tabular">{formatSek(budget.feeOre)}</dd>
                 </div>
                 <div className="flex justify-between">

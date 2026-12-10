@@ -186,7 +186,7 @@ export default function HomePage() {
               "Ett professionellt erbjudande med tydliga sponsringsnivåer",
               "Tillgång till fler företag än ert eget nätverk",
               "Uppdateringar, diplom och slutrapport skapas åt er",
-              "Ingen startavgift, 5 % bara när projektet blir av",
+              "Ingen startavgift, 8 % bara när projektet blir av",
             ]}
             action={
               <ButtonLink href="/for-foreningar" variant="secondary">
