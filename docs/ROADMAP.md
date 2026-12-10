@@ -53,7 +53,7 @@ Svaren här styr hur erbjudandet, paketen och priserna utformas. Inget i horison
 5. **Tillägg som säljs separat.** Vill föreningar köpa marknadsföring av sitt projekt, och företag köpa sponsorpaket? Båda är intäkter och marknadsför samtidigt Avtryck.
 6. **Överskott.** Återbetalning i proportion till insatsen, eller erbjudande att flytta överskottet till ett liknande projekt (väntar enligt beslut 8 december).
 7. **Uppföljning utan räkning av alla besökare.** Räcker en fråga före (”Hur används platsen i dag, och vad skulle göra att fler vill använda den?”), en fråga efter (”Vad har ni märkt sedan …?”) och en bild före och efter från samma plats för att sponsorn ska vara nöjd? När behövs en uppskattning av användningen, och vilket underlag kan föreningar ta fram själva?
-8. **Avgiftsmodell med sponsornivåer (förslag 10 december).** Sponsorn väljer en nivå på 3 % eller 5 % ovanpå sitt bidrag, där 5 % också ger hjälp med innehåll, publicering och exponering, och initiativtagaren betalar en projektavgift (3 000 kr i exemplet i 4.6). Demon tar i dag 8 % av insamlat bruttobelopp från projektet (`FINANCIAL_RULES.md`). Förslaget ska valideras innan demon eller reglerna ändras.
+8. **Avgiftsmodell med servicenivåer (förslag 10 december).** Dagens 8 % av insamlat bruttobelopp ersätts av 3 % för initiativtagaren (dras från sponsorbeloppet) och 3 eller 5 % för företaget (läggs ovanpå), vilket ger Avtryck 6–8 % av sponsorbeloppet. Hela förslaget står i 4.6. Demon och `FINANCIAL_RULES.md` ändras inte förrän modellen är validerad.
 
 ## Horisont 3: plattformen efter demon
 
@@ -123,9 +123,40 @@ Föreslaget av Astra och Martin 10 december. Bara dokumenterat för senare prior
 - Avtal, beställarreferens, kostnadsställe, projektnummer och datum för bekräftad projektstart. Originalfakturor, eventuell moms, betalningar och kreditfakturor kopplade till rätt projekt och motpart.
 - Varje motprestation på en egen rad med avtalad leverans, period, status, leveransbevis och grund för värderingen. För en skylt kan underlaget vara en prislista för en jämförbar skyltplats. Företagets ekonomiavdelning ska kunna bedöma avdrag och periodisering med stöd av bilagan. Ingen nivå marknadsförs med löfte om fullt skatteavdrag.
 - Ekonomi väljer ett bokslutsdatum och ser vad som var fakturerat, betalt och levererat just då. En nedladdad, daterad sammanställning ska gå att stämma av även om fler leveranser tillkommer senare.
-- Sponsorns kostnad och initiativtagarens avräkning hålls isär. I den föreslagna avgiftsmodellen (fråga 8 i horisont 2) ger 100 000 kr i sponsring på företagets 5 %-nivå en kostnad på 105 000 kr för sponsorn, och initiativtagarens projektavgift på 3 000 kr lämnar 97 000 kr till projektet. Exemplet är före eventuell moms. Avgifterna tas ut först när grundfinansieringen är säkrad och projektstarten bekräftad.
+- Sponsorns kostnad och initiativtagarens avräkning hålls isär: företagets avgift läggs ovanpå sponsorbeloppet och initiativtagarens avgift dras från det (se avgiftsmodellen nedan). Avgifterna tas ut först när grundfinansieringen är säkrad och projektstarten bekräftad.
 
-**3. Så kan det visas i demon**
+**4. Föreslagen avgiftsmodell (förslag att validera, fråga 8 i horisont 2)**
+
+Dagens projektavgift på 8 % ersätts av 3 % för initiativtagaren och 3 eller 5 % för företaget. Båda avgifterna beräknas på sponsorbeloppet. Demon och `FINANCIAL_RULES.md` ändras inte förrän modellen är validerad.
+
+- **Initiativtagaren betalar 3 %** för plattformen och projektstödet: bland annat projektsidan, finansieringen, projektuppdateringarna och stödet för uppföljning. Avgiften dras från det insamlade beloppet. Projektets finansieringsmål behöver ta höjd för de 3 % så att pengarna räcker till genomförandet.
+- **Företaget väljer en servicenivå**, och avgiften läggs ovanpå sponsorbeloppet. Båda nivåerna innehåller den personliga sponsorrapporten och bokföringsunderlaget ovan.
+
+| Företagets val | Vad företaget får |
+| --- | --- |
+| 3 %: Vi kommunicerar själva | Rapporten, bokföringsunderlaget och tillgång till projektmaterial som företaget får använda. Företaget skriver och publicerar själv i sina kanaler. |
+| 5 %: Avtryck hjälper oss att synas | Allt på 3 %-nivån, och dessutom avtalad hjälp med kommunikationen, exempelvis ett företagsanpassat inlägg med bild, publicering i Avtrycks kanal och dokumentation av exponeringen. Exakt vad som ingår ska synas innan företaget bestämmer sig. |
+
+**Valet görs i två steg.** Först väljer företaget vad det vill sponsra och med vilket belopp. Sedan väljer det hur mycket hjälp det vill ha av Avtryck. Om projektet har en partnernivå, exempelvis Main Partner, styr den vilka rättigheter sponsorn får i själva projektet. Servicenivån styr vad Avtryck hjälper sponsorn att göra med dessa rättigheter.
+
+**Exempel med 100 000 kr i sponsring**
+
+| | Företaget väljer 3 % | Företaget väljer 5 % |
+| --- | --- | --- |
+| Sponsorbelopp som räknas mot insamlingsmålet | 100 000 kr | 100 000 kr |
+| Företagets avgift till Avtryck | 3 000 kr | 5 000 kr |
+| Företaget betalar totalt | 103 000 kr | 105 000 kr |
+| Initiativtagarens avgift, som dras från sponsorbeloppet | 3 000 kr | 3 000 kr |
+| Kvar till projektet | 97 000 kr | 97 000 kr |
+| Avtrycks totala intäkt före kostnader | 6 000 kr | 8 000 kr |
+
+Beloppen är före eventuell moms. 6–8 % är Avtrycks sammanlagda intäkt från båda parter, räknad på sponsorbeloppet.
+
+- **När avgifterna betalas.** Företaget gör först ett villkorat åtagande. Fakturering sker när grundfinansieringen är säkrad och initiativtagaren har bekräftat projektstart. Om projektet ställs in före start betalar varken företaget eller initiativtagaren någon avgift.
+- **Avdrag.** På 5 %-nivån köper företaget mer kommunikation och exponering. Båda nivåerna ger ekonomiavdelningen underlag för att bedöma avdragsrätten. Avtryck utlovar ingen viss avdragsprocent.
+- Exakt betal- och fakturalösning är en separat fråga som kan utredas senare.
+
+**5. Så kan det visas i demon**
 
 Nordvik förhandsvisar ett exempel på sin rapport redan när företaget väljer att sponsra. Efter projektet finns två tydliga val: ”Visa sponsorrapport” och ”Ladda ner underlag till ekonomi”. Rapport och ekonomibilaga ingår på både 3- och 5-procentsnivån. På den högre nivån får företaget dessutom hjälp med innehåll, publicering och exponering.
 
