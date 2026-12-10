@@ -82,6 +82,7 @@ function Manage({ slug }: { slug: string }) {
       <Container className="grid grid-cols-[minmax(0,1fr)] gap-6 py-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-6">
           <NextStep project={project} />
+          {!project.completedAt && <AvtryckQuestion />}
           {funding.isOpenForSponsoring && <StretchGoalForm project={project} />}
           <UpdateForm project={project} />
           <Panel title="Publicerade uppdateringar">
@@ -213,6 +214,25 @@ function NextStep({ project }: { project: Project }) {
     <Panel title="Nästa steg" className="border-forest-100 bg-forest-50/50">
       {body}
       {node}
+    </Panel>
+  );
+}
+
+/** Förhandsvisning: Avtryck ställer en enkel fråga i taget, och ett svar återanvänds på flera ställen. */
+function AvtryckQuestion() {
+  return (
+    <Panel title="Fråga från Avtryck" tour="fraga" action={<Badge tone="outline">Förhandsvisning</Badge>}>
+      <p className="text-sm">Ta en bild när bygget startar och skriv en mening om vad ni ser fram emot.</p>
+      <div className="flex flex-col gap-1.5 text-sm text-ink-muted">
+        <span className="text-xs font-medium tracking-wide text-ink-subtle uppercase">Svaret blir</span>
+        <ul className="flex flex-wrap gap-2">
+          {["Uppdatering på projektsidan", "Inlägg som taggar sponsorerna", "Del av artikelserien"].map((t) => (
+            <li key={t} className="flex items-center gap-1.5 rounded-full bg-sand-100 px-3 py-1">
+              <Check className="size-3.5 text-forest-700" aria-hidden /> {t}
+            </li>
+          ))}
+        </ul>
+      </div>
     </Panel>
   );
 }

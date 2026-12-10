@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeExecutionStatus, projectProgress, publishUpdate, reportImpact } from "../execution";
+import { addYears, changeExecutionStatus, projectProgress, publishUpdate, reportImpact } from "../execution";
 import { closeFundingEarly, fundingSnapshot, fundingTargets, projectLedger } from "../funding";
 import { makeProject, newId } from "./fixtures";
 
@@ -68,5 +68,14 @@ describe("projectProgress", () => {
   it("är klart när projektet är färdigställt", () => {
     const project = { ...makeProject(), executionStatus: "completed" as const };
     expect(projectProgress(project, { status: "closed_funded", ratioToGoal: 1 }).phase).toBe("done");
+  });
+});
+
+describe("addYears", () => {
+  it("ger samma datum år senare", () => {
+    expect(addYears("2027-04-18", 3)).toBe("2030-04-18");
+  });
+  it("gör 29 februari till 28 februari när året inte är skottår", () => {
+    expect(addYears("2028-02-29", 3)).toBe("2031-02-28");
   });
 });

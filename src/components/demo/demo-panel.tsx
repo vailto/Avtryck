@@ -13,7 +13,7 @@ import { tours, type TourStep } from "./tours";
 import { WelcomeDialog } from "./welcome-dialog";
 
 /**
- * Guide: en enda rundtur, "Från idé till invigning", som följer fotbollsprojektet genom plattformen.
+ * Guide: en enda rundtur, "Från mål till resultat", som följer fotbollsprojektet genom plattformen.
  * Varje steg har en huvudknapp. Guiden byter roll själv och ställer huvudprojektet i det läge steget kräver,
  * även när man hoppar direkt till ett steg eller går bakåt.
  */
@@ -101,7 +101,7 @@ export function DemoPanel() {
           className={`${compact ? "p-3" : "max-h-[42dvh] p-2.5 sm:max-h-[50dvh] sm:p-5"} w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface text-sm text-ink shadow-soft sm:w-[23rem]`}
         >
           <header className={`${compact ? "mb-2" : "mb-3"} hidden items-center justify-between sm:flex`}>
-            <span className="eyebrow">Från idé till invigning</span>
+            <span className="eyebrow">Från mål till resultat</span>
             <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="rounded p-1 text-ink-muted hover:bg-sand-100">
               <X className="size-4" />
             </button>
@@ -138,6 +138,24 @@ export function DemoPanel() {
               )}
             </div>
 
+            {isLast && current.endLinks && (
+              <nav aria-label="Vidare" className="flex flex-col gap-1.5">
+                {current.endLinks.map((l) => (
+                  <Button
+                    key={l.href}
+                    size="sm"
+                    variant="secondary"
+                    className="justify-between"
+                    onClick={() => {
+                      if (l.persona) setPersona(l.persona);
+                      router.push(l.href);
+                    }}
+                  >
+                    {l.label} <ArrowRight />
+                  </Button>
+                ))}
+              </nav>
+            )}
             {isLast ? (
               <Invitation onRestart={restart} />
             ) : (
