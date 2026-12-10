@@ -48,11 +48,12 @@ Svaren här styr hur erbjudandet, paketen och priserna utformas. Inget i horison
 
 1. **Partnernivåer och vad de innehåller.** Vad ett företag köper, när det levereras och hur länge det gäller. Vad sponsorn får medan projektet väntar på bygglov eller byggstart.
 2. **Värdering av motprestationer.** En modell som anger omfattning, avtalsperiod och underlag för marknadsvärdet, så att dokumenterade motprestationer kan motsvara partnerpriset.
-3. **Avdragsrätt för partnerpaket.** Ett paket ska inte automatiskt utlova fullt avdrag.
+3. **Avdragsrätt för partnerpaket.** Ett paket ska inte automatiskt utlova fullt avdrag. Ekonomibilagan i 4.6 ger företagets ekonomiavdelning underlag att själv bedöma avdrag och periodisering.
 4. **Vad avgiften täcker.** Om Avtryck visar ett utgångsläge (i avgiften, i projektets budget, säljs separat). Stämmer gränsen?
 5. **Tillägg som säljs separat.** Vill föreningar köpa marknadsföring av sitt projekt, och företag köpa sponsorpaket? Båda är intäkter och marknadsför samtidigt Avtryck.
 6. **Överskott.** Återbetalning i proportion till insatsen, eller erbjudande att flytta överskottet till ett liknande projekt (väntar enligt beslut 8 december).
 7. **Uppföljning utan räkning av alla besökare.** Räcker en fråga före (”Hur används platsen i dag, och vad skulle göra att fler vill använda den?”), en fråga efter (”Vad har ni märkt sedan …?”) och en bild före och efter från samma plats för att sponsorn ska vara nöjd? När behövs en uppskattning av användningen, och vilket underlag kan föreningar ta fram själva?
+8. **Avgiftsmodell med sponsornivåer (förslag 10 december).** Sponsorn väljer en nivå på 3 % eller 5 % ovanpå sitt bidrag, där 5 % också ger hjälp med innehåll, publicering och exponering, och initiativtagaren betalar en projektavgift (3 000 kr i exemplet i 4.6). Demon tar i dag 8 % av insamlat bruttobelopp från projektet (`FINANCIAL_RULES.md`). Förslaget ska valideras innan demon eller reglerna ändras.
 
 ## Horisont 3: plattformen efter demon
 
@@ -73,7 +74,7 @@ Grundtanken är att samma uppgifter används flera gånger. Föreningen lämnar 
 ### 4.1 Vad företaget köper
 
 - **Fasta partnernivåer** där företaget före beslutet ser vad som ingår, när det levereras och hur länge det gäller. Exempel med en konstgräsplan: 250 000 kr kan ge namnrättighet eller skyltning under en avtalad period, en artikelserie från byggstart till invigning, synlighet på projektsidan och återkommande uppföljningar.
-- **Motprestationer som går att värdera och följa upp.** För varje del anger Avtryck omfattning, avtalsperiod, underlag för marknadsvärdet och vad som faktiskt levererats. Företaget får en rapport med till exempel publicerade artiklar, bilder på skyltning och faktisk räckvidd.
+- **Motprestationer som går att värdera och följa upp.** För varje del anger Avtryck omfattning, avtalsperiod, underlag för marknadsvärdet och vad som faktiskt levererats. Företaget får en rapport med till exempel publicerade artiklar, bilder på skyltning och faktisk räckvidd (se 4.6).
 - **Sponsorpaket och marknadsföring som tillägg** för företag och föreningar (se fråga 5 i horisont 2).
 
 ### 4.2 Enkelt för föreningen
@@ -103,6 +104,33 @@ Grundtanken är att samma uppgifter används flera gånger. Föreningen lämnar 
   - *Företagsreportage* följer en sponsor över flera initiativ: varför företaget engagerar sig genom Avtryck, hur det väljer projekt, varför det bidrog igen och status och resultat för varje projekt.
 - **Alla projekt lever kvar på Avtryck.** Projektsidan finns kvar efter att projektet och partneravtalet avslutats och visar vilka som bidrog, under vilken period, vad som genomfördes och vad uppföljningen visade. Reportagen länkas från både projektets och företagets sida. Sponsorn kan använda projektet som referens, och en annan förening kan se hur ett liknande initiativ planerades, finansierades och följdes upp.
 
-### 4.6 Årets Avtryck
+### 4.6 Sponsorrapport med hållbarhetsmål och bokföringsunderlag
+
+Föreslaget av Astra och Martin 10 december. Bara dokumenterat för senare prioritering.
+
+**Varför det är viktigt.** En sponsor ska enkelt kunna svara på fem frågor efter ett projekt: Vad bidrog vi till? Vilken nytta gjorde det? Vad fick vi enligt avtalet? Vad levererades faktiskt? Hur har det värderats? I dag behöver företaget ofta samla ihop svaren från föreningen, marknadsavdelningen och ekonomiavdelningen. Avtrycks mervärde är att underlaget samlas in under projektets gång. Initiativtagaren lämnar en uppdatering en gång, och Avtryck använder den i varje sponsors egen rapport, tillsammans med företagets belopp, avtal och motprestationer.
+
+**1. Sponsorrapport för kommunikation och hållbarhet**
+
+- Företagets bidrag i kronor, dess andel av finansieringen och vad projektet som helhet åstadkommit. Om företaget finansierat något särskilt, exempelvis belysningen, ska det framgå.
+- Behovet före projektet och vad som förändrats efteråt, gärna med bilder från samma plats och en kort kommentar från de boende. Förväntad eller uppskattad nytta märks, och det visas hur uppskattningen gjorts. Besök och andra gemensamma resultat fördelas inte mellan sponsorer efter finansieringsandel (se 4.3).
+- Koppling till företagets egna hållbarhetsmål och relevanta globala eller svenska mål, förklarad med en konkret mening och källa. För Backa kan exempelvis FN:s delmål 11.7 kopplas till att en grusplan i bostadsområdet rustats upp för spontanspel och är öppen utan bokning. Målen hämtas ur målbiblioteket (4.3).
+- Avtalad och levererad exponering sida vid sida. För en skylt: placering, tidsperiod och foto. För ett inlägg: kanal, publiceringsdatum, länk och faktisk räckvidd när den finns.
+- Vilka bilder, citat och filmer sponsorn får använda, i vilka kanaler och hur länge. När nästa uppföljning sker och vad som återstår att leverera.
+
+**2. Ekonomibilaga att ladda ner**
+
+- Avtal, beställarreferens, kostnadsställe, projektnummer och datum för bekräftad projektstart. Originalfakturor, eventuell moms, betalningar och kreditfakturor kopplade till rätt projekt och motpart.
+- Varje motprestation på en egen rad med avtalad leverans, period, status, leveransbevis och grund för värderingen. För en skylt kan underlaget vara en prislista för en jämförbar skyltplats. Företagets ekonomiavdelning ska kunna bedöma avdrag och periodisering med stöd av bilagan. Ingen nivå marknadsförs med löfte om fullt skatteavdrag.
+- Ekonomi väljer ett bokslutsdatum och ser vad som var fakturerat, betalt och levererat just då. En nedladdad, daterad sammanställning ska gå att stämma av även om fler leveranser tillkommer senare.
+- Sponsorns kostnad och initiativtagarens avräkning hålls isär. I den föreslagna avgiftsmodellen (fråga 8 i horisont 2) ger 100 000 kr i sponsring på företagets 5 %-nivå en kostnad på 105 000 kr för sponsorn, och initiativtagarens projektavgift på 3 000 kr lämnar 97 000 kr till projektet. Exemplet är före eventuell moms. Avgifterna tas ut först när grundfinansieringen är säkrad och projektstarten bekräftad.
+
+**3. Så kan det visas i demon**
+
+Nordvik förhandsvisar ett exempel på sin rapport redan när företaget väljer att sponsra. Efter projektet finns två tydliga val: ”Visa sponsorrapport” och ”Ladda ner underlag till ekonomi”. Rapport och ekonomibilaga ingår på både 3- och 5-procentsnivån. På den högre nivån får företaget dessutom hjälp med innehåll, publicering och exponering.
+
+**Senare:** en årsöversikt där företag som stöttat flera projekt ser sina samlade kostnader, vilka platser och hållbarhetsmål projekten berör, vad som levererats och vad som återstår. Den återanvänder samma projektunderlag, så att föreningen slipper rapportera samma sak flera gånger.
+
+### 4.7 Årets Avtryck
 
 Utforska en årlig utmärkelse, inspirerad av hur Gasell uppmärksammar företag. Möjliga kategorier: årets möjliggörare, lokala samarbetspartner, långsiktiga engagemang och initiativ. Öppna kriterier och dokumenterade insatser ska göra det möjligt även för ett mindre företag att uppmärksammas. Föreningen och projektet lyfts tillsammans med företaget, med en konkret motivering.
