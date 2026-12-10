@@ -97,7 +97,7 @@ export function tours(d: Dataset): Tour[] {
           target: "vardet",
         },
         {
-          title: "Följ med i ett exempel",
+          title: "Kvarnbackens IF tar första steget",
           part: "Exempel: Backa",
           text: "Nu följer vi planen från idé till invigning. Avtryck hjälper Kvarnbackens IF och de boende med budget, utgångsläge och att bjuda in firmorna.",
           href: "/for-foreningar#ide",
