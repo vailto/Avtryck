@@ -1,7 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { annualImpactReport } from "@/data/reporting";
-import { formatSekCompact } from "@/domain/money";
-import { formatNumber } from "@/lib/format";
+import { formatPercent, formatSek, formatSekCompact } from "@/domain/money";
 import { pdfColors as c } from "./fonts";
 import { QrPdf } from "./qr-pdf";
 
@@ -68,16 +67,19 @@ export function AnnualReportPdf({ data, origin, profilePath }: { data: AnnualRep
         </View>
 
         <Text style={s.h2}>Det vi har varit med och möjliggjort</Text>
-        {data.impact.map((m) => (
-          <View key={`${m.key}-${m.unit}`} style={s.row}>
-            <Text>{m.label}</Text>
-            <Text style={{ fontWeight: 600 }}>
-              {formatNumber(m.attributed)} {m.unit}
+        {data.results.slice(0, 6).map((r) => (
+          <View key={r.project.id} style={[s.row, { flexDirection: "column", alignItems: "flex-start" }]}>
+            <Text style={{ fontWeight: 600 }}>{r.project.name}</Text>
+            <Text style={s.muted}>
+              {r.results.length ? r.results.map((x) => `${x.value} ${x.label.charAt(0).toLowerCase() + x.label.slice(1)}`).join(" · ") : "Rapporteras efter invigningen"}
+            </Text>
+            <Text style={{ fontSize: 8.5 }}>
+              Vårt bidrag {formatSek(r.amountOre)}, {formatPercent(r.share)} av finansieringen
             </Text>
           </View>
         ))}
         <Text style={[s.muted, { fontSize: 8, marginTop: 6 }]}>
-          Vår andel av rapporterade och uppmätta resultat, i proportion till hur stor del av varje projekt vi finansierat.
+          Resultaten gäller projekten som helhet, som vi har finansierat tillsammans med andra företag.
         </Text>
 
         <Text style={s.h2}>{data.completedThisYear.length ? "Invigt i år" : "Senast invigt"}</Text>

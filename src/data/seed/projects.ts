@@ -69,12 +69,12 @@ export const projectDefs: ProjectDef[] = [
     id: MAIN_PROJECT_ID,
     slug: "spontanidrott-for-alla-goteborg",
     name: "Konstgräsplan i Backa",
-    shortDescription: "En ny 7-manna konstgräsplan vid Backavallen, öppen för föreningsidrott, skolor och spontanspel.",
+    shortDescription: "Grusplanen i bostadsområdet blir en konstgräsplan där barn och unga kan spela spontant, utan bokning.",
     description:
-      "Kvarnbackens IF vill bygga en ny 7-manna konstgräsplan vid Backavallen på Hisingen. Planen ska användas av föreningens barn- och ungdomslag, av två närliggande skolor dagtid och vara öppen för spontanspel kvällar och helger. Föreningen står för ideellt arbete med invigningen och den löpande skötseln av planen.",
+      "Kvarnbackens IF tar tillsammans med de boende i området initiativ till att rusta upp grusplanen i ett bostadsområde i Backa och lägga konstgräs. Planen är till för spontanspel: barn och unga ska kunna gå ner med en boll och spela, utan bokning eller organiserad träning. Föreningen har redan en egen plan för lagens träningar. Föreningen och de boende står för ideellt arbete med invigningen och den löpande skötseln.",
     problem:
-      "Barn- och ungdomsfotbollen i Backa har fler lag än det finns träningstider. I dag får de yngsta lagen träna en gång i veckan, och området saknar en öppen yta för spontanidrott.",
-    beneficiaries: "Barn och unga 6–19 år i Backa, elever på två grundskolor och boende i området.",
+      "Grusplanen mellan husen används knappt. Gruset blir lerigt när det regnar, det finns bara ett mål och bollen rullar ut på gångvägen. Närmaste konstgräsplan är föreningens, och den är bokad för lagens träningar.",
+    beneficiaries: "Barn och unga som bor i området, och deras familjer.",
     categoryId: "idrott",
     location: loc("Göteborg", "Backa, Hisingen", VG, 57.7551, 11.9853),
     organizationId: "o-kvarnbacken",
@@ -82,7 +82,7 @@ export const projectDefs: ProjectDef[] = [
     image: { src: "/images/foto/aktivitetspark.webp", alt: "Kvällsbelyst konstgräsplan mellan bostadshus där unga spelar fotboll", tone: "grass" },
     beforeAfter: {
       before: { src: "/images/foto/backa-fore.webp", alt: "Sliten grusplan med ett ensamt mål mellan bostadshus i Backa, före bygget" },
-      after: { src: "/images/foto/backa-efter.webp", alt: "Samma plats efter invigningen: en ny konstgräsplan med staket där barn och unga spelar fotboll" },
+      after: { src: "/images/foto/backa-efter.webp", alt: "Samma plats efter invigningen: grusplanen har blivit en konstgräsplan med staket där barn och unga spelar fotboll" },
     },
     netKr: 1_200_000,
     // Samma budget som projektplanen på För föreningar: de valda offerterna plus föreningens egna poster.
@@ -90,12 +90,17 @@ export const projectDefs: ProjectDef[] = [
     opensAt: "2026-10-15",
     closesAt: "2027-02-28",
     scenario: { kind: "open", ratio: 0.7 },
-    baseDescription: "7-manna konstgräsplan med mål, staket och dränering.",
+    baseDescription: "Konstgräs på grusplanen, med dränering, bollstaket och två mål.",
     levels: [
       { name: "Belysning", totalKr: 1_300_000, description: "LED-belysning som gör planen spelbar året runt, även kvällstid." },
-      { name: "Komplett anläggning", totalKr: 1_450_000, description: "Avbytarbås, bänkar för publik och mål i två storlekar." },
+      { name: "Komplett anläggning", totalKr: 1_450_000, description: "Bänkar vid planen och mindre mål för de yngsta." },
     ],
     surplusPlan: "Pengar över den högsta nivån går till underhållsfonden för planen.",
+    // Det som byggs och det ideella arbetet. Användningen visas som ett avrundat intervall med uträkning (`backaFollowUp`), inte som mätpunkt.
+    metrics: [
+      { key: "area_m2", label: "Konstgräsyta", unit: "m²", expectedValue: 1_300 },
+      { key: "volunteer_hours", label: "Ideella arbetstimmar", unit: "timmar", expectedValue: 320 },
+    ],
     exclude: ["c-nordvik"],
   },
   {

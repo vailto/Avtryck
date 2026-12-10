@@ -7,7 +7,7 @@ import { activeSponsorships, fundingTargets, projectLedger } from "@/domain/fund
 import { companyShare, currentMetricValues, type MetricValue } from "@/domain/impact";
 import { formatSek } from "@/domain/money";
 import type { Company, Dataset, Organization, Project, Sponsorship, SponsorshipTier } from "@/domain/types";
-import { exampleInitiative } from "./journey";
+import { backaFollowUp, type FollowUp } from "./journey";
 import { MAIN_PROJECT_ID } from "./seed/catalog";
 import { categoryName, companyById, organizationById, projectById, projectEvents, projectSponsors } from "./selectors";
 
@@ -84,6 +84,8 @@ export interface ReportData {
   category: string;
   company: Company | null;
   share: number;
+  /** Företagets eget bidrag i öre. 0 när rapporten inte gäller ett företag. */
+  amountOre: number;
   goalOre: number;
   committedOre: number;
   feeOre: number;
@@ -94,8 +96,8 @@ export interface ReportData {
   updates: { at: string; title: string; body?: string }[];
   /** När treårsuppföljningen är planerad. */
   followUpAt: string;
-  /** Måtten som föreningen satte mål för i projektplanen: utgångsläge, mål och rapporterat utfall. */
-  goals: { label: string; now: string; target: string; outcome: string }[];
+  /** Uppföljningen med frågor före och efter, vad som byggts och användningen. Bara huvudprojektet har den än så länge. */
+  followUp: FollowUp | null;
 }
 
 export function reportFor(d: Dataset, projectId: string, companyId?: string): ReportData | null {
@@ -108,6 +110,11 @@ export function reportFor(d: Dataset, projectId: string, companyId?: string): Re
     category: categoryName(d, project.categoryId),
     company: companyId ? (companyById(d, companyId) ?? null) : null,
     share: companyId ? companyShare(projectId, companyId, d.sponsorships, d.transactions) : 0,
+    amountOre: companyId
+      ? activeSponsorships(d.sponsorships, d.transactions)
+          .filter((s) => s.projectId === projectId && s.companyId === companyId)
+          .reduce((sum, s) => sum + s.amountOre, 0)
+      : 0,
     goalOre: fundingTargets(project).goal.grossOre,
     committedOre: ledger.committedOre,
     feeOre: ledger.platformFeeOre,
@@ -116,7 +123,7 @@ export function reportFor(d: Dataset, projectId: string, companyId?: string): Re
     metrics: currentMetricValues(project, d.measurements),
     milestones: project.milestones,
     followUpAt: addYears(project.completedAt, FOLLOW_UP_YEARS),
-    goals: project.id === MAIN_PROJECT_ID ? exampleInitiative.baseline.answers.map((a) => ({ ...a })) : [],
+    followUp: project.id === MAIN_PROJECT_ID ? backaFollowUp : null,
     updates: projectEvents(d, projectId)
       .filter((e) => e.type === "update" || e.type === "completed" || e.type === "impact_reported")
       .map((e) => ({ at: e.at, title: e.title, body: e.body })),

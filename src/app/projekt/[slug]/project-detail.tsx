@@ -14,6 +14,8 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
+import { FollowUpPanel } from "@/components/project/follow-up";
+import { backaFollowUp } from "@/data/journey";
 import { BeforeAfter } from "@/components/project/before-after";
 import { NordvikDealCard } from "@/components/project/nordvik-deal";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
@@ -64,6 +66,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const events = projectEvents(dataset, project.id).slice().reverse();
   const completed = Boolean(project.completedAt);
   const story = completed ? caseStory(dataset, project.id) : null;
+  const followUp = project.id === MAIN_PROJECT_ID ? backaFollowUp : null;
   const tierOf = (id: string) => project.tiers.find((t) => t.id === id)!;
   const ownSponsorship = persona.role === "company" ? sponsors.find((s) => s.companyId === persona.companyId) : undefined;
   // Affären visas för Nordvik så länge insamlingen pågår, eftersom det är där bidraget gör att planen blir av.
@@ -174,6 +177,11 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </div>
                 <CaseStats story={story} compact className="border-t border-white/15 pt-6 [&_dt]:text-white/70" />
               </section>
+              {followUp && (
+                <Block id="uppfoljning" title="Vad det blev">
+                  <FollowUpPanel followUp={followUp} stage="after" organization={organization?.name ?? ""} />
+                </Block>
+              )}
               <Block id="resultat" title="Resultat mot löfte">
                 <p className="hidden text-sm text-ink-muted sm:block">
                   Det {story.organization.name} lovade i ansökan, jämfört med det som rapporterats och mätts efter invigningen.
@@ -225,6 +233,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
 
           {!story && (
             <Block id="samhallsnytta" title="Förväntad samhällsnytta">
+              {followUp && <FollowUpPanel followUp={followUp} stage="before" organization={organization?.name ?? ""} />}
               <div className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
                 {metrics.map((m) => (
                   <div key={m.metric.id} className="flex flex-col gap-1 bg-surface p-5 sm:[&:last-child:nth-child(odd)]:col-span-2">
@@ -238,7 +247,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
               </div>
               <p className="hidden text-xs leading-relaxed text-ink-subtle sm:block">
                 Förväntade värden kommer från projektansökan. Rapporterade värden lämnas av föreningen, uppmätta värden bygger på räkning eller mätning.
-                Sponsorer tillskrivs sin andel av resultatet i proportion till sitt bidrag.
+                Resultaten gäller projektet som helhet, som alla partners finansierar tillsammans.
               </p>
             </Block>
           )}

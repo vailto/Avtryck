@@ -18,7 +18,7 @@ export function FilmPreview({ report }: { report: ReportData }) {
     { title: "Ideella krafter", caption: `${report.organization.name} och volontärer planerar och bygger tillsammans.` },
     { title: "Bygget", caption: report.milestones.map((m) => m.title).slice(1, 3).join(" och ") + "." },
     { title: "Invigningen", caption: `${report.project.name} invigs med barn, föreningar och sponsorer.` },
-    { title: "Resultatet", caption: top ? `${formatNumber(top.value)} ${metricPhrase(top.metric.unit, top.metric.label)}.` : report.project.shortDescription },
+    { title: "Resultatet", caption: report.followUp ? report.followUp.after.short : top ? `${formatNumber(top.value)} ${metricPhrase(top.metric.unit, top.metric.label)}.` : report.project.shortDescription },
   ];
   const [i, setI] = useState(0);
   const [playing, setPlaying] = useState(false);

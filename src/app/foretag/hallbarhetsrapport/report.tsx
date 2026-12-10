@@ -13,10 +13,9 @@ import { sustainabilityReport } from "@/data/reporting";
 import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
 import { categoryName } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
-import { measurementKindLabel } from "@/domain/impact";
-import { formatSek, formatSekCompact } from "@/domain/money";
+import { formatPercent, formatSek, formatSekCompact } from "@/domain/money";
 import { executionStatusLabel, fundingStatusLabel, isCompleted } from "@/domain/status";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 export function SustainabilityReport() {
   return (
@@ -77,32 +76,34 @@ function Content() {
       <section className="flex flex-col gap-4">
         <h2 className="text-2xl">Resultat</h2>
         <p className="text-ink-muted">
-          Företagets andel av resultaten från genomförda projekt, i proportion till hur stor del av varje projekt företaget finansierat. Bara rapporterade,
-          uppmätta eller verifierade värden räknas. Förväntade värden tas aldrig med.
+          Vad varje genomfört projekt har åstadkommit som helhet, med företagets bidrag och andel av finansieringen. Bara rapporterade, uppmätta eller
+          verifierade värden och uppskattningar med redovisat underlag räknas. Förväntade värden tas aldrig med.
         </p>
-        {r.impact.length === 0 ? (
+        {r.results.length === 0 ? (
           <p className="text-sm text-ink-muted">Inga resultat är rapporterade ännu.</p>
         ) : (
           <table className="w-full text-sm">
             <thead className="border-b border-line-strong text-left text-xs text-ink-muted">
               <tr>
-                <th className="py-2 font-medium">Resultat</th>
-                <th className="py-2 text-right font-medium">Er andel</th>
-                <th className="hidden sm:table-cell print:table-cell py-2 text-right font-medium">Projektens totalt</th>
-                <th className="hidden sm:table-cell print:table-cell py-2 pl-6 font-medium">Underlag</th>
+                <th className="py-2 font-medium">Projekt och resultat</th>
+                <th className="py-2 text-right font-medium">Ert bidrag</th>
+                <th className="hidden py-2 text-right font-medium sm:table-cell print:table-cell">Andel av finansieringen</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {r.impact.map((m) => (
-                <tr key={`${m.key}-${m.unit}`}>
-                  <td className="py-2.5">{m.label}</td>
-                  <td className="tabular py-2.5 text-right font-medium">
-                    {formatNumber(m.attributed)} {m.unit}
+              {r.results.map((x) => (
+                <tr key={x.project.id} className="align-top">
+                  <td className="py-2.5 pr-4">
+                    <span className="font-medium">{x.project.name}</span>
+                    <span className="block text-ink-muted">
+                      {x.results.length ? x.results.map((y) => `${y.value} ${y.label.charAt(0).toLowerCase() + y.label.slice(1)}`).join(" · ") : "Rapporteras efter invigningen"}
+                    </span>
                   </td>
-                  <td className="hidden sm:table-cell print:table-cell tabular py-2.5 text-right text-ink-muted">
-                    {formatNumber(m.projectTotal)} {m.unit}
+                  <td className="tabular py-2.5 text-right whitespace-nowrap">
+                    {formatSek(x.amountOre)}
+                    <span className="block text-xs text-ink-muted sm:hidden print:hidden">{formatPercent(x.share)}</span>
                   </td>
-                  <td className="hidden sm:table-cell print:table-cell py-2.5 pl-6 text-ink-muted">{measurementKindLabel[m.weakestKind]}</td>
+                  <td className="tabular hidden py-2.5 text-right text-ink-muted sm:table-cell print:table-cell">{formatPercent(x.share)}</td>
                 </tr>
               ))}
             </tbody>
@@ -177,7 +178,7 @@ function Content() {
           <h3 className="mt-2 font-semibold">Så räknas siffrorna</h3>
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-muted">
             <li>Belopp är det ni har åtagit er, inklusive Avtrycks avgift på 5 procent.</li>
-            <li>Er andel av ett resultat är er del av projektets finansiering.</li>
+            <li>Resultaten gäller hela projektet. De fördelas inte mellan partnerna; er andel avser finansieringen.</li>
             <li>Föreningen rapporterar resultaten efter invigningen, och Avtryck följer upp samma mått tre år senare.</li>
           </ul>
         </div>

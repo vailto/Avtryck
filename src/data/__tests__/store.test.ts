@@ -26,7 +26,10 @@ describe("demoflödet", () => {
 
     const dash = companyDashboard(dataset, MAIN_COMPANY_ID, today);
     expect(dash.rows.find((r) => r.project.id === MAIN_PROJECT_ID)?.project.completedAt).toBeTruthy();
-    expect(dash.impact.find((m) => m.key === "area_m2")!.attributed).toBeGreaterThan(0);
+    const main = dash.results.find((r) => r.project.id === MAIN_PROJECT_ID)!;
+    expect(main.amountOre).toBeGreaterThan(0);
+    expect(main.share).toBeGreaterThan(0);
+    expect(main.results.map((r) => r.value)).toContain("550+");
   });
 
   it("återställs till ursprungsläget", () => {
