@@ -135,7 +135,7 @@ export const projectDefs: ProjectDef[] = [
     beneficiaries: "Alla som motionerar vid Delsjön, särskilt unga vuxna och seniorer.",
     categoryId: "halsa",
     location: loc("Göteborg", "Delsjön", VG, 57.6886, 12.0436),
-    organizationId: "o-stadsodlare",
+    organizationId: "o-delsjon-motion",
     projectLead: "Johan Berg",
     image: { src: "/images/foto/utegym.webp", alt: "Två personer tränar på ett utegym med svarta stänger i en park", tone: "forest" },
     gallery: [
@@ -245,7 +245,7 @@ export const projectDefs: ProjectDef[] = [
     categoryId: "miljo",
     location: loc("Göteborg", "Majorna", VG, 57.6924, 11.9219),
     organizationId: "o-stadsodlare",
-    projectLead: "Johan Berg",
+    projectLead: "Maria Ek",
     image: { src: "/images/projekt/gron-motesplats.webp", alt: "Odlingslådor med grönsaker på en innergård", tone: "grass" },
     netKr: 180_000,
     opensAt: "2024-01-15",

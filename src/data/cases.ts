@@ -21,7 +21,7 @@ const VOICES: Record<string, { headline: string; voices: Voice[] }> = {
   "p-utegym-delsjon": {
     headline: "Från grusplan till Delsjöns mest använda träningsplats",
     voices: [
-      { name: "Johan Berg", role: "Göteborgs Stadsodlare", text: "Vi hade idén i tre år. Med Avtryck hade vi pengarna på under tre månader, och vi slapp skriva en enda ansökan till en fond." },
+      { name: "Johan Berg", role: "Delsjöns Motionsklubb", text: "Vi hade idén i tre år. Med Avtryck hade vi pengarna på under tre månader, och vi slapp skriva en enda ansökan till en fond." },
       { name: "Karin Lund", role: "Hållbarhetschef, Nordvik Fastigheter", text: "Vi kan visa exakt vad vi har varit med och skapat, med siffror som föreningen själv rapporterar. Det är något helt annat än en logga på en tröja." },
       { name: "Bengt, 71 år", role: "Tränar vid Delsjön", text: "Jag kör ett pass varje morgon innan frukost. Förut fanns det ingenstans att göra det gratis." },
     ],

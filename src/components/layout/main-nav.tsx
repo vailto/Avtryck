@@ -9,7 +9,7 @@ export const navItems = [
   { href: "/projekt", label: "Projekt" },
   { href: "/for-foretag", label: "För företag" },
   { href: "/for-foreningar", label: "För föreningar" },
-  { href: "/bakom-kulisserna", label: "Om Avtryck" },
+  { href: "/om-avtryck", label: "Om Avtryck" },
 ];
 
 export function MainNav() {
