@@ -58,12 +58,12 @@ export function tours(d: Dataset): Tour[] {
       icon: "pitch",
       persona: visitor,
       label: "Vad Avtryck är, och ett projekt från mål till resultat",
-      pitch: "Vad Avtryck är och varför det behövs. Sedan grusplanen i Backa från idé till konstgräs. Cirka nio minuter.",
+      pitch: "Varför Avtryck finns, och grusplanen i Backa från idé till konstgräs. Cirka nio minuter.",
       steps: [
         {
-          title: "Problemet",
+          title: "Vad behövs?",
           part: "Presentation",
-          text: "Initiativtagare har idéerna men saknar tid och kontakter. Företag vill stötta lokalt men får sällan något att visa upp.",
+          text: "Föreningen undrar vad planen kostar och vem som kan hjälpa. Ett företag vill veta vad bidraget räcker till och om planen används.",
           href: "/presentation",
           persona: visitor,
           stage: "start",
@@ -99,7 +99,7 @@ export function tours(d: Dataset): Tour[] {
         {
           title: "Följ med i ett exempel",
           part: "Exempel: Backa",
-          text: "Kvarnbackens IF och de boende vill lägga konstgräs på grusplanen. Avtryck hjälper till med budget, utgångsläge och att bjuda in firmorna.",
+          text: "Nu följer vi planen från idé till invigning. Avtryck hjälper Kvarnbackens IF och de boende med budget, utgångsläge och att bjuda in firmorna.",
           href: "/for-foreningar#ide",
           persona: visitor,
           stage: "start",

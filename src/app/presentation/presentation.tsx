@@ -1,34 +1,42 @@
 import { ArrowRight, BadgeCheck, FileText, Megaphone, Newspaper, RefreshCw, Scale, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
-import { companyValue, lanes, pillars, problems } from "@/data/pitch";
+import { companyValue, lanes, needs, pillars } from "@/data/pitch";
 import { cn } from "@/lib/cn";
 
 const pillarIcons = [ShieldCheck, Scale, BadgeCheck];
 const valueIcons = [FileText, Megaphone, Newspaper, RefreshCw];
 
 /**
- * Avtryck på två minuter: fyra korta delar som guiden går igenom innan exemplet i Backa.
+ * Avtryck på två minuter: först vad grusplanen i Backa behöver, sedan Avtryck, hur det fungerar och värdet för företagen.
  * Mobilen visar rubriker och punkter, längre förklaringar visas från surfplattebredd.
  */
 export function Presentation() {
   return (
     <div>
-      <Slide tour="problemet" number={1} eyebrow="Problemet" title="Goda idéer stannar på papperet.">
-        <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
-          {[problems.initiator, problems.company].map((side) => (
-            <div key={side.title} className="flex flex-col gap-4 bg-surface p-6 sm:p-8">
-              <h3 className="text-xl font-bold">{side.title}</h3>
-              <ul className="flex flex-col gap-3">
-                {side.points.map((p, i) => (
-                  <li key={p} className={cn("gap-3 leading-relaxed text-ink-muted", i < 2 ? "flex" : "hidden sm:flex")}>
-                    <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-subtle" aria-hidden />
-                    {p}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+      <Slide tour="problemet" number={1} eyebrow="Backa" title="Vad behövs för att planen ska bli verklighet?">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+          <figure className="flex flex-col gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={needs.image.src} alt={needs.image.alt} className="aspect-[16/9] w-full rounded-xl object-cover" />
+            <figcaption className="text-sm text-ink-muted">{needs.image.caption}</figcaption>
+          </figure>
+          <div className="flex flex-col gap-4">
+            {needs.sides.map((side) => (
+              <div key={side.title} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-5 sm:p-6">
+                <h3 className="text-lg font-bold">{side.title}</h3>
+                <ul className="flex flex-col gap-2">
+                  {side.questions.map((q) => (
+                    <li key={q} className="flex gap-3 leading-relaxed text-ink-muted">
+                      <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-forest-500" aria-hidden />
+                      {q}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <p className="hidden leading-relaxed font-medium sm:block">{needs.bridge}</p>
+          </div>
         </div>
       </Slide>
 

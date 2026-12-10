@@ -22,6 +22,16 @@ export const problems = {
   },
 };
 
+/** Guidens första del: vad som behövs för att grusplanen i Backa ska bli verklighet, sett från båda håll. */
+export const needs = {
+  image: { src: "/images/foto/backa-fore.webp", alt: "Grusplan med två rostiga mål mellan flerfamiljshus i Backa", caption: "Grusplanen mellan husen i Backa i dag" },
+  sides: [
+    { title: "De boende och föreningen", questions: ["Vad kostar upprustningen?", "Vilka kan hjälpa till?"] },
+    { title: "Ett lokalt företag", questions: ["Vad skulle just vårt bidrag räcka till?", "Hur får vi veta om planen sedan används?"] },
+  ],
+  bridge: "Avtryck hjälper båda: med plan, budget och företag som vill bidra, och med uppföljning av vad planen betyder för barnen.",
+};
+
 /** Det som gör Avtryck till något annat än en insamlingssida. */
 export const pillars = [
   { title: "Granskade projekt", body: "Elva kontrollpunkter innan ett projekt får samla in pengar." },
