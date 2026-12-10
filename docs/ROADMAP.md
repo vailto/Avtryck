@@ -33,6 +33,10 @@ Efter demon: riktig databas (PostgreSQL) och inloggning, kartvy, matchning, part
 - Båda är intäkter för Avtryck och marknadsför samtidigt Avtryck: kunden betalar för reklamen, och reklamen bär Avtrycks namn.
 - **Före och efter i biblioteket.** Jämförelse per projekt mellan platsen före och det som byggdes. Väntar på riktiga foton från PO.
 - **Initiativresan.** Idéstadie med gillningar och engagemang, projektplan med offerter och budget, sedan insamling. Firmor som lämnat offert bjuds in som partners. Förhandsvisas på `/for-foreningar`.
+- **Uppföljningsartiklar tre år senare.** När ett projekt avslutas planerar Avtryck en uppföljning. Inför treårsdagen får sponsorerna automatiskt några korta frågor och kan skicka med en bild. Avtryck tar fram ett artikelutkast från svaren och föreningens uppföljning. Efter granskning publicerar Avtryck artikeln och skickar länken till de medverkande så att de kan dela den.
+  - **Ett initiativ och företagen bakom det.** Hur används till exempel fotbollsplanen i dag, hur blev det jämfört med föreningens mål och vad bidrog varje partner med? Redovisa uppmätta resultat med källa och låt sponsorerna berätta varför de gick med.
+  - **Ett företag och initiativen det stöttat.** Samla flera projekt i ett reportage. Fråga företaget varför det engagerar sig genom Avtryck, hur det väljer initiativ och varför det valt att bidra igen. Visa status och tillgängliga resultat för varje projekt.
+  - **Bestående referenser.** Alla projektsidor ligger kvar på Avtryck. Länka artiklarna från både projektsidorna och företagets partnersida så att sponsorn kan använda dem som referenser och andra föreningar kan inspireras.
 
 ## Långsiktig produkt- och affärsplanering (PO 10 december)
 
