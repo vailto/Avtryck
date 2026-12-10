@@ -26,6 +26,8 @@ export function DemoPanel() {
   const [justRan, setJustRan] = useState<number | null>(null);
   /** Efter invigningen väntar Nästa en stund, så att besökaren hinner se förändringen. */
   const [holding, setHolding] = useState(false);
+  /** På mobil kortas stegets text till några rader tills man trycker på den. */
+  const [expanded, setExpanded] = useState(false);
   const { dataset, persona, today, guideOpen, tourId, tourStep, setPersona, setGuideOpen, setTourId, setTourStep, ensureTourStage, reset } = useDemo();
 
   const tour = tours(dataset).find((t) => t.id === "pitch")!;
@@ -52,6 +54,7 @@ export function DemoPanel() {
     const step = tour.steps[i];
     setJustRan(null);
     setNotice(null);
+    setExpanded(false);
     setTourId("pitch");
     setTourStep(i);
     if (step.stage) {
@@ -95,21 +98,27 @@ export function DemoPanel() {
       {guideOpen && (
         <section
           aria-label="Guide"
-          className={`${compact ? "p-3" : "max-h-[46dvh] p-5 sm:max-h-[50dvh]"} w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface text-sm text-ink shadow-soft sm:w-[23rem]`}
+          className={`${compact ? "p-3" : "max-h-[42dvh] p-2.5 sm:max-h-[50dvh] sm:p-5"} w-full overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-surface text-sm text-ink shadow-soft sm:w-[23rem]`}
         >
-          <header className={`${compact ? "mb-2 hidden sm:flex" : "mb-3 flex"} items-center justify-between`}>
+          <header className={`${compact ? "mb-2" : "mb-3"} hidden items-center justify-between sm:flex`}>
             <span className="eyebrow">Från idé till invigning</span>
             <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="rounded p-1 text-ink-muted hover:bg-sand-100">
               <X className="size-4" />
             </button>
           </header>
 
-          <div className={`flex flex-col rounded-md bg-sand-100 ${compact ? "gap-2 p-3" : "mb-3 gap-3 p-4"}`}>
+          <div className={`flex flex-col rounded-md bg-sand-100 ${compact ? "gap-2 p-3" : "mb-2 gap-2.5 p-3 sm:mb-3 sm:gap-3 sm:p-4"}`}>
             <div className={`${compact ? "hidden sm:flex" : "flex"} items-center justify-between text-xs text-ink-muted`}>
               <span>
                 Steg {stepIndex + 1} av {tour.steps.length}
               </span>
-              <span>Visas som {personaName(dataset, persona)}</span>
+              <span className="flex items-center gap-1">
+                Visas som {personaName(dataset, persona)}
+                {/* På mobil är guidens rubrikrad dold, så stängknappen ligger här. */}
+                <button onClick={() => setGuideOpen(false)} aria-label="Stäng guiden" className="-my-1 -mr-1 rounded p-1 hover:bg-sand-200 sm:hidden">
+                  <X className="size-4" />
+                </button>
+              </span>
             </div>
             <div className={`${compact ? "hidden sm:block" : ""} h-1 overflow-hidden rounded-full bg-sand-200`}>
               <div className="h-full rounded-full bg-forest-700 transition-[width]" style={{ width: `${((stepIndex + 1) / tour.steps.length) * 100}%` }} />
@@ -119,7 +128,13 @@ export function DemoPanel() {
               {compact ? (
                 <span className="text-sm text-forest-800">Nu kan planen byggas.</span>
               ) : (
-                <span className="text-xs leading-relaxed text-ink-muted">{current.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setExpanded(true)}
+                  className={cn("text-left text-xs leading-relaxed text-ink-muted", !expanded && "line-clamp-2 sm:line-clamp-none")}
+                >
+                  {current.text}
+                </button>
               )}
             </div>
 
@@ -188,7 +203,7 @@ export function DemoPanel() {
           )}
         </section>
       )}
-      <div className="flex items-center overflow-hidden rounded-full border border-line bg-surface text-sm font-medium text-ink shadow-soft">
+      <div className={cn("items-center overflow-hidden rounded-full border border-line bg-surface text-sm font-medium text-ink shadow-soft", guideOpen ? "hidden sm:flex" : "flex")}>
         <button onClick={openGuide} className="flex items-center gap-2 px-4 py-2.5 hover:bg-sand-100" aria-expanded={guideOpen}>
           <Compass className="size-4" aria-hidden /> Guide
           {started && (

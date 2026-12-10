@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Container } from "@/components/layout/container";
 import { ProjectCard } from "@/components/project/project-card";
@@ -30,6 +30,8 @@ export function Discover() {
   const [region, setRegion] = useState("all");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [sort, setSort] = useState<Sort>("recommended");
+  /** På mobil ligger region, sortering och kategorier bakom en filterknapp, så att projekten syns direkt. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const company = persona.role === "company" ? companyById(dataset, persona.companyId) : undefined;
 
@@ -70,6 +72,8 @@ export function Discover() {
     return sorted;
   }, [dataset, today, query, category, region, status, sort, company]);
 
+  const activeFilters = (region !== "all" ? 1 : 0) + (category !== "all" ? 1 : 0) + (sort !== "recommended" ? 1 : 0);
+
   const reset = () => {
     setQuery("");
     setCategory("all");
@@ -80,17 +84,18 @@ export function Discover() {
   return (
     <div className={hydrated ? "" : "opacity-0"}>
       <section className="border-b border-line">
-        <Container className="flex flex-col gap-8 pt-14 pb-8">
+        <Container className="flex flex-col gap-6 pt-8 pb-8 sm:gap-8 sm:pt-14">
           <div className="flex flex-col gap-3">
             <span className="eyebrow">Upptäck projekt</span>
-            <h1 className="text-4xl tracking-tight">Hitta ett projekt att lämna avtryck i</h1>
-            <p className="max-w-2xl text-ink-muted">
+            <h1 className="text-3xl tracking-tight sm:text-4xl">Hitta ett projekt att lämna avtryck i</h1>
+            <p className="hidden max-w-2xl text-ink-muted sm:block">
               Alla projekt är granskade av Avtryck och har en tydlig budget, en ansvarig initiativtagare och mätbar samhällsnytta.
             </p>
           </div>
 
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-3 md:flex-row">
+              <div className="flex gap-2 md:contents">
               <label className="relative flex-1">
                 <span className="sr-only">Sök projekt</span>
                 <Search className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
@@ -101,7 +106,20 @@ export function Discover() {
                   className="h-11 w-full rounded-md border border-line-strong bg-surface pr-3 pl-10 text-sm placeholder:text-ink-subtle"
                 />
               </label>
-              <label className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((o) => !o)}
+                aria-expanded={filtersOpen}
+                className={cn(
+                  "flex h-11 shrink-0 items-center gap-2 rounded-md border px-3.5 text-sm md:hidden",
+                  filtersOpen ? "border-forest-800 bg-forest-800 text-white" : "border-line-strong bg-surface text-ink",
+                )}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden /> Filter
+                {activeFilters > 0 && <span className="tabular text-xs">({activeFilters})</span>}
+              </button>
+              </div>
+              <label className={cn("items-center gap-2 md:flex", filtersOpen ? "flex" : "hidden")}>
                 <span className="sr-only">Region</span>
                 <select
                   value={region}
@@ -116,7 +134,7 @@ export function Discover() {
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2">
+              <label className={cn("items-center gap-2 md:flex", filtersOpen ? "flex" : "hidden")}>
                 <span className="sr-only">Sortering</span>
                 <select
                   value={sort}
@@ -130,7 +148,7 @@ export function Discover() {
                 </select>
               </label>
             </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Kategori">
+            <div className={cn("flex-wrap gap-2 md:flex", filtersOpen ? "flex" : "hidden")} role="group" aria-label="Kategori">
               {[{ id: "all" as const, name: "Alla kategorier" }, ...dataset.categories].map((c) => (
                 <button
                   key={c.id}
@@ -147,7 +165,7 @@ export function Discover() {
             </div>
           </div>
 
-          <div className="-mb-8 flex gap-6 overflow-x-auto text-sm" role="tablist" aria-label="Projektstatus">
+          <div className="-mb-8 flex gap-5 overflow-x-auto text-sm sm:gap-6" role="tablist" aria-label="Projektstatus">
             {statusTabs.map((t) => (
               <button
                 key={t.id}

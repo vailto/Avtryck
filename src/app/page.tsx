@@ -15,6 +15,7 @@ import { categoryName, platformStats, projectById, projectSponsors, projectSumma
 import { useDemo, useDemoHydration } from "@/data/store";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
 import { formatSekCompact } from "@/domain/money";
+import { cn } from "@/lib/cn";
 import { formatMonth, formatNumber } from "@/lib/format";
 
 /** Genomfört projekt som visas som bevis på startsidan. */
@@ -81,12 +82,12 @@ export default function HomePage() {
         />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(14_61_41/0.96)_0%,rgb(14_61_41/0.82)_38%,rgb(14_61_41/0.25)_75%,rgb(14_61_41/0.1)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-forest-900/90 to-transparent" />
-        <Container className="flex flex-col gap-14 pt-16 pb-10 md:pt-24">
+        <Container className="flex flex-col gap-14 pt-12 pb-10 md:pt-24">
           <div className="grid items-end gap-10 md:grid-cols-[1.15fr_0.85fr]">
             <div className="flex flex-col gap-7">
               <span className="text-xs font-semibold tracking-[0.08em] text-forest-300 uppercase">Marknadsplatsen för lokala samhällsprojekt</span>
-              <h1 className="text-5xl leading-[1.02] text-balance md:text-[4.25rem]">{brand.tagline}</h1>
-              <p className="max-w-xl text-lg leading-relaxed text-white/85 md:text-xl">
+              <h1 className="text-[2.75rem] leading-[1.02] text-balance sm:text-5xl md:text-[4.25rem]">{brand.tagline}</h1>
+              <p className="max-w-xl leading-relaxed text-white/85 sm:text-lg md:text-xl">
                 Föreningar får sina projekt finansierade. Företag får något konkret att vara stolta över, med dokumenterad nytta och färdigt material att visa
                 upp.
               </p>
@@ -117,7 +118,7 @@ export default function HomePage() {
               </div>
             </Link>
           </div>
-          <ul className="grid gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
+          <ul className="hidden gap-6 border-t border-white/15 pt-8 sm:grid sm:grid-cols-3">
             {[
               { icon: <Leaf aria-hidden />, title: "Stärker lokalsamhällen", text: "Konkreta projekt med mätbar nytta" },
               { icon: <Users aria-hidden />, title: "Enkelt för föreningar", text: "Finansiering, stöd och synlighet" },
@@ -143,11 +144,11 @@ export default function HomePage() {
       >
         <div className="grid gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-2">
           {[problems.initiator, problems.company].map((side) => (
-            <div key={side.title} className="flex flex-col gap-5 bg-surface p-8 md:p-10">
+            <div key={side.title} className="flex flex-col gap-4 bg-surface p-6 sm:gap-5 sm:p-8 md:p-10">
               <h3 className="font-display font-bold text-2xl">{side.title}</h3>
               <ul className="flex flex-col gap-4">
-                {side.points.map((p) => (
-                  <li key={p} className="flex gap-3 leading-relaxed text-ink-muted">
+                {side.points.map((p, i) => (
+                  <li key={p} className={cn("gap-3 leading-relaxed text-ink-muted", i < 2 ? "flex" : "hidden sm:flex")}>
                     <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-subtle" aria-hidden />
                     {p}
                   </li>
@@ -160,12 +161,14 @@ export default function HomePage() {
 
       {/* 3. Så fungerar det */}
       <Section id="sa-fungerar-det" tone="sand" eyebrow="Så fungerar det" title="En ansökan blir finansiering, genomförande och ett avtryck som syns.">
-        <ol className="grid gap-10 md:grid-cols-4 md:gap-8">
+        <ol className="grid gap-6 sm:gap-10 md:grid-cols-4 md:gap-8">
           {steps.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-3">
-              <span className="display-number text-5xl font-medium text-forest-700">{i + 1}</span>
-              <h3 className="text-lg font-semibold">{s.title}</h3>
-              <p className="leading-relaxed text-ink-muted">{s.body}</p>
+            <li key={s.title} className="flex items-baseline gap-4 sm:flex-col sm:items-start sm:gap-3">
+              <span className="display-number w-6 shrink-0 text-3xl font-medium text-forest-700 sm:w-auto sm:text-5xl">{i + 1}</span>
+              <span className="flex flex-col gap-3">
+                <h3 className="text-lg font-semibold">{s.title}</h3>
+                <p className="hidden leading-relaxed text-ink-muted sm:block">{s.body}</p>
+              </span>
             </li>
           ))}
         </ol>
@@ -221,7 +224,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex flex-col gap-10">
-            <Quote name={showcaseSummary.organization?.contactName ?? "Föreningen"} role={showcaseSummary.organization?.name ?? ""}>
+            <Quote className="hidden sm:flex" name={showcaseSummary.organization?.contactName ?? "Föreningen"} role={showcaseSummary.organization?.name ?? ""}>
               Vi hade drivit frågan i flera år. Genom Avtryck fick vi med oss företagen på några månader, och kunde lägga tiden på bygget i stället för på att
               jaga sponsorer.
             </Quote>
@@ -256,13 +259,14 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        {/* På mobil en rad att svepa i, i stället för tre stora bilder under varandra. */}
+        <div className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 md:grid-cols-3">
           {[
             { src: "/images/material/plakett.webp", alt: "Plakett vid en färdig fotbollsplan med partnernas namn", label: "Plakett på plats" },
             { src: "/images/material/diplom.webp", alt: "Projektdiplom i ram och på en laptop", label: "Diplom till partnerna" },
             { src: "/images/material/some.webp", alt: "LinkedIn-inlägg, affisch och tackkort för ett projekt", label: "Färdigt för sociala medier" },
           ].map((m) => (
-            <Link key={m.src} href="/for-foretag" className="group flex flex-col gap-3">
+            <Link key={m.src} href="/for-foretag" className="group flex w-[72%] shrink-0 snap-start flex-col gap-3 sm:w-auto">
               <span className="overflow-hidden rounded-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -296,8 +300,8 @@ export default function HomePage() {
         intro="Alla projekt är granskade av Avtryck och har en tydlig budget, en ansvarig förening och mätbar nytta."
       >
         <div className="grid gap-6 md:grid-cols-3">
-          {open.map((s) => (
-            <ProjectCard key={s.project.id} summary={s} categoryLabel={categoryName(dataset, s.project.categoryId)} />
+          {open.map((s, i) => (
+            <ProjectCard key={s.project.id} className={i > 1 ? "hidden md:flex" : undefined} summary={s} categoryLabel={categoryName(dataset, s.project.categoryId)} />
           ))}
         </div>
         <ButtonLink href="/projekt" variant="secondary" className="self-start">

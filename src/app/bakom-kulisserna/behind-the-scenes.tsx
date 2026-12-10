@@ -8,6 +8,7 @@ import { exampleInitiative as ex } from "@/data/journey";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { MobileMore } from "@/components/ui/mobile-more";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
@@ -152,6 +153,7 @@ export function BehindTheScenes() {
               Vi tror att det är lättare att röra på sig när det också är ett sätt att umgås. För en del är veckans träning ett tillfälle att träffa kompisarna.
               För andra börjar det med att någon frågar om man ska gå ut en stund. Båda delarna behöver få plats där barn och unga bor.
             </p>
+            <MobileMore label="Läs mer">
             <p>
               Svensk forskning visar att barn som rör sig mer också uppger att de mår bättre. När unga själva berättar vad de uppskattar med idrotten återkommer
               vänskapen och känslan av att höra till.
@@ -169,6 +171,7 @@ export function BehindTheScenes() {
                 </li>
               ))}
             </ul>
+            </MobileMore>
           </div>
         </Container>
       </section>
@@ -199,15 +202,15 @@ export function BehindTheScenes() {
         </Container>
       </section>
 
-      <Container className="flex flex-col gap-20 py-16">
+      <Container className="flex flex-col gap-14 py-12 sm:gap-20 sm:py-16">
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Som affär" title="Därför är det här en bra plattform att bygga" />
           <div className="grid gap-4 md:grid-cols-3">
             {why.map((w, i) => (
-              <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-6">
+              <article key={w.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4 sm:p-6">
                 <span className="text-xs text-ink-subtle tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="font-semibold">{w.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">{w.body}</p>
+                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{w.body}</p>
               </article>
             ))}
           </div>
@@ -360,11 +363,11 @@ export function BehindTheScenes() {
           <SectionHeading eyebrow="Förtroende" title="Därför vågar företag och föreningar använda Avtryck" />
           <div className="grid gap-4 md:grid-cols-3">
             {trust.map((t) => (
-              <article key={t.title} className="flex gap-4 rounded-lg border border-line bg-surface p-6">
+              <article key={t.title} className="flex gap-4 rounded-lg border border-line bg-surface p-4 sm:p-6">
                 <t.icon className="mt-0.5 size-5 shrink-0 text-forest-700" aria-hidden />
                 <div className="flex flex-col gap-1.5">
                   <h3 className="font-semibold">{t.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink-muted">{t.body}</p>
+                  <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{t.body}</p>
                 </div>
               </article>
             ))}
@@ -380,7 +383,7 @@ export function BehindTheScenes() {
               <li key={step.title} className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4">
                 <span className="text-xs text-ink-subtle tabular-nums">Steg {i + 1}</span>
                 <h3 className="font-semibold">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-ink-muted">{step.body}</p>
+                <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{step.body}</p>
               </li>
             ))}
           </ol>

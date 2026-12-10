@@ -37,12 +37,13 @@ export function Section({
   const dark = tone === "dark";
   return (
     <section id={id} className={cn("scroll-mt-20", toneClass[tone])}>
-      <Container className={cn("flex flex-col gap-12 py-20 md:py-24", className)}>
+      <Container className={cn("flex flex-col gap-8 py-14 md:gap-12 md:py-24", className)}>
         {(eyebrow || title || intro) && (
           <div className="flex max-w-3xl flex-col gap-4">
             {eyebrow && <span className={cn("eyebrow", dark && "text-white/60!")}>{eyebrow}</span>}
             {title && <h2 className="text-3xl leading-tight text-balance md:text-[2.5rem]">{title}</h2>}
-            {intro && <p className={cn("text-lg leading-relaxed", dark ? "text-white/75" : "text-ink-muted")}>{intro}</p>}
+            {/* Mobilen ger överblick: ingressen visas från surfplattebredd. */}
+            {intro && <p className={cn("hidden text-lg leading-relaxed sm:block", dark ? "text-white/75" : "text-ink-muted")}>{intro}</p>}
           </div>
         )}
         {children}
@@ -89,11 +90,11 @@ export function ValueColumn({
   dark?: boolean;
 }) {
   return (
-    <article className={cn("flex flex-col gap-6 rounded-xl p-8 md:p-10", dark ? "bg-forest-800 text-white" : "border border-line bg-surface")}>
+    <article className={cn("flex flex-col gap-6 rounded-xl p-6 sm:p-8 md:p-10", dark ? "bg-forest-800 text-white" : "border border-line bg-surface")}>
       <span className={cn("eyebrow", dark && "text-white/60!")}>{eyebrow}</span>
       <div className="flex flex-col gap-3">
         <h3 className="font-display font-bold text-2xl leading-tight md:text-3xl">{title}</h3>
-        <p className={cn("leading-relaxed", dark ? "text-white/75" : "text-ink-muted")}>{lead}</p>
+        <p className={cn("hidden leading-relaxed sm:block", dark ? "text-white/75" : "text-ink-muted")}>{lead}</p>
       </div>
       <ul className="flex flex-col gap-3">
         {points.map((p) => (
@@ -112,7 +113,7 @@ export function ValueColumn({
 export function CtaBand({ title, body, children }: { title: string; body: string; children: ReactNode }) {
   return (
     <section className="-mb-24 border-b border-white/10 bg-forest-900 text-white">
-      <Container className="flex flex-col items-start gap-6 py-20 md:flex-row md:items-end md:justify-between">
+      <Container className="flex flex-col items-start gap-6 py-14 md:flex-row md:py-20 md:items-end md:justify-between">
         <div className="flex max-w-2xl flex-col gap-4">
           <h2 className="text-3xl leading-tight text-balance md:text-[2.5rem]">{title}</h2>
           <p className="text-lg leading-relaxed text-white/75">{body}</p>

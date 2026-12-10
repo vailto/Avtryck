@@ -24,9 +24,9 @@ export function AvoidedWork() {
         </div>
         <ul className="divide-y divide-line">
           {avoided.map((a) => (
-            <li key={a.title} className="grid gap-3 px-6 py-4 text-sm md:grid-cols-[180px_1fr_1fr] md:gap-6">
+            <li key={a.title} className="grid gap-1.5 px-5 py-4 text-sm md:grid-cols-[180px_1fr_1fr] md:gap-6 md:px-6">
               <span className="font-semibold">{a.title}</span>
-              <span className="flex gap-2.5 text-ink-muted">
+              <span className="hidden gap-2.5 text-ink-muted md:flex">
                 <X className="mt-0.5 size-4 shrink-0 text-ink-subtle" aria-hidden />
                 <span>
                   <span className="sr-only">På egen hand: </span>
@@ -121,7 +121,7 @@ export function FeeCalculator() {
             <dd className="tabular text-white/70">{formatSek(kr(own))}</dd>
           </div>
         </dl>
-        <div className="grid grid-cols-2 gap-6 border-t border-white/15 pt-6">
+        <div className="grid gap-6 border-t border-white/15 pt-6 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <span className="display-number text-4xl">
               {r.differenceOre >= 0 ? "+" : "−"}
@@ -175,12 +175,12 @@ export function Givebacks() {
           {givebacks.map((g) => (
             <li key={g.title} className="flex flex-col gap-1.5 border-t-2 border-forest-700 pt-4">
               <span className="font-semibold">{g.title}</span>
-              <span className="text-sm leading-relaxed text-ink-muted">{g.body}</span>
+              <span className="hidden text-sm leading-relaxed text-ink-muted sm:block">{g.body}</span>
             </li>
           ))}
         </ul>
       </div>
-      <figure className={cn("flex flex-col justify-between gap-6 rounded-lg bg-sand-100 p-8")}>
+      <figure className={cn("flex flex-col justify-between gap-6 rounded-lg bg-sand-100 p-6 sm:p-8")}>
         <blockquote className="font-display font-semibold text-2xl leading-snug text-balance">
           ”Vi är föräldrar, inte projektledare. Avtryck gjorde budgeten och rapporteringen begriplig, så vi kunde lägga tiden på bygget.”
         </blockquote>

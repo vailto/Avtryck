@@ -54,17 +54,17 @@ export function PersonaLabel() {
   const Icon = personaIcon[persona.role];
   const links = accountLinks(persona);
   const label = (
-    <span title="Rollen byts av guiden" className="flex items-center gap-2">
-      <span className="grid size-7 place-items-center rounded-full bg-forest-800 text-white">
+    <span title="Rollen byts av guiden" className="flex min-w-0 items-center gap-2">
+      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-forest-800 text-white">
         <Icon className="size-3.5" aria-hidden />
       </span>
-      <span className="font-medium text-ink">{personaName(dataset, persona)}</span>
+      <span className="max-w-[7.5rem] truncate font-medium text-ink sm:max-w-none">{personaName(dataset, persona)}</span>
     </span>
   );
   if (links.length === 0) return <span className="flex items-center rounded-full border border-line py-1 pr-3 pl-1 text-sm">{label}</span>;
   return (
-    <details className="group relative text-sm">
-      <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line py-1 pr-2.5 pl-1 hover:bg-sand-100 [&::-webkit-details-marker]:hidden">
+    <details className="group relative min-w-0 text-sm">
+      <summary className="flex min-w-0 cursor-pointer list-none items-center gap-1.5 rounded-full border border-line py-1 pr-2.5 pl-1 hover:bg-sand-100 [&::-webkit-details-marker]:hidden">
         {label}
         <ChevronDown className="size-4 text-ink-muted transition-transform group-open:rotate-180" aria-hidden />
       </summary>
