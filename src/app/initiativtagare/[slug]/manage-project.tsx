@@ -1,5 +1,6 @@
 "use client";
 
+import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { ArrowUpRight, Check, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -110,7 +111,7 @@ function Manage({ slug }: { slug: string }) {
             <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-line pt-4 text-sm">
               <dt className="text-ink-muted">Utfäst av sponsorer</dt>
               <dd className="tabular text-right">{formatSek(ledger.committedOre)}</dd>
-              <dt className="text-ink-muted">Avtrycks avgift, 8 %</dt>
+              <dt className="text-ink-muted">{FEE_BUDGET_LABEL}</dt>
               <dd className="tabular text-right">{formatSek(funding.feeOre)}</dd>
               <dt className="font-medium">Netto till projektet</dt>
               <dd className="tabular text-right font-medium">{formatSek(funding.netOre)}</dd>

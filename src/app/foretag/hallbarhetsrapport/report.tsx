@@ -177,7 +177,7 @@ function Content() {
           </p>
           <h3 className="mt-2 font-semibold">Så räknas siffrorna</h3>
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-ink-muted">
-            <li>Belopp är det ni har åtagit er, inklusive Avtrycks avgift på 5 procent.</li>
+            <li>Belopp är det ni har åtagit er, inklusive Avtrycks avgift på 8 procent.</li>
             <li>Resultaten gäller hela projektet. De fördelas inte mellan partnerna; er andel avser finansieringen.</li>
             <li>Föreningen rapporterar resultaten efter invigningen, och Avtryck följer upp samma mått tre år senare.</li>
           </ul>

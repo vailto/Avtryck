@@ -1,5 +1,6 @@
 "use client";
 
+import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { ArrowRight, Check, FileText, Heart, Mail, MessageCircle, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,8 +48,8 @@ export function ForOrganizations() {
             <Button size="lg" onClick={apply}>
               Sök finansiering i dag <ArrowRight />
             </Button>
-            <a href="#kalkylator" className="inline-flex h-12 items-center rounded-md border border-line-strong px-5 font-medium hover:bg-sand-100">
-              Räkna på avgiften
+            <a href="#ide" className="inline-flex h-12 items-center rounded-md border border-line-strong px-5 font-medium hover:bg-sand-100">
+              Se ett exempel
             </a>
           </div>
         </Container>
@@ -56,7 +57,6 @@ export function ForOrganizations() {
 
       <Container className="flex flex-col gap-20 py-16">
         <AvoidedWork />
-        <FeeCalculator />
 
         <section className="flex flex-col gap-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -152,7 +152,7 @@ export function ForOrganizations() {
                   <dd className="tabular font-semibold">{formatSek(budget.netOre)}</dd>
                 </div>
                 <div className="flex justify-between text-ink-muted">
-                  <dt>Avtrycks avgift, 8 %</dt>
+                  <dt>{FEE_BUDGET_LABEL}</dt>
                   <dd className="tabular">{formatSek(budget.feeOre)}</dd>
                 </div>
                 <div className="flex justify-between">
@@ -239,6 +239,7 @@ export function ForOrganizations() {
 
         <ReuseFlow />
         <Givebacks />
+        <FeeCalculator />
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
           <h2 className="text-2xl tracking-tight">Steg 3 och 4 finns redan</h2>
@@ -290,8 +291,8 @@ function ProjectBrief() {
         <div className="flex flex-col gap-0.5 py-2.5">
           <dt className="text-xs text-ink-muted">Vad det kostar</dt>
           <dd className="leading-relaxed">
-            <span className="tabular font-medium">{formatSek(budget.netOre)}</span> enligt {chosen.length} offerter och föreningens egna poster. Med Avtrycks
-            avgift samlas <span className="tabular">{formatSek(budget.grossOre)}</span> in.
+            <span className="tabular font-medium">{formatSek(budget.netOre)}</span> enligt {chosen.length} offerter och föreningens egna poster. Med Avtrycks del
+            samlas <span className="tabular">{formatSek(budget.grossOre)}</span> in.
           </dd>
         </div>
         <div className="flex flex-col gap-0.5 py-2.5 last:pb-0">

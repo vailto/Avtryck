@@ -8,7 +8,7 @@ type Deal = NonNullable<ReturnType<typeof nordvikDeal>>;
 
 /**
  * Presentationens starkaste ögonblick: Nordviks bidrag tar projektet över grundnivån.
- * Visar före och efter, vilken gräns som passerades och Avtrycks beräknade avgift. Alla siffror kommer från `nordvikDeal`.
+ * Visar före och efter, och vilken gräns som passerades. Alla siffror kommer från `nordvikDeal`.
  */
 export function NordvikDealCard({ deal }: { deal: Deal }) {
   const scale = Math.max(deal.afterOre, deal.goal.grossOre);
@@ -34,10 +34,6 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
             <span className="text-xs text-ink-muted">Efter Nordvik, {deal.tierName}</span>
             <span className="tabular text-3xl font-bold tracking-tight text-forest-800">{formatSek(deal.afterOre)}</span>
           </div>
-          <div className="flex flex-col border-l border-line pl-8">
-            <span className="text-xs text-ink-muted">Avtrycks avgift, 8 %, om insamlingen stängde nu</span>
-            <span className="tabular text-3xl font-bold tracking-tight">{formatSek(deal.feeIfClosedOre)}</span>
-          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -59,7 +55,7 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
           </div>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2">
           {crossedGoal && (
             <p className="flex items-start gap-2 rounded-lg bg-forest-50 p-4 text-sm leading-relaxed">
               <Check className="mt-0.5 size-4 shrink-0 text-forest-800" aria-hidden />
@@ -78,23 +74,8 @@ export function NordvikDealCard({ deal }: { deal: Deal }) {
               </span>
             </p>
           )}
-          <div className="flex flex-col gap-2 rounded-lg border border-line p-4 text-sm leading-relaxed">
-            <dl className="flex flex-col gap-1">
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">Beräknad avgift</dt>
-                <dd className="tabular font-semibold">{formatSek(deal.feeIfClosedOre)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-ink-muted">Fått in hittills</dt>
-                <dd className="tabular font-semibold">{formatSek(deal.feeCollectedOre)}</dd>
-              </div>
-            </dl>
-            <span className="text-xs text-ink-muted">
-              Avgiften tas ut först när insamlingen stänger och företagen betalar. Till dess är den en beräkning, inte en intäkt. Belopp och företag är
-              fiktiva.
-            </span>
-          </div>
         </div>
+        <p className="text-xs text-ink-muted">Belopp och företag är fiktiva.</p>
       </div>
     </section>
   );
