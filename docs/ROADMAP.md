@@ -125,7 +125,7 @@ Föreslaget av Astra och Martin 10 december. Bara dokumenterat för senare prior
 - Ekonomi väljer ett bokslutsdatum och ser vad som var fakturerat, betalt och levererat just då. En nedladdad, daterad sammanställning ska gå att stämma av även om fler leveranser tillkommer senare.
 - Sponsorns kostnad och initiativtagarens avräkning hålls isär: företagets avgift läggs ovanpå sponsorbeloppet och initiativtagarens avgift dras från det (se avgiftsmodellen nedan). Avgifterna tas ut först när grundfinansieringen är säkrad och projektstarten bekräftad.
 
-**4. Föreslagen avgiftsmodell (förslag att validera, fråga 8 i horisont 2)**
+**3. Föreslagen avgiftsmodell (förslag att validera, fråga 8 i horisont 2)**
 
 Dagens projektavgift på 8 % ersätts av 3 % för initiativtagaren och 3 eller 5 % för företaget. Båda avgifterna beräknas på sponsorbeloppet. Demon och `FINANCIAL_RULES.md` ändras inte förrän modellen är validerad.
 
@@ -156,7 +156,7 @@ Beloppen är före eventuell moms. 6–8 % är Avtrycks sammanlagda intäkt frå
 - **Avdrag.** På 5 %-nivån köper företaget mer kommunikation och exponering. Båda nivåerna ger ekonomiavdelningen underlag för att bedöma avdragsrätten. Avtryck utlovar ingen viss avdragsprocent.
 - Exakt betal- och fakturalösning är en separat fråga som kan utredas senare.
 
-**5. Så kan det visas i demon**
+**4. Så kan det visas i demon**
 
 Nordvik förhandsvisar ett exempel på sin rapport redan när företaget väljer att sponsra. Efter projektet finns två tydliga val: ”Visa sponsorrapport” och ”Ladda ner underlag till ekonomi”. Rapport och ekonomibilaga ingår på både 3- och 5-procentsnivån. På den högre nivån får företaget dessutom hjälp med innehåll, publicering och exponering.
 
