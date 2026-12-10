@@ -28,8 +28,8 @@ export function WelcomeDialog() {
   return (
     <Dialog open={!welcomed} onClose={() => setWelcomed(true)} title="Välkommen till Avtryck" className="max-w-xl">
       <p className="-mt-2 text-lg leading-relaxed">
-        Följ Kvarnbackens IF och de boende i Backa när grusplanen mellan husen blir en konstgräsplan för spontanfotboll. Du får se hur föreningen får
-        hjälp, varför ett företag vill betala och vad som förändrades för barnen som bor där.
+        Först vad Avtryck är och varför det behövs. Sedan följer du Kvarnbackens IF och de boende i Backa när grusplanen mellan husen blir en
+        konstgräsplan, och ser hur föreningen får hjälp, varför ett företag vill betala och vad som förändrades för barnen.
       </p>
       {chain && (
         <button
@@ -37,7 +37,7 @@ export function WelcomeDialog() {
           className="group flex w-full items-center justify-center gap-3 rounded-lg bg-forest-800 px-5 py-4 text-base font-semibold text-white transition-colors hover:bg-forest-900"
         >
           <Route className="size-5 shrink-0" aria-hidden />
-          Följ projektet
+          Starta guiden
           <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </button>
       )}

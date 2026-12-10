@@ -25,8 +25,11 @@ export function Section({
   intro,
   children,
   className,
+  tour,
 }: {
   id?: string;
+  /** Namn som guiden kan peka ut (`data-tour`). */
+  tour?: string;
   tone?: Tone;
   eyebrow?: string;
   title?: ReactNode;
@@ -36,7 +39,7 @@ export function Section({
 }) {
   const dark = tone === "dark";
   return (
-    <section id={id} className={cn("scroll-mt-20", toneClass[tone])}>
+    <section id={id} data-tour={tour} className={cn("scroll-mt-20", toneClass[tone])}>
       <Container className={cn("flex flex-col gap-8 py-14 md:gap-12 md:py-24", className)}>
         {(eyebrow || title || intro) && (
           <div className="flex max-w-3xl flex-col gap-4">

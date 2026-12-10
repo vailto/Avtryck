@@ -73,7 +73,7 @@ export default function HomePage() {
   return (
     <div className={hydrated ? "" : "opacity-0"}>
       {/* 1. Löftet */}
-      <section className="relative isolate overflow-hidden bg-forest-900 text-white">
+      <section data-tour="lofte" className="relative isolate overflow-hidden bg-forest-900 text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/foto/startsida.webp"
@@ -138,6 +138,7 @@ export default function HomePage() {
 
       {/* 2. Problemet */}
       <Section
+        tour="varfor"
         eyebrow="Varför Avtryck finns"
         title="Goda idéer finns. Finansieringen är den svåra delen."
         intro="Båda sidor vill samma sak, men varje sponsringssamarbete byggs från grunden. Det kostar tid för föreningen och ger för lite tillbaka till företaget."

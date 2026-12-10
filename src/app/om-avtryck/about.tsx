@@ -90,7 +90,7 @@ export function About() {
           <span className="eyebrow">För investerare och partners</span>
           <h2 className="text-2xl tracking-tight">Affären bakom Avtryck</h2>
           <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
-            Hur Avtryck tjänar pengar, vad avgiften täcker, hur varje projekt sprider plattformen och vägen framåt.
+            Intäktsmodell, enhetsekonomi, skalbarhet, antaganden att validera och vägen framåt.
           </p>
           <ButtonLink href="/bakom-kulisserna" variant="secondary">
             Bakom kulisserna <ArrowRight />
