@@ -399,6 +399,8 @@ export interface SponsorReport {
   /** Per faktura: marknadsvärdet av motprestationerna som hör till den, mot fakturans belopp. */
   coverage: { invoiceId: "faktura-1" | "faktura-2"; amountOre: Ore; valueOre: Ore; summary: ValuationSummary }[];
   valueByGroup: { id: string; label: string; valueOre: Ore }[];
+  /** Premiumpaketet: listpris för tjänsterna var för sig, paketrabatt och paketpris. */
+  premium: { listOre: Ore; discountOre: Ore; priceOre: Ore; discountShare: number };
   /** Fakturorna med moms, och kostnaden per föreslaget konto. */
   invoicesWithVat: { id: "faktura-1" | "faktura-2"; netOre: Ore; vatOre: Ore; grossOre: Ore }[];
   vatTotalOre: Ore;
@@ -449,6 +451,11 @@ export function sponsorReport(d: Dataset): SponsorReport | null {
       label: g.label,
       valueOre: counterperformances.filter((c) => (g.items as readonly string[]).includes(c.id)).reduce((sum, c) => sum + c.marketValueOre, 0),
     })),
+    premium: (() => {
+      const listOre = counterperformances.filter((c) => c.invoice === "faktura-2").reduce((sum, c) => sum + c.marketValueOre, 0);
+      const discountOre = listOre - agreement.premiumOre;
+      return { listOre, discountOre, priceOre: agreement.premiumOre, discountShare: listOre > 0 ? discountOre / listOre : 0 };
+    })(),
     invoicesWithVat,
     vatTotalOre: invoicesWithVat.reduce((sum, i) => sum + i.vatOre, 0),
     grossTotalOre: invoicesWithVat.reduce((sum, i) => sum + i.grossOre, 0),

@@ -28,6 +28,11 @@ describe("exempelrapporten", () => {
     r!.coverage.forEach((c) => expect(c.valueOre).toBeGreaterThanOrEqual(c.amountOre));
   });
 
+  it("premiumpaketet visar listpris, rabatt och paketpris som går ihop", () => {
+    expect(r!.premium.priceOre).toBe(kr(5_000));
+    expect(r!.premium.listOre - r!.premium.discountOre).toBe(r!.premium.priceOre);
+  });
+
   it("varje bilaga som en motprestation pekar på finns", () => {
     const ids = new Set(attachments.map((a) => a.id));
     counterperformances.forEach((c) => c.attachments.forEach((a) => expect(ids.has(a)).toBe(true)));

@@ -60,7 +60,7 @@ export function BookkeepingPage({ r }: { r: SponsorReport }) {
         </Table>
         <p className="text-[11px] text-ink-muted">
           Om sponsringen ska faktureras med moms beror på vem som säljer motprestationerna och säljarens momsstatus. I exemplet utfärdar Avtryck båda fakturorna med 25 %
-          moms. Se sidan 10.
+          moms. För ett företag utan avdragsrätt för moms, till exempel ett bostadsbolag, blir momsen en del av kostnaden. Se sidan 10.
         </p>
       </div>
 
@@ -282,11 +282,11 @@ export function TaxPage({ r }: { r: SponsorReport }) {
         <div className="flex flex-col gap-2 rounded-md border border-line p-3">
           <h3 className="font-semibold">Moms</h3>
           <p className="text-[11.5px] text-ink-muted">
-            Redovisas för sig och påverkar varken avdraget eller periodiseringen. Ingående moms dras av när fakturan bokförs, om kostnaden hör till momspliktig
-            verksamhet. Ett företag med momsfri verksamhet, som bostadsuthyrning, kan inte dra av momsen.
+            För ett momspliktigt företag redovisas momsen för sig och påverkar varken avdraget eller periodiseringen. Ingående moms dras av när fakturan
+            bokförs. Ett företag utan avdragsrätt, som ett bostadsbolag med momsfri uthyrning, kan inte dra av momsen. Då blir momsen en kostnad.
           </p>
           <p className="text-[11.5px]">
-            Ingående moms i exemplet: {formatSek(r.vatTotalOre)}. En allmännyttig ideell förening som själv fakturerar kan vara undantagen från moms.
+            I exemplet {formatSek(r.vatTotalOre)}. Utan avdragsrätt blir kostnaden {formatSek(r.grossTotalOre)} i stället för {formatSek(r.companyCostOre)}.
           </p>
         </div>
       </div>

@@ -74,10 +74,10 @@ export function ExampleReport() {
 
         <section className="print:hidden">
           <Container className="grid gap-12 py-16 lg:grid-cols-2">
-            <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4">
               <span className="eyebrow text-forest-700">Varför det spelar roll</span>
               <h2 className="text-2xl tracking-tight">Traditionell sponsring jämfört med Avtryck</h2>
-              <div className="overflow-hidden rounded-lg border border-line bg-surface text-sm">
+              <div className="overflow-x-auto rounded-lg border border-line bg-surface text-sm">
                 <table className="w-full text-left">
                   <thead className="bg-sand-50 text-xs text-ink-muted">
                     <tr>
@@ -98,7 +98,7 @@ export function ExampleReport() {
                 </table>
               </div>
             </div>
-            <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4">
               <span className="eyebrow text-forest-700">Bakom rapporten</span>
               <h2 className="text-2xl tracking-tight">Ingen sätter ihop den för hand</h2>
               <p className="text-ink-muted">
