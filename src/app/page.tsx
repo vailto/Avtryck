@@ -2,6 +2,7 @@
 
 import { ArrowRight, ChartColumnIncreasing, HeartHandshake, Leaf, Lightbulb, Users } from "lucide-react";
 import Link from "next/link";
+import { useFlow } from "@/components/flow/flow-bar";
 import { Container } from "@/components/layout/container";
 import { BigStat, CtaBand, Quote, Section, ValueColumn } from "@/components/marketing/blocks";
 import { FundingBar } from "@/components/project/funding-bar";
@@ -35,6 +36,7 @@ export default function HomePage() {
   const dataset = useDemo((s) => s.dataset);
   const today = useDemo((s) => s.today);
   const stats = platformStats(dataset, today);
+  const { start: startFlow } = useFlow();
 
   const main = projectById(dataset, MAIN_PROJECT_ID)!;
   const mainSummary = projectSummary(dataset, main, today);
@@ -85,6 +87,14 @@ export default function HomePage() {
                   <Lightbulb /> Jag vill starta ett projekt
                 </ButtonLink>
               </div>
+              <button
+                type="button"
+                onClick={() => startFlow()}
+                className="group flex items-center gap-2 self-start text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white sm:text-base"
+              >
+                Följ grusplanen i Backa, från idé till rapporter
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </button>
             </div>
             <Link
               href={`/projekt/${main.slug}`}

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/newsreader";
 import "./globals.css";
+import { features } from "@/config/features";
 import { DemoPanel } from "@/components/demo/demo-panel";
+import { FlowBar } from "@/components/flow/flow-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -18,7 +20,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
-        <DemoPanel />
+        <FlowBar />
+        {features.guide && <DemoPanel />}
       </body>
     </html>
   );

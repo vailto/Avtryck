@@ -8,6 +8,7 @@ import { offerLead } from "@/data/offer";
 import { backaStory, lanes, pillars } from "@/data/pitch";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { cn } from "@/lib/cn";
+import { features } from "@/config/features";
 
 const pillarIcons = [ShieldCheck, Scale, BadgeCheck];
 
@@ -19,7 +20,7 @@ const pillarIcons = [ShieldCheck, Scale, BadgeCheck];
 export function Presentation() {
   const hydrated = useDemoHydration();
   const { guideOpen, tourId, tourStep } = useDemo();
-  const whyOnly = hydrated && guideOpen && tourId === "pitch" && tourStep === 0;
+  const whyOnly = features.guide && hydrated && guideOpen && tourId === "pitch" && tourStep === 0;
   return (
     <div>
       <Slide

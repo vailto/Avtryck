@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "./container";
 
@@ -13,9 +12,6 @@ export function SiteFooter() {
           </p>
         </div>
         <div className="flex max-w-sm flex-col gap-3">
-          <Link href="/bakom-kulisserna" className="text-sm text-white/80 underline-offset-4 hover:text-white hover:underline">
-            För investerare och partners: Bakom kulisserna
-          </Link>
           <p className="text-xs leading-relaxed text-white/50">
             Detta är en demo. Alla projekt, föreningar, företag, belopp och resultat är fiktiva och inga riktiga betalningar görs.
           </p>

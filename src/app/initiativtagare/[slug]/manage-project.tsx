@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { BeforeAfter } from "@/components/project/before-after";
 import { RequirePersona } from "@/components/demo/require-persona";
+import { StageControl } from "@/components/flow/stage-control";
+import { MAIN_ORGANIZATION_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { Container } from "@/components/layout/container";
 import { FundingBar } from "@/components/project/funding-bar";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +31,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 
 export function ManageProject({ slug }: { slug: string }) {
   return (
-    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: "o-kvarnbacken" }} title="Projektportalen är till för föreningar">
+    <RequirePersona role="initiator" fallback={{ role: "initiator", organizationId: MAIN_ORGANIZATION_ID }} title="Projektportalen är till för föreningar">
       <Manage slug={slug} />
     </RequirePersona>
   );
@@ -63,6 +65,7 @@ function Manage({ slug }: { slug: string }) {
           <Link href="/initiativtagare" className="text-sm text-ink-muted hover:text-ink">
             {organization?.name} · Projektportal
           </Link>
+          {project.id === MAIN_PROJECT_ID && <StageControl />}
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap gap-2">

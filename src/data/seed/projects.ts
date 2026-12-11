@@ -1,6 +1,6 @@
 import type { CategoryId, Location, ProjectImage } from "@/domain/types";
 import { exampleBudgetLines } from "../journey";
-import { MAIN_PROJECT_ID } from "./catalog";
+import { MAIN_PROJECT_ID, MAIN_PROJECT_SLUG } from "./catalog";
 
 /**
  * Projektdefinitioner för demon. Belopp, sponsorer, transaktioner och händelser
@@ -67,7 +67,7 @@ const loc = (municipality: string, area: string, region: string, lat: number, ln
 export const projectDefs: ProjectDef[] = [
   {
     id: MAIN_PROJECT_ID,
-    slug: "spontanidrott-for-alla-goteborg",
+    slug: MAIN_PROJECT_SLUG,
     name: "Konstgräsplan i Backa",
     shortDescription: "Grusplanen i bostadsområdet blir en konstgräsplan där barn och unga kan spela spontant, utan bokning.",
     description:
