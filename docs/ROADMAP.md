@@ -45,14 +45,14 @@ Svaren här styr hur erbjudandet, paketen och priserna utformas. Inget i horison
 
 Övriga frågor att validera:
 
-1. **Partnernivåer och vad de innehåller.** Vad ett företag köper, när det levereras och hur länge det gäller. Vad sponsorn får medan projektet väntar på bygglov eller byggstart.
+1. **Partnernivåer och vad de innehåller.** Vad ett företag köper, när det levereras och hur länge det gäller. Vad sponsorn får medan projektet väntar på bygglov eller byggstart. Demon har ett utgångsläge sedan 11 december: grundpaket på alla nivåer, utökade leverabler per nivå och premiumpaket som tillval (`src/data/offer.ts`). Ska nivåbeloppen vara lägsta belopp, så att ett företag kan gå in med mer än nivån, som Sörbacka i exemplet?
 2. **Värdering av motprestationer.** En modell som anger omfattning, avtalsperiod och underlag för marknadsvärdet, så att dokumenterade motprestationer kan motsvara partnerpriset.
 3. **Avdragsrätt för partnerpaket.** Ett paket ska inte automatiskt utlova fullt avdrag. Ekonomibilagan i 4.6 ger företagets ekonomiavdelning underlag att själv bedöma avdrag och periodisering.
 4. **Vad avgiften täcker.** Om Avtryck visar ett utgångsläge (i avgiften, i projektets budget, säljs separat). Stämmer gränsen?
 5. **Tillägg som säljs separat.** Vill föreningar köpa marknadsföring av sitt projekt, och företag köpa sponsorpaket? Båda är intäkter och marknadsför samtidigt Avtryck.
 6. **Överskott.** Återbetalning i proportion till insatsen, eller erbjudande att flytta överskottet till ett liknande projekt (väntar enligt beslut 8 december).
 7. **Uppföljning utan räkning av alla besökare.** Räcker en fråga före (”Hur används platsen i dag, och vad skulle göra att fler vill använda den?”), en fråga efter (”Vad har ni märkt sedan …?”) och en bild före och efter från samma plats för att sponsorn ska vara nöjd? När behövs en uppskattning av användningen, och vilket underlag kan föreningar ta fram själva?
-8. **Avgiftsmodell med servicenivåer (förslag 10 december).** Dagens 8 % av insamlat bruttobelopp ersätts av 3 % för initiativtagaren (dras från sponsorbeloppet) och 3 eller 5 % för företaget (läggs ovanpå), vilket ger Avtryck 6–8 % av sponsorbeloppet. Hela förslaget står i 4.6. Demon och `FINANCIAL_RULES.md` ändras inte förrän modellen är validerad.
+8. **Avgiftsmodell med servicenivåer (förslag 10 december).** Dagens 8 % av insamlat bruttobelopp ersätts av 3 % för initiativtagaren (dras från sponsorbeloppet) och 3 eller 5 % för företaget (läggs ovanpå), vilket ger Avtryck 6–8 % av sponsorbeloppet. Hela förslaget står i 4.6. Demon och `FINANCIAL_RULES.md` ändras inte förrän modellen är validerad. Exempelrapportens premiumpaket på 5 000 kr för 100 000 kr motsvarar 5 %-nivån och valideras med förslaget.
 
 ## Horisont 3: plattformen efter demon
 

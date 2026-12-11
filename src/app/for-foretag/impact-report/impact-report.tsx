@@ -17,6 +17,7 @@ import {
   ImpactSummary,
 } from "@/components/impact/impact-pages";
 import { Container } from "@/components/layout/container";
+import { usePrintOnLoad } from "@/components/report/use-print-on-load";
 import { useOrigin } from "@/components/material/use-origin";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { company, impactReport, VERIFY_PATH } from "@/data/impact-report";
@@ -24,7 +25,7 @@ import { generateDataset } from "@/data/seed/generate";
 
 /** De tre produkterna och ekonomirapporten, som en familj. */
 export const family = [
-  { href: "/for-foretag/exempelrapport", name: "Ekonomisk rapport", text: "Vad företaget har fått för pengarna: motprestationer, värdering och bokföringsunderlag." },
+  { href: "/for-foretag/exempelrapport", name: "Ekonomirapport", text: "Vad företaget har betalat och fått: marknadsvärderade motprestationer, bokförings- och revisionsunderlag och underlag för avdragsrätt." },
   { href: "/for-foretag/impact-report", name: "Avtryck Impact Report", text: "Vilket avtryck företaget har gjort i samhället, med mål, källor och uppföljning." },
   { href: "/for-foretag/avtryck-certified", name: "Avtryck Certified", text: "Certifikat och märke som bevis på verifierad medverkan i ett projekt." },
   { href: "/for-foretag/impact-profil", name: "Avtryck Impact Profile", text: "Företagets samlade avtryck över tid, med alla projekt och certifikat." },
@@ -52,6 +53,7 @@ export function ProductFamily({ current }: { current: string }) {
 }
 
 export function ImpactReportView() {
+  usePrintOnLoad();
   // Rapporten räknas fram ur demons utgångsdata, precis som den ekonomiska rapporten.
   const x = useMemo(() => impactReport(generateDataset()), []);
   const origin = useOrigin();

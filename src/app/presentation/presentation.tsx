@@ -1,14 +1,15 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, ClipboardCheck, FileText, Megaphone, RefreshCw, Scale, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, Scale, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
-import { backaStory, companyValue, companyValueHeadline, lanes, pillars } from "@/data/pitch";
+import { ValueAreaCards } from "@/components/marketing/value-areas";
+import { offerLead } from "@/data/offer";
+import { backaStory, lanes, pillars } from "@/data/pitch";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { cn } from "@/lib/cn";
 
 const pillarIcons = [ShieldCheck, Scale, BadgeCheck];
-const valueIcons = [ShieldCheck, ClipboardCheck, Megaphone, FileText, RefreshCw];
 
 /**
  * Avtryck på två minuter: först varför Avtryck finns, med grusplanen i Backa, sedan Avtryck, hur det fungerar och värdet för företagen.
@@ -91,25 +92,9 @@ export function Presentation() {
             tone="sand"
             eyebrow="Värdet för företagen"
             title="Därför går företag in, och med mer."
-            lead={companyValueHeadline}
+            lead={offerLead}
           >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {companyValue.map((v, i) => {
-                const Icon = valueIcons[i];
-                return (
-                  <div key={v.title} className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5">
-                    <Icon className="size-6 text-forest-700" aria-hidden />
-                    <h3 className="text-lg font-semibold">{v.title}</h3>
-                    <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{v.body}</p>
-                    {v.href && (
-                      <Link href={v.href} className="mt-auto text-sm text-forest-700 underline">
-                        {v.linkLabel}
-                      </Link>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <ValueAreaCards compact />
             <Link
               href="/for-foreningar#ide"
               className="inline-flex items-center gap-2 self-start rounded-lg bg-forest-800 px-5 py-3 font-semibold text-white hover:bg-forest-900"

@@ -10,7 +10,8 @@ import { ProjectVisual } from "@/components/project/project-visual";
 import { ButtonLink } from "@/components/ui/button";
 import { TierMark } from "@/components/ui/tier-mark";
 import { brand } from "@/brand/brand";
-import { companyValue, companyValueHeadline, problems } from "@/data/pitch";
+import { offerHeadline, valueAreas } from "@/data/offer";
+import { problems } from "@/data/pitch";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, platformStats, projectById, projectSponsors, projectSummary, publishedProjects } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -26,7 +27,7 @@ const steps = [
   { title: "Föreningen beskriver projektet", body: "Behov, budget, nivåer och hur nyttan ska mätas. En ansökan räcker." },
   { title: "Avtryck granskar", body: "Elva kontrollpunkter innan projektet får samla in pengar." },
   { title: "Företag väljer projekt och nivå", body: "Pengarna dras först när projektets grundnivå är nådd." },
-  { title: "Projektet blir av och nyttan dokumenteras", body: "Företagen syns under bygget och får rapporter om nyttan och pengarna. Efter tre år följs projektet upp." },
+  { title: "Projektet blir av och nyttan dokumenteras", body: "Företagen syns under bygget och får ekonomirapport, Impact Report och certifikat. Effekten följs upp i tre år." },
 ];
 
 export default function HomePage() {
@@ -182,9 +183,9 @@ export default function HomePage() {
           <ValueColumn
             dark
             eyebrow="För företag"
-            title="Mer än sponsring"
-            lead={companyValueHeadline}
-            points={companyValue.map((v) => v.short)}
+            title={offerHeadline}
+            lead="Ett konkret projekt nära er, och ett färdigt paket i fyra delar:"
+            points={valueAreas.map((v) => `${v.title}: ${v.short.charAt(0).toLowerCase()}${v.short.slice(1)}`)}
             action={
               <ButtonLink href="/for-foretag" variant="inverted">
                 Se vad företagen får <ArrowRight />
@@ -246,10 +247,10 @@ export default function HomePage() {
             { src: "/images/material/plakett.webp", alt: "Plakett vid en färdig fotbollsplan med partnernas namn", label: "Plakett på plats", href: "/for-foretag" },
             { src: "/images/material/some.webp", alt: "LinkedIn-inlägg, affisch och tackkort för ett projekt", label: "Inlägg där företagen taggas", href: "/for-foretag" },
             {
-              src: "/images/material/slutrapport.webp",
-              alt: "Slutrapport, pressmaterial och pressmeddelande",
-              label: "Rapporter om nyttan och pengarna",
-              href: "/for-foretag/exempelrapport",
+              src: "/images/rapporter/impactrapport-preview.webp",
+              alt: "Sidor ur Avtryck Impact Report med hållbarhetsmål och certifikat",
+              label: "Impact Report och ekonomirapport",
+              href: "/for-foretag#rapporter",
             },
           ].map((m) => (
             <Link key={m.src} href={m.href} className="group flex w-[72%] shrink-0 snap-start flex-col gap-3 sm:w-auto">

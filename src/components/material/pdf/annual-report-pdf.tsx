@@ -25,7 +25,7 @@ function Footer({ name, year }: { name: string; year: string }) {
   return (
     <View style={s.footer} fixed>
       <Text>
-        {name} · Impact report {year}
+        {name} · Årssammanställning {year}
       </Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
@@ -34,12 +34,12 @@ function Footer({ name, year }: { name: string; year: string }) {
 
 export function AnnualReportPdf({ data, origin, profilePath }: { data: AnnualReportData; origin: string; profilePath: string }) {
   return (
-    <Document title={`Impact report ${data.year} – ${data.company.name}`} author="Avtryck">
+    <Document title={`Årssammanställning ${data.year} – ${data.company.name}`} author="Avtryck">
       <Page size="A4" style={s.cover}>
         <View style={s.coverInner}>
           <Text style={{ fontSize: 14, fontWeight: 600 }}>{data.company.name}</Text>
           <View>
-            <Text style={{ fontSize: 9, letterSpacing: 2, textTransform: "uppercase", color: "#b8c9bd", marginBottom: 12 }}>Impact report {data.year}</Text>
+            <Text style={{ fontSize: 9, letterSpacing: 2, textTransform: "uppercase", color: "#b8c9bd", marginBottom: 12 }}>Årssammanställning {data.year}</Text>
             <Text style={s.h1}>Avtrycket vi lämnade i år</Text>
             <Text style={{ marginTop: 16, fontSize: 12, color: "#d9e5dc", maxWidth: 380 }}>
               {data.projectCount} lokala projekt i {data.municipalities} kommuner, tillsammans med {data.organizationCount} föreningar.

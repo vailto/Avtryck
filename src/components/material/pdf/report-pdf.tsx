@@ -26,7 +26,7 @@ const s = StyleSheet.create({
 function Footer({ name }: { name: string }) {
   return (
     <View style={s.footer} fixed>
-      <Text>Avtryck · Slutrapport · {name}</Text>
+      <Text>Avtryck Impact Report · {name}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
   );
@@ -36,12 +36,12 @@ export function ReportPdf({ data, origin }: { data: ReportData; origin: string }
   const p = data.project;
   const reported = data.metrics.filter((m) => m.kind !== "expected");
   return (
-    <Document title={`Slutrapport – ${p.name}`} author="Avtryck">
+    <Document title={`Avtryck Impact Report – ${p.name}`} author="Avtryck">
       <Page size="A4" style={s.cover}>
         <View style={s.coverInner}>
           <Text style={{ fontSize: 14, fontWeight: 600 }}>Avtryck</Text>
           <View>
-            <Text style={{ fontSize: 9, letterSpacing: 2, textTransform: "uppercase", color: "#b8c9bd", marginBottom: 12 }}>Slutrapport</Text>
+            <Text style={{ fontSize: 9, letterSpacing: 2, textTransform: "uppercase", color: "#b8c9bd", marginBottom: 12 }}>Avtryck Impact Report</Text>
             <Text style={s.h1}>{p.name}</Text>
             <Text style={{ marginTop: 14, fontSize: 11, color: "#d9e5dc" }}>
               {p.location.area}, {p.location.municipality} · Färdigställt {formatDate(p.completedAt!)}

@@ -49,7 +49,7 @@ export const reuseFlow: { input: string; outputs: string[] }[] = [
   { input: "Projektets namn, plats och beskrivning", outputs: ["Projektsida", "Plakett", "Diplom", "Pressmeddelande"] },
   { input: "Budget och offerter", outputs: ["Finansieringsnivåer", "Granskning", "Slutrapport"] },
   { input: "Förväntade resultat", outputs: ["Projektsida", "Sponsorernas översikt", "Resultat mot löfte"] },
-  { input: "Uppdateringar och mätningar", outputs: ["Tidslinje", "Sponsorernas översikt", "Impact report", "Slutrapport"] },
+  { input: "Uppdateringar och mätningar", outputs: ["Tidslinje", "Sponsorernas översikt", "Impact Report", "Slutrapport"] },
 ];
 
 export const givebacks: { title: string; body: string }[] = [

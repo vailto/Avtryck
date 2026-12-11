@@ -43,7 +43,7 @@ export function SponsorDialog({ project, tier, onClose }: { project: Project; ti
             </p>
           </div>
           <p className="text-sm leading-relaxed text-ink-muted">
-            Ni får uppdateringar när projektet går framåt. Diplom, SoMe-material och slutrapport hamnar i ert marknadsföringsbibliotek när projektet är klart.
+            Ni får uppdateringar när projektet går framåt. Diplom, SoMe-material och Impact Report hamnar i ert marknadsföringsbibliotek när projektet är klart.
           </p>
           <div className="flex flex-wrap justify-end gap-3">
             <Button variant="secondary" onClick={close}>

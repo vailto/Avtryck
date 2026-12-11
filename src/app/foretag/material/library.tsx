@@ -26,7 +26,7 @@ const kinds = [
   { icon: Landmark, label: "Plakett" },
   { icon: Film, label: "Film" },
   { icon: ImageIcon, label: "SoMe" },
-  { icon: FileText, label: "Slutrapport" },
+  { icon: FileText, label: "Impact Report" },
 ];
 
 export function Library() {
@@ -38,12 +38,12 @@ export function Library() {
 }
 
 const MATERIAL_KINDS = [
-  { title: "Impact report", format: "PDF · hela året", src: "/images/material/impact.webp", tab: "year" },
+  { title: "Årssammanställning", format: "PDF · hela året", src: "/images/material/impact.webp", tab: "year" },
   { title: "Projektfilm", format: "MP4 · per projekt", src: "/images/material/film.webp", tab: "projects" },
   { title: "Diplom", format: "PDF · utskriftsklart", src: "/images/material/diplom.webp", tab: "projects" },
   { title: "Plakett", format: "Skylt på plats", src: "/images/material/plakett.webp", tab: "projects" },
   { title: "SoMe-paket", format: "Inlägg, bilder, texter", src: "/images/material/some.webp", tab: "projects" },
-  { title: "Slutrapport", format: "PDF · per projekt", src: "/images/material/slutrapport.webp", tab: "projects" },
+  { title: "Impact Report", format: "PDF · per projekt", src: "/images/rapporter/impactrapport-sida-1.webp", tab: "projects" },
 ] as const;
 
 function Content() {
@@ -62,8 +62,8 @@ function Content() {
         </Link>
         <h1 className="text-3xl tracking-tight">Marknadsföringsbibliotek</h1>
         <p className="max-w-2xl text-ink-muted">
-          Allt material om ert engagemang, klart att använda. Årets impact report och partnermärket gäller hela året. Diplom, plakett, film, SoMe, pressmaterial
-          och slutrapport finns per projekt. Allt tas fram ur samma data.
+          Allt material om ert engagemang, klart att använda. Årssammanställningen och partnermärket gäller hela året. Diplom, plakett, film, SoMe, pressmaterial
+          och Impact Report finns per projekt. Allt tas fram ur samma data.
         </p>
       </div>
 
@@ -149,7 +149,7 @@ function Content() {
                     <Link href={`/projekt/${r.project.slug}`} className="hover:text-forest-700">
                       {r.project.name}
                     </Link>
-                    <span className="text-xs text-ink-subtle">Diplom, plakett, film, SoMe och slutrapport</span>
+                    <span className="text-xs text-ink-subtle">Diplom, plakett, film, SoMe och Impact Report</span>
                   </li>
                 ))}
               </ul>
@@ -172,7 +172,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
         <div className="flex aspect-[210/297] flex-col justify-between rounded-sm bg-forest-800 p-6 text-white shadow-[0_18px_40px_rgb(28_31_29/0.25)]">
           <span className="text-xs font-semibold">{r.company.name}</span>
           <div className="flex flex-col gap-2">
-            <span className="text-[9px] tracking-[0.2em] text-forest-100 uppercase">Impact report {r.year}</span>
+            <span className="text-[9px] tracking-[0.2em] text-forest-100 uppercase">Årssammanställning {r.year}</span>
             <span className="font-display font-semibold text-2xl leading-tight">Avtrycket vi lämnade i år</span>
             <span className="text-[11px] text-forest-100">
               {r.projectCount} lokala projekt i {r.municipalities} kommuner
@@ -182,7 +182,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
         </div>
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <span className="eyebrow">Årets impact report</span>
+            <span className="eyebrow">Årssammanställning</span>
             <h2 className="text-3xl">Året i en rapport att dela</h2>
             <p className="max-w-xl text-ink-muted">
               För kunder, medarbetare och styrelse. Samma siffror som hållbarhetsrapporten, berättat med årets invigningar och det som är på gång.
@@ -214,7 +214,7 @@ function YearMaterial({ companyId }: { companyId: string }) {
                 }
               }}
             >
-              <Download /> {busy ? "Skapar PDF…" : "Ladda ner impact report"}
+              <Download /> {busy ? "Skapar PDF…" : "Ladda ner årssammanställningen"}
             </Button>
           </div>
         </div>

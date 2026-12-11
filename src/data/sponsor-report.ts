@@ -565,3 +565,27 @@ export const automationSources = [
   { source: "Leveranser", from: "Föreningens och Avtrycks leveransbekräftelser", gives: "Status, datum och bevis per motprestation" },
   { source: "Statistik", from: "Projektsidan, sociala medier och föreningens räkningar", gives: "Räckvidd och användning, märkt med hur säker den är" },
 ];
+
+/**
+ * Kundexemplet i korthet, för För företag. Allt räknas ur avtalet och motprestationerna ovan, så att siffrorna
+ * alltid är desamma som i ekonomirapporten och Impact Report.
+ */
+export function exampleCustomerFacts(r: SponsorReport) {
+  const months = (id: string) => counterperformances.find((c) => c.id === id)?.slices.reduce((s, x) => s + x.months, 0) ?? 0;
+  const followUps = counterperformances.find((c) => c.id === "rapport")?.slices.length ?? 0;
+  return {
+    company,
+    costOre: r.companyCostOre,
+    sponsorshipOre: agreement.sponsorshipOre,
+    premiumOre: agreement.premiumOre,
+    marketValueOre: r.summary.marketValueOre,
+    /** Mervärdet i procent av kostnaden, t.ex. 0,3. */
+    surplusShare: r.summary.valueRatio - 1,
+    signYears: months("skylt") / 12,
+    digitalYears: months("digital") / 12,
+    followUpYears: followUps,
+    projectName: r.projectName,
+    organizationName: r.organizationName,
+    share: r.companyShare,
+  };
+}
