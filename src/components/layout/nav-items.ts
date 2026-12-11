@@ -1,6 +1,6 @@
 import { CERTIFICATE_ID } from "@/data/impact-report";
 import { MAIN_COMPANY_ID, MAIN_ORGANIZATION_ID, MAIN_PROJECT_SLUG } from "@/data/seed/catalog";
-import { companyPath, organizationPath } from "@/data/selectors";
+import { organizationPath } from "@/data/selectors";
 import type { Persona } from "@/data/store";
 
 const visitor: Persona = { role: "visitor" };
@@ -76,33 +76,33 @@ export const navItems: NavItem[] = [
     label: "Företag",
     href: "/for-foretag",
     match: ["/for-foretag", "/foretag", "/partner"],
+    // Ordnade efter företagets väg: före beslutet, under projektet, efter invigningen och över tid.
     groups: [
-      { links: [{ href: "/for-foretag", label: "Erbjudandet", persona: visitor }] },
       {
-        title: "Ekonomi & affärsnytta",
-        links: [{ href: "/for-foretag/exempelrapport", label: "Ekonomirapport", persona: visitor }],
-      },
-      {
-        title: "Hållbarhet & samhällsnytta",
+        title: "Före beslutet",
         links: [
-          { href: "/for-foretag/impact-report", label: "Avtryck Impact Report", persona: visitor },
-          { href: "/foretag/hallbarhetsrapport", label: "Nordviks hållbarhetsrapport", persona: nordvik },
+          { href: "/for-foretag", label: "Erbjudandet", persona: visitor },
+          { href: "/projekt", label: "Hitta ett projekt nära er", persona: visitor },
         ],
       },
       {
-        title: "Marknadsföring & exponering",
+        title: "Under projektet",
+        links: [{ href: "/foretag", label: "Nordviks översikt", persona: nordvik }],
+      },
+      {
+        title: "Efter invigningen",
         links: [
-          { href: "/foretag/material", label: "Nordviks material", persona: nordvik },
+          { href: "/foretag/material", label: "Marknadsföringsmaterial", persona: nordvik },
+          { href: "/for-foretag/impact-report", label: "Impact Report", persona: visitor },
+          { href: "/for-foretag/exempelrapport", label: "Ekonomirapport", persona: visitor },
+        ],
+      },
+      {
+        title: "Över tid",
+        links: [
+          { href: "/foretag/hallbarhetsrapport", label: "Hållbarhetsrapport", persona: nordvik },
           { href: "/foretag/employer-branding", label: "Employer branding", persona: nordvik },
-        ],
-      },
-      {
-        title: "Enkelhet & uppföljning",
-        links: [
-          { href: "/foretag", label: "Nordviks översikt", persona: nordvik },
-          { href: "/for-foretag/impact-profil", label: "Avtryck Impact Profile", persona: visitor },
           { href: "/for-foretag/avtryck-certified", label: "Avtryck Certified", persona: visitor },
-          { href: companyPath(MAIN_COMPANY_ID), label: "Nordviks offentliga profil", persona: visitor },
         ],
       },
     ],

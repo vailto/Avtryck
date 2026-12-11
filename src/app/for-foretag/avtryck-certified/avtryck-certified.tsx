@@ -72,6 +72,9 @@ export function AvtryckCertified() {
               <ButtonLink href="/for-foretag/impact-report" variant="inverted">
                 Läs effektrapporten
               </ButtonLink>
+              <ButtonLink href="/for-foretag/impact-profil" variant="inverted" className="border border-white/40 bg-transparent text-white hover:bg-white/10">
+                Se företagets Impact Profile
+              </ButtonLink>
             </div>
             <p className="text-sm text-white/60">Exemplet gäller det påhittade företaget {company.name} och Backaplanen. Märket och namnet är preliminära.</p>
           </div>
