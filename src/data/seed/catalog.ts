@@ -5,7 +5,10 @@ import type { Category, Company, Organization } from "@/domain/types";
 
 export const DEMO_TODAY = "2026-12-08";
 export const MAIN_PROJECT_ID = "p-spontanidrott-goteborg";
+export const MAIN_PROJECT_SLUG = "spontanidrott-for-alla-goteborg";
 export const MAIN_COMPANY_ID = "c-nordvik";
+/** Föreningen bakom huvudprojektet, Kvarnbackens IF. */
+export const MAIN_ORGANIZATION_ID = "o-kvarnbacken";
 /** Mindre initiativ som visas som andra kort i standardsorteringen, bredvid ett större anläggningsprojekt. */
 export const FEATURED_SMALL_PROJECT_ID = "p-barnloppet-umea";
 /** Andra demoföretaget: en lokal sparbank med mindre budget och kurerad historik. */

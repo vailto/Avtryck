@@ -18,6 +18,9 @@ import { FollowUpPanel } from "@/components/project/follow-up";
 import { backaFollowUp } from "@/data/journey";
 import { BeforeAfter } from "@/components/project/before-after";
 import { NordvikDealCard } from "@/components/project/nordvik-deal";
+import { ArticleSeries } from "@/components/project/article-series";
+import { StageControl } from "@/components/flow/stage-control";
+import { tourStageOf } from "@/data/store";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, companyPath, nordvikDeal, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
@@ -67,7 +70,9 @@ export function ProjectDetail({ slug }: { slug: string }) {
   const events = projectEvents(dataset, project.id).slice().reverse();
   const completed = Boolean(project.completedAt);
   const story = completed ? caseStory(dataset, project.id) : null;
-  const followUp = project.id === MAIN_PROJECT_ID ? backaFollowUp : null;
+  const isMain = project.id === MAIN_PROJECT_ID;
+  const followUp = isMain ? backaFollowUp : null;
+  const stage = tourStageOf(dataset);
   const tierOf = (id: string) => project.tiers.find((t) => t.id === id)!;
   const ownSponsorship = persona.role === "company" ? sponsors.find((s) => s.companyId === persona.companyId) : undefined;
   // Affären visas för Nordvik så länge insamlingen pågår, eftersom det är där bidraget gör att planen blir av.
@@ -79,6 +84,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
         <Link href="/projekt" className="flex items-center gap-1.5 self-start text-sm text-ink-muted hover:text-ink">
           <ArrowLeft className="size-4" /> Alla projekt
         </Link>
+        {isMain && <StageControl />}
         {preview && (
           <p className="rounded-md border border-dashed border-line-strong bg-sand-50 px-4 py-3 text-sm text-ink-muted">
             Förhandsvisning. Projektet är inte publicerat och syns inte för företagen förrän Avtryck har godkänt det.
@@ -204,6 +210,11 @@ export function ProjectDetail({ slug }: { slug: string }) {
                 </Block>
               )}
             </>
+          )}
+          {isMain && stage !== "start" && (
+            <Block id="artiklar" title="Artikelserien">
+              <ArticleSeries stage={stage} sponsor={persona.role === "company" && persona.companyId === MAIN_COMPANY_ID ? "Nordvik" : undefined} />
+            </Block>
           )}
           <section id="om" className={cn("flex scroll-mt-32 flex-col gap-4", story && "border-t border-line pt-8")}>
             {story && <h2 className="text-xl tracking-tight">Om projektet</h2>}

@@ -5,6 +5,8 @@ import { brand } from "@/brand/brand";
 import { useRouter } from "next/navigation";
 import { Fragment } from "react";
 import { FeeCalculator } from "./fee-calculator";
+import { features } from "@/config/features";
+import { useFlow } from "@/components/flow/flow-bar";
 import { exampleInitiative as ex } from "@/data/journey";
 import { trustPoints } from "@/data/about";
 import { Container } from "@/components/layout/container";
@@ -135,6 +137,7 @@ export function BehindTheScenes() {
   const today = useDemo((s) => s.today);
   const { setPersona, setTourId, setTourStep, setGuideOpen, reset } = useDemo();
   const router = useRouter();
+  const { start: startFlow } = useFlow();
   const stats = investorMetrics(dataset, today);
   const pct = (r: number) => `${Math.round(r * 100)} %`;
   const main = projectById(dataset, MAIN_PROJECT_ID)!;
@@ -467,6 +470,7 @@ export function BehindTheScenes() {
               size="lg"
               className="border border-white/40 bg-transparent text-white hover:bg-white/10"
               onClick={() => {
+                if (!features.guide) return startFlow();
                 reset();
                 setTourId("pitch");
                 setTourStep(0);
@@ -475,7 +479,7 @@ export function BehindTheScenes() {
                 router.push("/for-foreningar#ide");
               }}
             >
-              Se guiden igen
+              {features.guide ? "Se guiden igen" : "Se hela flödet"}
             </Button>
           </div>
         </section>

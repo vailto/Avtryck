@@ -43,11 +43,14 @@ interface DemoState {
   tourStep: number;
   /** Guiden är utfälld (sparas inte). */
   guideOpen: boolean;
+  /** Steget i demoflödet som besökaren har startat själv, eller null när flödet inte är igång. */
+  flowStep: number | null;
   setPersona: (persona: Persona) => void;
   setWelcomed: (welcomed: boolean) => void;
   setTourId: (tourId: string | null) => void;
   setTourStep: (step: number) => void;
   setGuideOpen: (open: boolean) => void;
+  setFlowStep: (step: number | null) => void;
   sponsor: (projectId: string, tierId: string) => Result;
   publishUpdate: (projectId: string, title: string, body: string) => Result;
   closeFunding: (projectId: string) => Result;
@@ -159,11 +162,13 @@ export const useDemo = create<DemoState>()(
         tourId: null,
         tourStep: 0,
         guideOpen: false,
+        flowStep: null,
         setPersona: (persona) => set({ persona }),
         setWelcomed: (welcomed) => set({ welcomed }),
         setTourId: (tourId) => set({ tourId, tourStep: 0 }),
         setTourStep: (tourStep) => set({ tourStep }),
         setGuideOpen: (guideOpen) => set({ guideOpen }),
+        setFlowStep: (flowStep) => set({ flowStep }),
         sponsor: (projectId, tierId) => {
           const { persona } = get();
           if (persona.role !== "company") return { ok: false, message: "Välj ett företag för att backa projektet." };
@@ -372,6 +377,7 @@ export const useDemo = create<DemoState>()(
         tourId: s.tourId,
         tourStep: s.tourStep,
         guideOpen: s.guideOpen,
+        flowStep: s.flowStep,
       }),
     },
   ),

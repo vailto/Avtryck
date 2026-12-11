@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { PersonaLabel } from "@/components/demo/persona-label";
 import { Container } from "./container";
 import { MainNav } from "./main-nav";
 import { MobileNav } from "./mobile-nav";
@@ -13,10 +12,7 @@ export function SiteHeader() {
           <Logo />
         </Link>
         <MainNav />
-        <div className="flex min-w-0 items-center gap-2">
-          <PersonaLabel />
-          <MobileNav />
-        </div>
+        <MobileNav />
       </Container>
     </header>
   );
