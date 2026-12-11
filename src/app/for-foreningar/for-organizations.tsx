@@ -161,13 +161,7 @@ export function ForOrganizations() {
                   <span className="font-medium">Utgångsläge och mål</span>
                   <Badge tone="outline">Förhandsvisning</Badge>
                 </div>
-                <p className="text-ink-muted">
-                  Utgår från{" "}
-                  <Link href={`/projekt/${ex.similar.slug}`} className="text-forest-700 underline">
-                    {ex.similar.name}
-                  </Link>
-                  . {fu.goal}
-                </p>
+                <p className="text-ink-muted">{fu.goal}</p>
                 <FollowUpAnswer question={fu.before.question} answer={fu.before.answer} by={ex.organization} className="bg-sand-50 p-3" />
                 <UsageEstimate followUp={fu} stage="before" />
                 <MobileMore label="Visa mål och forskning">

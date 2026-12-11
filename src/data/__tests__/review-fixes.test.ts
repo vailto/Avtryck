@@ -38,7 +38,7 @@ describe("huvudprojektet", () => {
 describe("motprestationer", () => {
   it("märker uppföljningen som planerad och resten som levererat", () => {
     expect(benefitDelivery("Uppföljningsreportage efter tre år", main, "2030-03-01").status).toBe("planned");
-    expect(benefitDelivery("Skylt vid planen i tre år", main, "2030-03-01")).toMatchObject({ status: "delivered", href: "#plakett" });
+    expect(benefitDelivery("Skylt vid planen i tio år", main, "2030-03-01")).toMatchObject({ status: "delivered", href: "#plakett" });
   });
 });
 

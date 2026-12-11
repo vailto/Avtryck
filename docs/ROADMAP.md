@@ -32,7 +32,6 @@ Målet är fortfarande en professionell demo som säljer idén till föreningar,
 
 - Nivånamnen följer inte beloppen mellan projekt (Platinum kan kosta mindre än Gold på ett annat projekt). Inför fasta nivåintervall i seeden.
 - Netto och brutto blandas mellan portalen och projektsidan, och bruttobeloppen blir udda (1 526 316 kr).
-- Backaplanen "utgår från" Skateparken i Angered. Välj ett liknande projekt som är en fotbollsplan.
 - Folkhälsomålets källa: etiketten säger propositionen, länken går till betänkandet. Låt båda peka på samma dokument.
 - Dator, guidens steg 5: kontrollera att panelen inte täcker affärsrutans tredje kort.
 - Generiska uppdateringar ("Arbetet är i full gång") visas också på genomförda projekt.

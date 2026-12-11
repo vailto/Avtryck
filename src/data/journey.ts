@@ -13,7 +13,7 @@ export const journeyStages = [
   },
   { id: "plan", title: "Projektplan", body: "Med stödet i ryggen tar föreningen in offerter och gör en budget. Avtryck granskar planen." },
   { id: "funding", title: "Finansiering", body: "Budgeten blir grundnivån. Insamlingen startar, och de som lämnat offert bjuds in att vara med." },
-  { id: "done", title: "Genomfört", body: "Projektet byggs, invigs och rapporterar resultat. Partners får plakett, diplom och material." },
+  { id: "done", title: "Genomfört", body: "Projektet byggs, invigs och rapporterar resultat. Partners får rapporter om nyttan och pengarna, och material att dela." },
 ] as const;
 
 export const exampleInitiative = {
@@ -41,8 +41,6 @@ export const exampleInitiative = {
   need: "Konstgräs, dränering, bollstaket och två mål på grusplanen i bostadsområdet, så att barn och unga kan spela spontant utan bokning.",
   /** Delar av planen som ett företag kan ta på sig, utifrån offerterna. */
   fundableParts: "konstgräset, markarbetet eller staketet och målen",
-  /** Genomfört projekt som föreningen utgår från. */
-  similar: { name: "Skateparken i Angered", slug: "skatepark-angered" },
   /**
    * Beslutade mål som projektet kan kopplas till, med källa. Förhandsvisning av målbiblioteket.
    * Bara mål med riktig källa; kommunala mål väntar tills biblioteket finns.
@@ -72,7 +70,7 @@ export const exampleInitiative = {
     {
       check: "benefits_deliverable",
       title: "Motprestationerna går att leverera",
-      detail: "Skylten får sitta vid planen i tre år enligt avtalet med staden, och artikelserien följer föreningens tidsplan.",
+      detail: "Skylten får sitta vid planen i tio år enligt avtalet med staden, och artikelserien följer föreningens tidsplan.",
     },
   ],
   /** Mottagare i exempelmailet. */
