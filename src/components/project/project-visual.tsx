@@ -20,12 +20,30 @@ const icon: Record<CategoryId, typeof Leaf> = {
   miljo: Leaf,
 };
 
+/** Märkning på bilder som visar en planerad, ännu inte genomförd anläggning. */
+export function VisionBadge() {
+  return (
+    <span aria-hidden className="pointer-events-none absolute bottom-2 left-2 rounded-sm bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white">
+      Visionsbild
+    </span>
+  );
+}
+
 /**
  * Projektbild. Tills riktiga, licensierade foton finns ritas en lugn platshållare
  * i projektets färgton med bildbeskrivningen som alt-text.
  */
 export function ProjectVisual({ image, categoryId, className }: { image: ProjectImage; categoryId: CategoryId; className?: string }) {
   if (image.src) {
+    if (image.vision) {
+      return (
+        <div className={cn("relative overflow-hidden", className)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image.src} alt={image.alt} className="size-full object-cover" />
+          <VisionBadge />
+        </div>
+      );
+    }
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={image.src} alt={image.alt} className={cn("object-cover", className)} />;
   }
