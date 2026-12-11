@@ -1,4 +1,5 @@
 import { grossFromNet, kr, type Ore } from "@/domain/money";
+import type { NeedPart, OwnItem, Quote } from "@/domain/quotes";
 
 /**
  * Exempel för den kommande initiativresan: idé → projektplan → finansiering → genomfört.
@@ -9,10 +10,16 @@ export const journeyStages = [
   {
     id: "idea",
     title: "Idé",
-    body: "Föreningen presenterar initiativet. Grannar, medlemmar och företag gillar, kommenterar och anmäler att de vill hjälpa till.",
+    body: "Föreningen skriver idén, som en intresseanmälan. Ingen budget behövs. Grannar, medlemmar och företag kan visa att de vill vara med.",
   },
-  { id: "plan", title: "Projektplan", body: "Med stödet i ryggen tar föreningen in offerter och gör en budget. Avtryck granskar planen." },
-  { id: "funding", title: "Finansiering", body: "Budgeten blir grundnivån. Insamlingen startar, och de som lämnat offert bjuds in att vara med." },
+  {
+    id: "need",
+    title: "Behovet",
+    body: "Avtryck hjälper till att dela upp idén i delar och välja hur mycket hjälp som behövs, från bara material till ett helt åtagande med leverans.",
+  },
+  { id: "quotes", title: "Offerter", body: "Idén publiceras, och företag lämnar offerter på allt eller på delar." },
+  { id: "budget", title: "Budget", body: "Föreningen väljer offerterna och lägger till egna poster. Då finns budgeten, och den blir grundnivån." },
+  { id: "funding", title: "Finansiering", body: "Avtryck granskar planen. Sedan söker föreningen sponsorer och backare, och de som lämnat offert bjuds in att vara med." },
   { id: "done", title: "Genomfört", body: "Projektet byggs, invigs och rapporterar resultat. Partners får rapporter om nyttan och pengarna, och material att dela." },
 ] as const;
 
@@ -25,18 +32,38 @@ export const exampleInitiative = {
   likes: 214,
   comments: 37,
   volunteers: 12,
+  /** Idén som den skrevs, innan det fanns någon budget. */
+  idea: {
+    place: "Grusplanen mellan husen i Backa, Hisingen",
+    who: "Barn och unga som bor i området, och de boende som vill hjälpa till",
+  },
+  /** Delarna som Avtryck hjälpte föreningen att dela upp idén i, och hur mycket hjälp föreningen vill ha med varje. */
+  parts: [
+    { id: "mark", label: "Markarbete och dränering under gruset", approach: "turnkey" },
+    { id: "grass", label: "Konstgräs med installation", approach: "turnkey" },
+    { id: "fence", label: "Bollstaket, nät och två mål", approach: "install" },
+  ] as NeedPart[],
+  /** Offerterna som kom in, på hela projektet eller på delar. `chosen` är föreningens val, som blev budgeten. */
   quotes: [
-    { id: "q1", supplier: "Grönplan Konstgräs AB", scope: "Konstgräs på grusplanen inklusive installation", amountOre: kr(640_000), chosen: true },
-    { id: "q2", supplier: "Sportytor Väst AB", scope: "Konstgräs på grusplanen inklusive installation", amountOre: kr(695_000), chosen: false },
-    { id: "q3", supplier: "Backaby Mark AB", scope: "Markarbete och dränering under gruset", amountOre: kr(310_000), chosen: true },
-    { id: "q4", supplier: "Stängselteamet Hisingen AB", scope: "Bollstaket, nät och två mål", amountOre: kr(190_000), chosen: true },
-  ],
+    {
+      id: "q5",
+      supplier: "Hisingens Idrottsbygg AB",
+      scope: "Hela planen nyckelfärdig: markarbete, dränering, konstgräs, staket och mål",
+      amountOre: kr(1_185_000),
+      partIds: ["mark", "grass", "fence"],
+      chosen: false,
+    },
+    { id: "q1", supplier: "Grönplan Konstgräs AB", scope: "Konstgräs på grusplanen inklusive installation", amountOre: kr(640_000), partIds: ["grass"], chosen: true },
+    { id: "q2", supplier: "Sportytor Väst AB", scope: "Konstgräs på grusplanen inklusive installation", amountOre: kr(695_000), partIds: ["grass"], chosen: false },
+    { id: "q3", supplier: "Backaby Mark AB", scope: "Markarbete och dränering under gruset", amountOre: kr(310_000), partIds: ["mark"], chosen: true },
+    { id: "q4", supplier: "Stängselteamet Hisingen AB", scope: "Bollstaket, nät och två mål", amountOre: kr(190_000), partIds: ["fence"], chosen: true },
+  ] as (Quote & { chosen: boolean })[],
   /** Föreningens egna poster utöver offerterna. */
   otherCosts: [
     { id: "o1", label: "Oförutsett", amountOre: kr(25_000) },
     { id: "o2", label: "Skyltar och plakett", amountOre: kr(20_000) },
     { id: "o3", label: "Invigning", amountOre: kr(15_000) },
-  ],
+  ] as OwnItem[],
   /** Vad som behövs, i en mening. Inleder beskrivningen som företagen får. */
   need: "Konstgräs, dränering, bollstaket och två mål på grusplanen i bostadsområdet, så att barn och unga kan spela spontant utan bokning.",
   /** Delar av planen som ett företag kan ta på sig, utifrån offerterna. */
@@ -60,7 +87,7 @@ export const exampleInitiative = {
     {
       check: "budget_reasonable",
       title: "Budgeten bygger på riktiga offerter",
-      detail: "Två offerter på konstgräset jämfördes. Grönplan Konstgräs valdes och var 55 000 kr lägre. Markarbete och staket har egna offerter.",
+      detail: "Två offerter på konstgräset jämfördes. Grönplan Konstgräs valdes och var 55 000 kr lägre. Markarbete och staket har egna offerter, och tillsammans var delarna 45 000 kr billigare än offerten på hela planen.",
     },
     {
       check: "landowner",
@@ -153,3 +180,19 @@ export function exampleBudgetLines(): { label: string; kr: number }[] {
     ...exampleInitiative.otherCosts.map((o) => ({ label: o.label, kr: o.amountOre / 100 })),
   ];
 }
+
+/**
+ * Förhandsvisning: mål som en idé kan kopplas till och bidrag som kan sökas. Kommer senare; inget matchas på riktigt ännu.
+ * Bidragen är exempel att undersöka, villkoren är inte kontrollerade mot projektet.
+ */
+export const ideaMatches = {
+  goals: [
+    { label: "Nationella folkhälsomålet, målområde Levnadsvanor", note: "Med källa i projektplanen" },
+    { label: "Agenda 2030, mål 3: Hälsa och välbefinnande", note: "Vägledande" },
+    { label: "Agenda 2030, mål 11: Hållbara städer och samhällen", note: "Vägledande" },
+  ],
+  grants: [
+    { label: "Göteborgs Stads föreningsbidrag", note: "Idrotts- och föreningsnämnden ger bidrag till föreningar. Villkoren behöver kontrolleras." },
+    { label: "Allmänna arvsfonden", note: "Stödjer projekt och lokaler för barn och unga. Villkoren behöver kontrolleras." },
+  ],
+};

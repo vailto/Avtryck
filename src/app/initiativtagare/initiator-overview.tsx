@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useAction } from "@/components/ui/use-action";
+import { exampleInitiative } from "@/data/journey";
+import { MAIN_ORGANIZATION_ID } from "@/data/seed/catalog";
 import { useDemo } from "@/data/store";
 import { reviewChecks } from "@/domain/application";
 import type { Project, Review } from "@/domain/types";
@@ -44,11 +46,32 @@ function Overview() {
           <ButtonLink href={organizationPath(org.id)} variant="ghost">
             Offentlig profil
           </ButtonLink>
-          <ButtonLink href="/initiativtagare/ansok">
-            <Plus className="size-4" /> Ny ansökan
+          <ButtonLink href="/initiativtagare/ansok" variant="secondary">
+            Sök finansiering
+          </ButtonLink>
+          <ButtonLink href="/initiativtagare/ide">
+            <Plus className="size-4" /> Ny idé
           </ButtonLink>
         </div>
       </div>
+
+      {org.id === MAIN_ORGANIZATION_ID && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg tracking-tight">Idéer och offerter</h2>
+          <Link
+            href="/initiativtagare/offerter"
+            className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-6 hover:shadow-soft md:max-w-[calc(50%-0.5rem)]"
+          >
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="positive">Budget klar</Badge>
+              <Badge>{exampleInitiative.quotes.length} offerter</Badge>
+            </div>
+            <h3 className="text-xl font-semibold tracking-tight">{exampleInitiative.name}</h3>
+            <p className="text-sm text-ink-muted">Från idé till budget: offerter på hela planen och på delar, och föreningens egna poster.</p>
+            <span className="text-sm font-medium text-forest-700">Se offerterna och budgeten →</span>
+          </Link>
+        </section>
+      )}
 
       {applications.length > 0 && (
         <section className="flex flex-col gap-4">

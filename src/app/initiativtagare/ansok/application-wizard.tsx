@@ -3,12 +3,14 @@
 import { FEE_BUDGET_LABEL } from "@/data/pitch";
 import { Check, FlaskConical, Plus } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { RequirePersona } from "@/components/demo/require-persona";
 import { Container } from "@/components/layout/container";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { exampleApplication } from "@/data/application";
+import { exampleInitiative } from "@/data/journey";
 import { useDemo } from "@/data/store";
 import { useDemoData } from "@/data/use-demo-data";
 import {
@@ -46,7 +48,19 @@ export function ApplicationWizard() {
 function Wizard() {
   const { dataset, persona } = useDemoData();
   const submit = useDemo((s) => s.submitApplication);
-  const [input, setInput] = useState<ApplicationInput>(emptyApplication);
+  // Från offerterna: budgeten följer med som grundnivå, tillsammans med idén.
+  const fromQuotesKr = Number(useSearchParams().get("budget")) || 0;
+  const [input, setInput] = useState<ApplicationInput>(() =>
+    fromQuotesKr > 0
+      ? {
+          ...emptyApplication,
+          name: exampleInitiative.name,
+          description: exampleInitiative.pitch,
+          goalKr: fromQuotesKr,
+          baseDescription: "Allt i budgeten: de valda offerterna och föreningens egna poster",
+        }
+      : emptyApplication,
+  );
   const [stepIndex, setStepIndex] = useState(0);
   const [errors, setErrors] = useState<ApplicationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -145,6 +159,12 @@ function Wizard() {
           next();
         }}
       >
+        {fromQuotesKr > 0 && stepIndex === 0 && (
+          <p className="rounded-md border-l-4 border-forest-800 bg-forest-50 p-4 text-sm leading-relaxed text-ink-muted">
+            <span className="font-medium text-ink">Budgeten från offerterna är ifylld. </span>
+            {formatSek(kr(fromQuotesKr))} blir grundnivån, och idén finns med som beskrivning. Komplettera det som saknas och skicka in för granskning.
+          </p>
+        )}
         <Panel title={`${stepIndex + 1}. ${step.title}`}>
           <p className="-mt-2 text-sm text-ink-muted">{step.intro}</p>
           {step.id === "project" && <ProjectStep input={input} set={set} errors={errors} />}
