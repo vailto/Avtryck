@@ -171,6 +171,8 @@ export interface ProjectImage {
   alt: string;
   /** Färgton för platshållaren. */
   tone: "grass" | "sand" | "stone" | "water" | "forest";
+  /** Bilden visar en planerad anläggning som ännu inte är genomförd. Märks som visionsbild. */
+  vision?: boolean;
 }
 
 export interface Sponsorship {

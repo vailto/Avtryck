@@ -7,7 +7,7 @@ import { useState } from "react";
 import { CaseStats, CaseTimeline, FundingCurve, PromiseTable, Voices } from "@/components/cases/case-parts";
 import { Container } from "@/components/layout/container";
 import { FundingBar, FundingLevels, GoalFundingBar } from "@/components/project/funding-bar";
-import { ProjectVisual } from "@/components/project/project-visual";
+import { ProjectVisual, VisionBadge } from "@/components/project/project-visual";
 import { SponsorDialog } from "@/components/sponsor/sponsor-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -481,8 +481,11 @@ function Gallery({ project }: { project: Project }) {
   const current = images[Math.min(index, images.length - 1)];
   return (
     <div className="flex flex-col gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={current.src} alt={current.alt} className="aspect-[3/2] w-full rounded-xl object-cover" />
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={current.src} alt={current.alt} className="aspect-[3/2] w-full rounded-xl object-cover" />
+        {project.image.vision && current.src === project.image.src && <VisionBadge />}
+      </div>
       {images.length > 1 && (
         <div className="grid grid-cols-4 gap-3">
           {images.slice(0, 4).map((img, i) => (
