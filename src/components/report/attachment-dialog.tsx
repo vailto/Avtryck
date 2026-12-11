@@ -50,7 +50,7 @@ function Body({ id, r }: { id: AttachmentId; r: SponsorReport }) {
             ))}
           </ul>
           <p>
-            Projektfinansiering {formatSek(agreement.sponsorshipOre)} och premiumpaket {formatSek(agreement.premiumOre)}, exklusive moms. Fakturering sker först när
+            Projektfinansiering {formatSek(agreement.sponsorshipOre)} och premiumpaket {formatSek(agreement.premiumOre)} (listpris {formatSek(r.premium.listOre)}, paketrabatt {formatSek(r.premium.discountOre)}), exklusive moms. Fakturering sker först när
             projektets grundnivå är nådd och föreningen bekräftat projektstart. Blir projektet inte av betalas ingenting.
           </p>
           <p className="font-medium">Bilaga 1: motprestationer</p>
@@ -91,10 +91,27 @@ function Body({ id, r }: { id: AttachmentId; r: SponsorReport }) {
           </p>
           <Table>
             <tbody>
-              <tr>
-                <td>{inv.title}</td>
-                <td className="tabular text-right">{formatSek(v.netOre)}</td>
-              </tr>
+              {id === "faktura-2" ? (
+                <>
+                  <tr>
+                    <td>{inv.title}, listpris</td>
+                    <td className="tabular text-right">{formatSek(r.premium.listOre)}</td>
+                  </tr>
+                  <tr>
+                    <td className="text-ink-muted">Paketrabatt</td>
+                    <td className="tabular text-right">−{formatSek(r.premium.discountOre)}</td>
+                  </tr>
+                  <tr>
+                    <td>Paketpris</td>
+                    <td className="tabular text-right">{formatSek(v.netOre)}</td>
+                  </tr>
+                </>
+              ) : (
+                <tr>
+                  <td>{inv.title}</td>
+                  <td className="tabular text-right">{formatSek(v.netOre)}</td>
+                </tr>
+              )}
               <tr>
                 <td className="text-ink-muted">Moms 25 %</td>
                 <td className="tabular text-right">{formatSek(v.vatOre)}</td>

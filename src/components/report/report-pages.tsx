@@ -552,8 +552,9 @@ export function ValuationPages({ r }: { r: SponsorReport }) {
             </tbody>
           </Table>
           <p className="text-[11.5px] text-ink-muted">
-            Premiumpaketet säljs till paketpris. Rapporterna och dokumentationen kostar {krNum(r.coverage[1]?.valueOre ?? 0)} kr enligt prislistan när de köps var
-            för sig.
+            Premiumpaketet har ett paketpris med synlig rabatt: listpris {formatSek(r.premium.listOre)}, paketrabatt −{formatSek(r.premium.discountOre)} (
+            {formatPercent(r.premium.discountShare)}), paketpris {formatSek(r.premium.priceOre)}. Rabatten står i avtalet och på fakturan, så att revisorn ser varför
+            värdet är högre än priset.
           </p>
         </div>
       </ReportPage>
