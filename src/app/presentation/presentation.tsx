@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, FileText, Megaphone, Newspaper, RefreshCw, Scale, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, ClipboardCheck, FileText, Megaphone, RefreshCw, Scale, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
-import { backaStory, companyValue, lanes, pillars } from "@/data/pitch";
+import { backaStory, companyValue, companyValueHeadline, lanes, pillars } from "@/data/pitch";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { cn } from "@/lib/cn";
 
 const pillarIcons = [ShieldCheck, Scale, BadgeCheck];
-const valueIcons = [FileText, Megaphone, Newspaper, RefreshCw];
+const valueIcons = [ShieldCheck, ClipboardCheck, Megaphone, FileText, RefreshCw];
 
 /**
  * Avtryck på två minuter: först varför Avtryck finns, med grusplanen i Backa, sedan Avtryck, hur det fungerar och värdet för företagen.
@@ -91,9 +91,9 @@ export function Presentation() {
             tone="sand"
             eyebrow="Värdet för företagen"
             title="Därför går företag in, och med mer."
-            lead="Det här gör ett sponsorbidrag värt mer för företaget, under bygget och åren efter."
+            lead={companyValueHeadline}
           >
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {companyValue.map((v, i) => {
                 const Icon = valueIcons[i];
                 return (
@@ -101,6 +101,11 @@ export function Presentation() {
                     <Icon className="size-6 text-forest-700" aria-hidden />
                     <h3 className="text-lg font-semibold">{v.title}</h3>
                     <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{v.body}</p>
+                    {v.href && (
+                      <Link href={v.href} className="mt-auto text-sm text-forest-700 underline">
+                        {v.linkLabel}
+                      </Link>
+                    )}
                   </div>
                 );
               })}

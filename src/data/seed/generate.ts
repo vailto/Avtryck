@@ -62,7 +62,7 @@ function buildLevels(def: ProjectDef): FundingLevel[] {
 const mainPartnerBenefits = [
   "Artikelserie från byggstart till invigning",
   "Inlägg där Avtryck taggar er vid varje milstolpe",
-  "Skylt vid planen i tre år",
+  "Skylt vid planen i tio år",
   "Bilder och texter för er egen marknadsföring",
   "Uppföljningsreportage efter tre år",
 ];

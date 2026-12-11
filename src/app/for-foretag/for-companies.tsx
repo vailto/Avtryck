@@ -1,12 +1,14 @@
 "use client";
 
 import { ArrowRight, Check } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Stat } from "@/components/ui/stat";
 import { TierMark } from "@/components/ui/tier-mark";
+import { companyValue, companyValueHeadline } from "@/data/pitch";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { companyDashboard, projectById } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -56,7 +58,7 @@ const steps = [
   { title: "Välj ett projekt", body: "Filtrera på ort och fokusområde. Alla projekt är granskade av Avtryck." },
   { title: "Välj partnernivå", body: "Nivån avgör er synlighet. Inga pengar dras förrän projektets grundnivå är nådd." },
   { title: "Följ arbetet", body: "Uppdateringar, delmål och resultat samlas i er översikt." },
-  { title: "Berätta om det", body: "Plakett, diplom, film och färdiga inlägg när projektet är klart." },
+  { title: "Berätta om det", body: "Rapporter om nyttan och pengarna, material att dela och en uppföljning efter tre år." },
 ];
 
 export function ForCompanies() {
@@ -103,7 +105,25 @@ export function ForCompanies() {
 
       <Container className="flex flex-col gap-20 py-16">
         <section className="flex flex-col gap-8">
-          <SectionHeading eyebrow="Det här får ni" title="Ert engagemang syns, länge">
+          <SectionHeading eyebrow="Det här får ni" title={companyValueHeadline} />
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {companyValue.map((v, i) => (
+              <li key={v.title} className="flex flex-col gap-2 border-t-2 border-forest-700 pt-4">
+                <span className="text-xs text-ink-subtle tabular-nums">{i + 1}</span>
+                <h3 className="font-semibold">{v.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-muted">{v.body}</p>
+                {v.href && (
+                  <Link href={v.href} className="text-sm text-forest-700 underline">
+                    {v.linkLabel}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="flex flex-col gap-8">
+          <SectionHeading eyebrow="Materialet" title="Ert engagemang syns, länge">
             Allt material tas fram ur projektets egna data, så siffrorna stämmer alltid med det som faktiskt hänt.
           </SectionHeading>
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">

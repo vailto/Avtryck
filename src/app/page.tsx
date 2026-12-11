@@ -10,7 +10,7 @@ import { ProjectVisual } from "@/components/project/project-visual";
 import { ButtonLink } from "@/components/ui/button";
 import { TierMark } from "@/components/ui/tier-mark";
 import { brand } from "@/brand/brand";
-import { problems } from "@/data/pitch";
+import { companyValue, companyValueHeadline, problems } from "@/data/pitch";
 import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, platformStats, projectById, projectSponsors, projectSummary, publishedProjects } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
@@ -26,7 +26,7 @@ const steps = [
   { title: "Föreningen beskriver projektet", body: "Behov, budget, nivåer och hur nyttan ska mätas. En ansökan räcker." },
   { title: "Avtryck granskar", body: "Elva kontrollpunkter innan projektet får samla in pengar." },
   { title: "Företag väljer projekt och nivå", body: "Pengarna dras först när projektets grundnivå är nådd." },
-  { title: "Projektet blir av och nyttan dokumenteras", body: "Föreningen rapporterar, företagen får diplom, plakett och material att dela." },
+  { title: "Projektet blir av och nyttan dokumenteras", body: "Företagen syns under bygget och får rapporter om nyttan och pengarna. Efter tre år följs projektet upp." },
 ];
 
 export default function HomePage() {
@@ -183,13 +183,8 @@ export default function HomePage() {
             dark
             eyebrow="För företag"
             title="Mer än sponsring"
-            lead="Konkreta projekt där ni finns, med nytta ni kan visa och material ni kan använda."
-            points={[
-              "Granskade projekt i era kommuner och fokusområden",
-              "Plakett på plats, diplom, film och färdiga inlägg",
-              "Mätbar nytta för hållbarhetsrapporten",
-              "Hela engagemanget samlat i en översikt",
-            ]}
+            lead={companyValueHeadline}
+            points={companyValue.map((v) => v.short)}
             action={
               <ButtonLink href="/for-foretag" variant="inverted">
                 Se vad företagen får <ArrowRight />
@@ -248,11 +243,16 @@ export default function HomePage() {
         {/* På mobil en rad att svepa i, i stället för tre stora bilder under varandra. */}
         <div className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 md:grid-cols-3">
           {[
-            { src: "/images/material/plakett.webp", alt: "Plakett vid en färdig fotbollsplan med partnernas namn", label: "Plakett på plats" },
-            { src: "/images/material/diplom.webp", alt: "Projektdiplom i ram och på en laptop", label: "Diplom till partnerna" },
-            { src: "/images/material/some.webp", alt: "LinkedIn-inlägg, affisch och tackkort för ett projekt", label: "Färdigt för sociala medier" },
+            { src: "/images/material/plakett.webp", alt: "Plakett vid en färdig fotbollsplan med partnernas namn", label: "Plakett på plats", href: "/for-foretag" },
+            { src: "/images/material/some.webp", alt: "LinkedIn-inlägg, affisch och tackkort för ett projekt", label: "Inlägg där företagen taggas", href: "/for-foretag" },
+            {
+              src: "/images/material/slutrapport.webp",
+              alt: "Slutrapport, pressmaterial och pressmeddelande",
+              label: "Rapporter om nyttan och pengarna",
+              href: "/for-foretag/exempelrapport",
+            },
           ].map((m) => (
-            <Link key={m.src} href="/for-foretag" className="group flex w-[72%] shrink-0 snap-start flex-col gap-3 sm:w-auto">
+            <Link key={m.src} href={m.href} className="group flex w-[72%] shrink-0 snap-start flex-col gap-3 sm:w-auto">
               <span className="overflow-hidden rounded-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

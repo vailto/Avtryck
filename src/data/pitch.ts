@@ -26,10 +26,9 @@ export const problems = {
 export const backaStory = {
   image: { src: "/images/foto/backa-fore.webp", alt: "Grusplan med två rostiga mål mellan flerfamiljshus i Backa", caption: "Den leriga grusplanen mellan husen i Backa" },
   paragraphs: [
-    "Efter skolan spelar barnen spontanfotboll på Kvarnbackens IF:s konstgräsplan. När lagträningen börjar måste ledarna be dem kliva av mitt i matchen. Det tar emot. Föreningen vill ju att barnen ska komma dit och spela.",
-    "Finns det någon annan plats där de kan spela klart? Alldeles i närheten, mellan husen i Backa, ligger en gammal grusplan som blir lerig när det regnar.",
+    "Varje eftermiddag får barnen kliva av Kvarnbackens plan när lagträningen börjar. Hundra meter bort ligger en lerig grusplan som ingen använder.",
   ],
-  question: "Skulle Kvarnbackens IF och de boende kunna rusta upp den tillsammans?",
+  cta: "Föreningen har idén men inte pengarna. Följ hur den blir av.",
   why: {
     title: "Fler barn och unga ska kunna röra på sig tillsammans.",
     body: "Därför finns Avtryck. Vi hjälper människor med en lokal idé, som Kvarnbackens IF och de boende i Backa, att hitta stöd och företag som vill bidra.",
@@ -62,7 +61,7 @@ export const lanes = [
       "Hitta granskade projekt nära er egen verksamhet.",
       "Se vad partnernivån ger innan ni bestämmer er.",
       "Följ bygget genom uppdateringar och inlägg där ni taggas.",
-      "Få rapport, material och uppföljning när projektet är klart.",
+      "Få rapporter om nyttan och pengarna, och en uppföljning efter tre år.",
     ],
   },
 ];
@@ -70,22 +69,38 @@ export const lanes = [
 /** Avtrycks del i det finstilta. Procentsatsen och affärsmodellen visas bara på investerarsidan. */
 export const FEE_BUDGET_LABEL = "Granskning, spridning och rapporter (Avtryck)";
 
-/** Värdet för företagen. Det som får företag att gå in och komma tillbaka. */
-export const companyValue = [
+/**
+ * Vad företaget får, sagt på ett ställe. Startsidan, För företag, presentationen och guiden läser härifrån,
+ * så att värdet beskrivs likadant överallt.
+ */
+export const companyValueHeadline = "Ni betalar för något som blir av, syns i flera år och går att redovisa krona för krona.";
+
+export const companyValue: { title: string; short: string; body: string; href?: string; linkLabel?: string }[] = [
   {
-    title: "Rapporter",
-    body: "Slutrapport med före och efter, ert bidrag och levererade motprestationer. Underlag till hållbarhetsredovisningen.",
+    title: "Ett projekt ni kan lita på",
+    short: "Granskade projekt, och inga pengar dras under grundnivån",
+    body: "Granskat i elva punkter innan insamlingen öppnar. Inga pengar dras om projektet inte når grundnivån.",
   },
   {
-    title: "Marknadsföring",
-    body: "SoMe-paket, plakett och skylt på plats. Avtryck delar projektet i egna kanaler och taggar er.",
+    title: "Motprestationer bestämda i förväg",
+    short: "Motprestationer som är specade innan ni bestämmer er",
+    body: "Ni ser exakt vad partnernivån ger innan ni bestämmer er, och varje motprestation bockas av när den är levererad.",
   },
   {
-    title: "Reportage",
-    body: "Artikelserie från byggstart till invigning, och ett reportage när projektet följs upp.",
+    title: "Synlighet hela vägen",
+    short: "Artikelserie, taggade inlägg, plakett och färdigt material",
+    body: "En artikelserie från byggstart till invigning, inlägg där ni taggas vid varje milstolpe, en plakett på plats och färdigt material för era egna kanaler.",
   },
   {
-    title: "Uppföljning",
-    body: "Efter tre år: vad förändrades på platsen? Svaren blir ett nytt underlag att dela.",
+    title: "Rapporter om nyttan och pengarna",
+    short: "Slutrapport, ekonomisk rapport och underlag till hållbarhetsredovisningen",
+    body: "En slutrapport med före och efter, och en ekonomisk rapport som visar vart pengarna gick mot budgeten. Dessutom underlag till bokföringen och hållbarhetsredovisningen.",
+    href: "/for-foretag/exempelrapport",
+    linkLabel: "Se en exempelrapport",
+  },
+  {
+    title: "Uppföljning efter tre år",
+    short: "Uppföljning efter tre år, med ett nytt reportage att dela",
+    body: "Vad förändrades på platsen? Avtryck mäter igen, och svaret blir ett nytt reportage att dela.",
   },
 ];

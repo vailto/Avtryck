@@ -32,7 +32,7 @@ export function WelcomeDialog() {
         {backaStory.paragraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}
-        <p className="font-semibold text-forest-800">{backaStory.question}</p>
+        <p className="font-semibold text-forest-800">{backaStory.cta}</p>
       </div>
       {chain && (
         <button
