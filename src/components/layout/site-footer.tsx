@@ -4,7 +4,7 @@ import { Container } from "./container";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 bg-forest-900 text-white/70">
+    <footer className="mt-24 bg-forest-900 text-white/70 print:hidden">
       <Container className="flex flex-col gap-8 py-14 md:flex-row md:items-end md:justify-between">
         <div className="flex max-w-sm flex-col gap-4">
           <Logo inverted />
