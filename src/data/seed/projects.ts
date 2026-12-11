@@ -353,7 +353,7 @@ export const projectDefs: ProjectDef[] = [
     location: loc("Stockholm", "Tensta", "Stockholm", 59.3946, 17.9035),
     organizationId: "o-jarvastjarnan",
     projectLead: "Fatima Ali",
-    image: { src: "/images/projekt/fotbollsplan.webp", alt: "Liten konstgräsplan med sarg mellan bostadshus", tone: "grass" },
+    image: { src: "/images/foto/konstgras-tensta.webp", alt: "Visionsbild: unga spelar fotboll på en inhägnad konstgräsplan med sarg mellan skolan och bostadshusen", tone: "grass", vision: true },
     netKr: 900_000,
     opensAt: "2026-09-01",
     closesAt: "2027-01-15",
