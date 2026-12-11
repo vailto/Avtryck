@@ -78,7 +78,7 @@ Grundtanken är att samma uppgifter används flera gånger. Föreningen lämnar 
 
 ### 4.2 Enkelt för föreningen
 
-- **Initiativresan:** idéstadie med gillningar och engagemang, projektplan med offerter och budget, sedan insamling. Firmor som lämnat offert bjuds in som partners, utan att det påverkar valet av leverantör. Förhandsvisas på `/for-foreningar`.
+- **Initiativresan:** idé utan budget, behovet i delar, offerter på allt eller delar, budget ur valda offerter och egna poster, sedan insamling. Firmor som lämnat offert bjuds in som partners, utan att det påverkar valet av leverantör. Visas som demo på `/initiativtagare/ide` och `/initiativtagare/offerter`; att spara idéer, ta emot riktiga offerter och matcha mål och bidrag återstår.
 - **Återanvändbara upplägg** för olika projekttyper och storlekar. Föreningen får en enkel plan med milstolpar, ansvarig och nästa uppgift. När belysningen monteras kan uppgiften vara ”Ta en bild och berätta vad ni nu kan göra på kvällarna.”
 - På sikt automatiserar Avtryck frågor, påminnelser och utkast, med granskning före publicering.
 

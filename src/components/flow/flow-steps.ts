@@ -32,19 +32,21 @@ const material = `/foretag/material/${MAIN_PROJECT_SLUG}`;
 export const flowSteps: FlowStep[] = [
   {
     title: "Idén",
-    text: "Barnen i Backa får kliva av Kvarnbackens plan när lagträningen börjar. Föreningen vill göra om grusplanen mellan husen och beskriver idén.",
+    text: "Barnen i Backa får kliva av Kvarnbackens plan när lagträningen börjar. Föreningen skriver idén om grusplanen mellan husen, utan budget, och grannarna visar att de vill vara med.",
     href: "/for-foreningar#ide",
     persona: visitor,
     stage: "start",
     target: "ide",
+    links: [{ label: "Skriv en egen idé", href: "/initiativtagare/ide", persona: kvarnbacken }],
   },
   {
-    title: "Planen och offerterna",
-    text: "Avtryck hjälper föreningen att ta reda på vad som behövs och vad det kostar, med riktiga offerter, nuläge och mål.",
-    href: "/for-foreningar#plan",
-    persona: visitor,
+    title: "Offerterna blir budgeten",
+    text: "Avtryck hjälper föreningen att dela upp idén i delar. Företag lämnar offerter på allt eller delar, och föreningen väljer offerter och lägger till egna poster.",
+    href: "/initiativtagare/offerter",
+    persona: kvarnbacken,
     stage: "start",
-    target: "plan",
+    target: "offerter",
+    links: [{ label: "Planen på För föreningar", href: "/for-foreningar#plan", persona: visitor }],
   },
   {
     title: "Granskningen",

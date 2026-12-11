@@ -16,9 +16,10 @@ import { MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { projectById } from "@/data/selectors";
 import { useDemo, useDemoHydration } from "@/data/store";
 import { formatSek } from "@/domain/money";
+import { coversAll, needApproachLabel } from "@/domain/quotes";
 import { cn } from "@/lib/cn";
 
-const CURRENT = 1; // Exemplet står i steget Projektplan.
+const CURRENT = 3; // Exemplet står i steget Budget.
 
 export function ForOrganizations() {
   const hydrated = useDemoHydration();
@@ -27,11 +28,12 @@ export function ForOrganizations() {
   const main = projectById(dataset, MAIN_PROJECT_ID)!;
   const budget = exampleBudget();
 
-  const apply = () => {
+  const go = (href: string) => {
     setPersona({ role: "initiator", organizationId: "o-kvarnbacken" });
     setTourId(null);
-    router.push("/initiativtagare/ansok");
+    router.push(href);
   };
+  const startIdea = () => go("/initiativtagare/ide");
 
   return (
     <div className={hydrated ? "" : "opacity-0"}>
@@ -40,12 +42,12 @@ export function ForOrganizations() {
           <span className="eyebrow">För föreningar</span>
           <h1 className="max-w-3xl text-4xl leading-tight tracking-tight text-balance md:text-5xl">Från idé till invigning, ett steg i taget.</h1>
           <p className="max-w-2xl text-lg leading-relaxed text-ink-muted">
-            Börja med idén och se om den får stöd. Gör sedan en plan med riktiga offerter, och samla in pengarna när budgeten är klar. Avtryck hjälper er hela
-            vägen.
+            Börja med en idé, utan budget. Avtryck hjälper er att reda ut vad som behövs, företag lämnar offerter på allt eller delar, och när ni valt
+            offerter har ni er budget. Sedan söker ni sponsorer och backare.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Button size="lg" onClick={apply}>
-              Sök finansiering i dag <ArrowRight />
+            <Button size="lg" onClick={startIdea}>
+              Börja med en idé <ArrowRight />
             </Button>
             <a href="#ide" className="inline-flex h-12 items-center rounded-md border border-line-strong px-5 font-medium hover:bg-sand-100">
               Se ett exempel
@@ -59,15 +61,14 @@ export function ForOrganizations() {
 
         <section className="flex flex-col gap-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Resan" title="Fyra steg från idé till genomfört" />
-            <Badge tone="outline">Idé och projektplan är kommande funktioner</Badge>
+            <SectionHeading eyebrow="Resan" title="Från idé till genomfört" />
+            <Badge tone="outline">Idé till budget visas som demo</Badge>
           </div>
-          <ol className="grid gap-4 md:grid-cols-4">
+          <ol className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {journeyStages.map((s, i) => (
               <li key={s.id} className={cn("flex flex-col gap-2 border-t-2 pt-4", i <= CURRENT ? "border-forest-700" : "border-line-strong")}>
                 <span className="flex items-center gap-2 text-xs text-ink-subtle">
                   Steg {i + 1}
-                  {i < 2 && <Badge tone="outline">Kommande</Badge>}
                 </span>
                 <h3 className="font-semibold">{s.title}</h3>
                 <p className="hidden text-sm leading-relaxed text-ink-muted sm:block">{s.body}</p>
@@ -78,13 +79,13 @@ export function ForOrganizations() {
 
         <section className="flex flex-col gap-8">
           <SectionHeading eyebrow="Exempel" title={ex.name}>
-            Så här såg projektet med grusplanen ut innan insamlingen startade. Idé och projektplan förhandsvisar kommande funktioner.
+            Så här såg projektet med grusplanen ut innan insamlingen startade: först idén utan budget, sedan offerterna som blev budgeten.
           </SectionHeading>
 
           <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
             <article id="ide" data-tour="ide" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
-                <span className="eyebrow">Steg 1 · Idé</span>
+                <span className="eyebrow">Steg 1 · Idé, utan budget</span>
                 <Badge tone="positive">
                   <Check className="size-3" aria-hidden /> Stöd visat
                 </Badge>
@@ -119,18 +120,28 @@ export function ForOrganizations() {
 
             <article id="plan" data-tour="plan" className="flex scroll-mt-24 flex-col gap-5 rounded-lg border border-line bg-surface p-6">
               <div className="flex items-center justify-between">
-                <span className="eyebrow">Steg 2 · Projektplan</span>
+                <span className="eyebrow">Steg 2–4 · Behov, offerter och budget</span>
                 <Badge tone="positive">
                   <Check className="size-3" aria-hidden /> Klar
                 </Badge>
               </div>
-              <h3 className="font-semibold">Offerter</h3>
+              <h3 className="font-semibold">Behovet</h3>
+              <ul className="flex flex-col divide-y divide-line text-sm">
+                {ex.parts.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                    <span>{p.label}</span>
+                    <Badge tone="outline">{needApproachLabel[p.approach]}</Badge>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="font-semibold">Offerter, på hela planen och på delar</h3>
               <ul className="flex flex-col divide-y divide-line text-sm">
                 {ex.quotes.map((q) => (
                   <li key={q.id} className="flex items-start justify-between gap-4 py-3">
                     <div className="flex flex-col gap-0.5">
                       <span className="flex items-center gap-2 font-medium">
                         {q.supplier}
+                        {coversAll(q, ex.parts) && <Badge tone="outline">Hela planen</Badge>}
                         {q.chosen ? <Badge tone="forest">Vald</Badge> : <Badge tone="neutral">Ej vald</Badge>}
                       </span>
                       <span className="text-xs text-ink-muted">{q.scope}</span>
@@ -156,6 +167,9 @@ export function ForOrganizations() {
                 </div>
                 <p className="text-xs text-ink-subtle">Grundnivån inkluderar även granskning, spridning och rapporter.</p>
               </dl>
+              <Link href="/initiativtagare/offerter" className="text-sm font-medium text-forest-700">
+                Välj offerter och se budgeten ändras →
+              </Link>
               <div data-tour="nulage" className="flex scroll-mt-24 flex-col gap-3 rounded-md border border-line p-4 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-medium">Utgångsläge och mål</span>
@@ -231,9 +245,9 @@ export function ForOrganizations() {
         <Givebacks />
 
         <section className="flex flex-col items-start gap-4 rounded-lg bg-forest-800 p-8 text-white md:p-10">
-          <h2 className="text-2xl tracking-tight">Steg 3 och 4 finns redan</h2>
+          <h2 className="text-2xl tracking-tight">Prova själv</h2>
           <p className="max-w-2xl leading-relaxed text-white/80">
-            Finansiering och genomförande fungerar redan i plattformen. Se hur det går för {main.name} nu, eller sök finansiering för ett eget projekt.
+            Skriv en idé och se hur den blir en offertförfrågan, eller se hur det går för {main.name} nu när budgeten är klar.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
@@ -242,8 +256,8 @@ export function ForOrganizations() {
             >
               Se projektet i finansiering <ArrowRight className="size-4" />
             </Link>
-            <Button variant="inverted" onClick={apply} className="border border-white/40 bg-transparent text-white hover:bg-white/10">
-              Sök finansiering
+            <Button variant="inverted" onClick={startIdea} className="border border-white/40 bg-transparent text-white hover:bg-white/10">
+              Börja med en idé
             </Button>
           </div>
         </section>

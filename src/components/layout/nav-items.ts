@@ -57,6 +57,7 @@ export const navItems: NavItem[] = [
       {
         links: [
           { href: "/for-foreningar", label: "Så fungerar det", persona: visitor },
+          { href: "/initiativtagare/ide", label: "Starta med en idé", persona: kvarnbacken },
           { href: "/initiativtagare/ansok", label: "Sök finansiering", persona: kvarnbacken },
         ],
       },
@@ -64,6 +65,7 @@ export const navItems: NavItem[] = [
         title: "Kvarnbackens IF",
         links: [
           { href: "/initiativtagare", label: "Projektportalen", persona: kvarnbacken },
+          { href: "/initiativtagare/offerter", label: "Grusplanen, offerter och budget", persona: kvarnbacken },
           { href: `/initiativtagare/${MAIN_PROJECT_SLUG}`, label: "Grusplanen, föreningens vy", persona: kvarnbacken },
           { href: organizationPath(MAIN_ORGANIZATION_ID), label: "Föreningens profil", persona: visitor },
         ],
