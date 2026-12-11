@@ -4,9 +4,9 @@ import { ArrowRight, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Container } from "@/components/layout/container";
 import { AttachmentDialog } from "@/components/report/attachment-dialog";
-import { BookkeepingPage, DocumentsPage, PeriodizationPage, TaxPage } from "@/components/report/report-finance";
-import { GoalsPage, ImpactPage } from "@/components/report/report-impact";
-import { ContentsPage, CounterperformancePage, CoverPage, SummaryPage, TimelinePage, ValuationPages } from "@/components/report/report-pages";
+import { FinancePage, TaxDocsPage } from "@/components/report/report-finance";
+import { ImpactPage } from "@/components/report/report-impact";
+import { CounterValuePage, CoverPage, SummaryPage } from "@/components/report/report-pages";
 import { AttachmentContext } from "@/components/report/report-ui";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { generateDataset } from "@/data/seed/generate";
@@ -48,7 +48,7 @@ export function ExampleReport() {
               <Button onClick={() => window.print()}>
                 <Download /> Spara som PDF
               </Button>
-              <ButtonLink href="#rapport-sida-3" variant="secondary">
+              <ButtonLink href="#rapport-sida-2" variant="secondary">
                 Till sammanfattningen
               </ButtonLink>
             </div>
@@ -56,20 +56,12 @@ export function ExampleReport() {
         </section>
 
         <div className="flex flex-col gap-8 bg-sand-100 px-3 py-8 sm:px-6 sm:py-12 print:gap-0 print:bg-white print:p-0">
-          {[
-            <CoverPage key={1} r={r} />,
-            <ContentsPage key={2} />,
-            <SummaryPage key={3} r={r} />,
-            <CounterperformancePage key={4} r={r} />,
-            <TimelinePage key={5} />,
-            <ValuationPages key={6} r={r} />,
-            <BookkeepingPage key={8} r={r} />,
-            <PeriodizationPage key={9} r={r} />,
-            <TaxPage key={10} r={r} />,
-            <DocumentsPage key={11} />,
-            <ImpactPage key={12} r={r} />,
-            <GoalsPage key={13} />,
-          ]}
+          <CoverPage r={r} />
+          <SummaryPage r={r} />
+          <CounterValuePage r={r} />
+          <FinancePage r={r} />
+          <TaxDocsPage r={r} />
+          <ImpactPage r={r} />
         </div>
 
         <section className="print:hidden">
