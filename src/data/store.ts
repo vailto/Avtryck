@@ -110,7 +110,7 @@ const MAIN_COMPLETION_UPDATE = {
 
 const STORAGE_KEY = "avtryck-demo";
 /** Höj när seeden ändras. Annars visar webbläsare som redan besökt demon den gamla datan ur localStorage. */
-const STORAGE_VERSION = 16;
+const STORAGE_VERSION = 17;
 
 function need<T>(x: T | undefined): T {
   if (x === undefined) throw new Error("Posten hittades inte");
