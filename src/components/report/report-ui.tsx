@@ -17,7 +17,7 @@ import {
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 
-export const REPORT_PAGES = 13;
+export const REPORT_PAGES = 6;
 
 /** Öppnar en bilaga i rapporten. Sätts av sidan som äger dialogen. */
 export const AttachmentContext = createContext<(id: AttachmentId) => void>(() => {});
