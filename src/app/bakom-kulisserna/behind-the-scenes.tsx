@@ -45,8 +45,8 @@ const feeCoverage = [
       "Granskningen innan insamlingen öppnar",
       "Projektsida, avtal, fakturering och utbetalning",
       "Spridning i Avtrycks egna kanaler, där initiativtagaren och sponsorerna taggas",
-      "Digitalt diplom, SoMe-paket, slutrapport och underlag till hållbarhetsredovisningen",
-      "Treårsuppföljningen och ett reportage som sponsorerna kan dela",
+      "Grundpaketet till företagen: avtal, översikt med leveransuppföljning, Impact Report, certifiering och underlag till hållbarhetsredovisningen",
+      "Material enligt partnernivån, treårsuppföljningen och ett reportage som sponsorerna kan dela",
     ],
   },
   {
@@ -60,7 +60,8 @@ const feeCoverage = [
   {
     title: "Säljs separat, ej verifierat",
     items: [
-      "Film och artikelserie utöver det som ingår i de högsta nivåerna i större projekt",
+      "Premiumpaketet: fullständig ekonomirapport och Impact Report varje år i tre år (5 000 kr i exemplet, ingår från Platinum)",
+      "Film och artikelserie utöver det som ingår i partnernivåerna",
       "Sponsorpaket med extra synlighet för företag",
       "Marknadsföring av projektet för föreningar",
     ],
@@ -70,7 +71,7 @@ const feeCoverage = [
 const roadmap = [
   {
     title: "Demo av plattformen",
-    body: "Den här demon visar hela flödet från ansökan till slutrapport.",
+    body: "Den här demon visar hela flödet från ansökan till Impact Report.",
   },
   {
     title: "De första föreningarna",

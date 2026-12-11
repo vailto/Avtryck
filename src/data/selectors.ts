@@ -9,6 +9,8 @@ import { backaFollowUp } from "./journey";
 import type { Company, Dataset, Organization, Project, Sponsorship } from "@/domain/types";
 import { platformFee } from "@/domain/money";
 import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "./seed/catalog";
+import { deliverablesFor, deliverableTitle, type Deliverable } from "./offer";
+import { countDeliveries, deliveryState, type DeliveryState } from "@/domain/deliveries";
 
 export function projectById(d: Dataset, id: string): Project | undefined {
   return d.projects.find((p) => p.id === id);
@@ -166,6 +168,10 @@ export function companyDashboard(d: Dataset, companyId: string, now: string) {
         funding: fundingSnapshot(project, d.transactions, now),
       };
     })
+    .map((r) => {
+      const deliveries = projectDeliveries(r.project, r.tier.tone, r.funding, now);
+      return { ...r, deliveries, deliveryCounts: countDeliveries(deliveries.map((x) => x.state)) };
+    })
     .sort((a, b) => b.sponsorship.createdAt.localeCompare(a.sponsorship.createdAt));
   const thisYearOre = rows.filter((r) => r.sponsorship.createdAt.startsWith(year)).reduce((s, r) => s + r.sponsorship.amountOre, 0);
   const completed = rows.filter((r) => r.project.completedAt).length;
@@ -191,7 +197,32 @@ export function companyDashboard(d: Dataset, companyId: string, now: string) {
     municipalities: areas.size,
     results: overview.results,
     updates,
+    deliveries: countDeliveries(rows.filter((r) => r.project.executionStatus !== "cancelled").flatMap((r) => r.deliveries.map((x) => x.state))),
   };
+}
+
+export interface ProjectDelivery {
+  deliverable: Deliverable;
+  title: string;
+  state: DeliveryState;
+  at?: string;
+}
+
+/**
+ * Vad ett företag på en nivå får i ett projekt, och vad som är levererat, löpande eller återstår.
+ * Samma lista i översikten och på materialsidan. Demoföretagen har inte köpt premiumpaketet; det ingår från Platinum.
+ */
+export function projectDeliveries(project: Project, tone: Project["tiers"][number]["tone"], funding: FundingSnapshot, now: string): ProjectDelivery[] {
+  const stage = {
+    fundingReached: funding.levelsReached.length > 0 || Boolean(project.completedAt),
+    started: !["not_started", "planning", "cancelled"].includes(project.executionStatus),
+    completedAt: project.completedAt,
+  };
+  return deliverablesFor(tone).map((deliverable) => ({
+    deliverable,
+    title: deliverableTitle(deliverable, project.placeTerms),
+    ...deliveryState(deliverable.delivery, stage, now),
+  }));
 }
 
 /** Allt administratörens översikt behöver: köer, risker och plattformens nyckeltal. */
@@ -452,4 +483,11 @@ export function investorMetrics(d: Dataset, now: string) {
     /** Ett typiskt finansierat projekt: medianen av insamlat belopp. */
     unit: { grossOre: median, feeOre: platformFee(median), netOre: median - platformFee(median) },
   };
+}
+
+/** Leveranserna för ett företag i ett projekt, för materialsidan. */
+export function companyProjectDeliveries(d: Dataset, projectId: string, tone: Project["tiers"][number]["tone"], now: string): ProjectDelivery[] {
+  const project = projectById(d, projectId);
+  if (!project) return [];
+  return projectDeliveries(project, tone, fundingSnapshot(project, d.transactions, now), now);
 }

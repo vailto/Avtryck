@@ -129,7 +129,7 @@ export function employerBranding(d: Dataset, companyId: string, now: string) {
   };
 }
 
-/** Årlig impact report för kunder och medarbetare: samma siffror som hållbarhetsrapporten, med årets höjdpunkter. */
+/** Årssammanställning för kunder och medarbetare: samma siffror som hållbarhetsrapporten, med årets höjdpunkter. */
 export function annualImpactReport(d: Dataset, companyId: string, now: string) {
   const r = sustainabilityReport(d, companyId, now);
   const completedThisYear = r.rows.filter((row) => row.project.completedAt?.startsWith(r.year));

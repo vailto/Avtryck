@@ -3,6 +3,7 @@
 import { ArrowRight, Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Container } from "@/components/layout/container";
+import { usePrintOnLoad } from "@/components/report/use-print-on-load";
 import { AttachmentDialog } from "@/components/report/attachment-dialog";
 import { FinancePage, TaxDocsPage } from "@/components/report/report-finance";
 import { ImpactPage } from "@/components/report/report-impact";
@@ -12,6 +13,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { generateDataset } from "@/data/seed/generate";
 import { agreement, automationSources, sponsorReport, type AttachmentId } from "@/data/sponsor-report";
 import { formatSek } from "@/domain/money";
+import { ProductFamily } from "../impact-report/impact-report";
 
 /** Traditionell sponsring jämfört med Avtryck, för den som vill förstå varför rapporten spelar roll. */
 const compare = [
@@ -19,10 +21,11 @@ const compare = [
   ["Värdering", "Saknas eller görs i efterhand", "Prislista, referenspriser och metod per rad"],
   ["Bevis på leverans", "Samlas in av marknadsavdelningen", "Foton, länkar och statistik loggas när de levereras"],
   ["Bokföring", "Ekonomi frågar efter underlag", "Fakturor, kontering och periodiseringsplan klara"],
-  ["Samhällsnytta", "En bild och ett tack", "Före och efter, märkt med hur säker uppgiften är, följs upp i tre år"],
+  ["Samhällsnytta", "En bild och ett tack", "Före och efter, märkt med hur säker uppgiften är, följs upp årligen i tre år"],
 ];
 
 export function ExampleReport() {
+  usePrintOnLoad();
   // Rapporten räknas fram ur demons utgångsdata, så att den ser likadan ut var i guiden besökaren än befinner sig.
   const r = useMemo(() => sponsorReport(generateDataset()), []);
   const [open, setOpen] = useState<AttachmentId | null>(null);
@@ -34,11 +37,11 @@ export function ExampleReport() {
         <section className="border-b border-line bg-sand-50 print:hidden">
           <Container className="flex flex-col gap-6 py-10 md:flex-row md:items-end md:justify-between md:py-14">
             <div className="flex max-w-2xl flex-col gap-3">
-              <span className="eyebrow text-forest-700">Exempelrapport för företag</span>
+              <span className="eyebrow text-forest-700">Ekonomirapport · exempel</span>
               <h1 className="text-3xl leading-tight md:text-4xl">Underlaget som ekonomichefen, marknadschefen och revisorn behöver</h1>
               <p className="text-lg leading-relaxed text-ink-muted">
-                Så ser rapporten ut för ett företag som har finansierat {formatSek(agreement.sponsorshipOre)} av Backaplanen och valt premiumpaketet. Allt är samlat:
-                kostnad, motprestationer, värdering, bokföring, bilagor och samhällsnytta.
+                Så ser ekonomirapporten ut för ett företag som har finansierat {formatSek(agreement.sponsorshipOre)} av Backaplanen på Gold-nivå och köpt premiumpaketet,
+                där rapporten ingår. Allt är samlat: kostnad, motprestationer, värdering, bokföring, bilagor och samhällsnytta.
               </p>
               <p className="text-sm text-ink-muted">
                 Företaget och alla belopp i rapporten är påhittade, och marknadsvärdena är illustrativa. Avtryck garanterar inte avdragsrätt.
@@ -109,6 +112,9 @@ export function ExampleReport() {
               </ul>
               <p className="text-xs text-ink-muted">I demon är rapporten ett exempel. Prislistan, leveransloggen och nedladdning per bokslutsdatum byggs i den riktiga plattformen.</p>
             </div>
+          </Container>
+          <Container className="pb-16">
+            <ProductFamily current="/for-foretag/exempelrapport" />
           </Container>
         </section>
       </div>

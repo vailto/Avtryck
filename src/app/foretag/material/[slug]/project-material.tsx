@@ -16,10 +16,12 @@ import { linkedInText, SomeCard, someFormats, Template } from "@/components/mate
 import { useOrigin } from "@/components/material/use-origin";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { benefitDelivery, certificateFor, plaqueFor, reportFor } from "@/data/materials";
+import { certificateFor, plaqueFor, reportFor } from "@/data/materials";
 import { pressReleaseFor, pressReleaseText } from "@/data/press";
 import { MAIN_COMPANY_ID } from "@/data/seed/catalog";
-import { projectBySlug } from "@/data/selectors";
+import { valueAreas } from "@/data/offer";
+import { companyProjectDeliveries, projectBySlug } from "@/data/selectors";
+import type { DeliveryState } from "@/domain/deliveries";
 import { useDemoData } from "@/data/use-demo-data";
 import { measurementKindLabel } from "@/domain/impact";
 import { formatPercent, formatSek } from "@/domain/money";
@@ -32,7 +34,7 @@ const sections = [
   { id: "film", label: "Projektfilm" },
   { id: "some", label: "SoMe-paket" },
   { id: "press", label: "Press" },
-  { id: "rapport", label: "Slutrapport" },
+  { id: "rapport", label: "Impact Report" },
 ];
 
 export function ProjectMaterial({ slug }: { slug: string }) {
@@ -72,7 +74,7 @@ function useBusy() {
 }
 
 function Content({ slug }: { slug: string }) {
-  const { dataset, persona } = useDemoData();
+  const { dataset, persona, today } = useDemoData();
   const origin = useOrigin();
   const plaqueRef = useRef<SVGSVGElement>(null);
   const { busy, run } = useBusy();
@@ -86,6 +88,7 @@ function Content({ slug }: { slug: string }) {
   const report = reportFor(dataset, project.id, persona.companyId);
   const plaque = plaqueFor(dataset, project.id);
   const press = pressReleaseFor(dataset, project.id, persona.companyId);
+  const deliveries = cert ? companyProjectDeliveries(dataset, project.id, cert.tier.tone, today) : [];
 
   if (!cert || !report || !plaque || !press) {
     return (
@@ -98,7 +101,7 @@ function Content({ slug }: { slug: string }) {
             </ButtonLink>
           }
         >
-          Diplom, plakett, film, SoMe-paket och slutrapport skapas när projektet är färdigställt.
+          Diplom, plakett, film, SoMe-paket och Impact Report skapas när projektet är färdigställt.
         </EmptyState>
       </Container>
     );
@@ -300,11 +303,11 @@ function Content({ slug }: { slug: string }) {
 
         <Section
           id="rapport"
-          title="Slutrapport"
-          lead="Vad det blev: före och efter, vad projektet som helhet har åstadkommit, ert bidrag och levererade motprestationer. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
+          title="Avtryck Impact Report"
+          lead="Vad det blev: före och efter, vad projektet som helhet har åstadkommit, ert bidrag och era leveranser. Den är inte en certifiering enligt lagstadgade rapporteringskrav."
           actions={
             <Button onClick={() => run("report", () => downloadReportPdf(report, origin))} disabled={busy === "report"}>
-              <Download /> {busy === "report" ? "Skapar PDF…" : "Ladda ner slutrapport"}
+              <Download /> {busy === "report" ? "Skapar PDF…" : "Ladda ner Impact Report"}
             </Button>
           }
         >
@@ -313,53 +316,54 @@ function Content({ slug }: { slug: string }) {
             {project.beforeAfter && <BeforeAfter pair={project.beforeAfter} initial="after" />}
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 text-sm">
-                <h3 className="font-semibold">Motprestationer, {cert.tier.name}</h3>
-                <ul className="flex flex-col gap-2.5">
-                  {cert.tier.benefits.map((b) => {
-                    const d = benefitDelivery(b, project, report.followUpAt);
-                    return (
-                      <li key={b} className="flex flex-col gap-1">
-                        <span className="flex items-start justify-between gap-3">
-                          <span>{b}</span>
-                          {d.status === "delivered" ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-forest-50 px-2 py-0.5 text-xs font-medium text-forest-800">
-                              <Check className="size-3" aria-hidden /> Levererat
+                <h3 className="font-semibold">Leveranser, {cert.tier.name}</h3>
+                {valueAreas.map((area) => {
+                  const items = deliveries.filter((x) => x.deliverable.area === area.id);
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={area.id} className="flex flex-col gap-2">
+                      <span className="text-xs font-semibold tracking-wide text-forest-800 uppercase">{area.title}</span>
+                      <ul className="flex flex-col gap-2">
+                        {items.map((x) => (
+                          <li key={x.deliverable.id} className="flex flex-col gap-1">
+                            <span className="flex items-start justify-between gap-3">
+                              <span>{x.title}</span>
+                              <DeliveryBadge state={x.state} at={x.at} />
                             </span>
-                          ) : (
-                            <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">
-                              Planerat {d.at ? formatMonth(d.at) : ""}
-                            </span>
-                          )}
-                        </span>
-                        {d.href && (
-                          <a href={d.href} className="text-xs text-forest-700 underline-offset-4 hover:underline">
-                            Se det som levererats
-                          </a>
-                        )}
-                        {d.articles && report.updates.length > 0 && (
-                          <details className="text-xs">
-                            <summary className="cursor-pointer text-forest-700">Se de {report.updates.length} publicerade delarna</summary>
-                            <ol className="mt-1.5 flex flex-col gap-1 border-l border-line pl-3 text-ink-muted">
-                              {report.updates.map((u) => (
-                                <li key={u.at + u.title}>
-                                  {formatDate(u.at)} · <span className="text-ink">{u.title}</span>
-                                </li>
-                              ))}
-                            </ol>
-                          </details>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                            {x.state !== "upcoming" && x.deliverable.anchor && (
+                              <a href={x.deliverable.anchor} className="text-xs text-forest-700 underline-offset-4 hover:underline">
+                                Se det som levererats
+                              </a>
+                            )}
+                            {x.deliverable.delivery === "articles" && report.updates.length > 0 && (
+                              <details className="text-xs">
+                                <summary className="cursor-pointer text-forest-700">Se de {report.updates.length} publicerade delarna</summary>
+                                <ol className="mt-1.5 flex flex-col gap-1 border-l border-line pl-3 text-ink-muted">
+                                  {report.updates.map((u) => (
+                                    <li key={u.at + u.title}>
+                                      {formatDate(u.at)} · <span className="text-ink">{u.title}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </details>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-5 text-sm">
-                <h3 className="font-semibold">Underlag till bokföringen</h3>
+                <h3 className="font-semibold">Ekonomiskt underlag</h3>
                 <p className="text-ink-muted">
-                  {cert.amount} till {report.organization.name} via Avtryck, med datum, avtal och avtalade motprestationer.
+                  {cert.amount} till {report.organization.name} via Avtryck, med avtal, fakturor och leveransbekräftelser.
+                  {deliveries.some((x) => x.deliverable.id === "finance-report")
+                    ? " Ekonomirapporten med värdering, bokföringsunderlag och periodisering ingår på er nivå."
+                    : " Ekonomirapporten med värdering, bokföringsunderlag och periodisering ingår i premiumpaketet."}
                 </p>
                 <Link href="/for-foretag/exempelrapport" className="text-xs text-forest-700 underline-offset-4 hover:underline">
-                  Se hur den ekonomiska rapporten ser ut, med värdering, kontering och bilagor
+                  Se hur ekonomirapporten ser ut
                 </Link>
               </div>
               <div className="flex flex-col gap-2 rounded-lg border border-dashed border-line-strong bg-surface p-5 text-sm">
@@ -420,4 +424,15 @@ function Content({ slug }: { slug: string }) {
       </Container>
     </div>
   );
+}
+
+function DeliveryBadge({ state, at }: { state: DeliveryState; at?: string }) {
+  if (state === "delivered")
+    return (
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-forest-50 px-2 py-0.5 text-xs font-medium text-forest-800">
+        <Check className="size-3" aria-hidden /> Levererat
+      </span>
+    );
+  if (state === "ongoing") return <span className="shrink-0 rounded-full bg-sand-100 px-2 py-0.5 text-xs text-ink-muted">Löpande</span>;
+  return <span className="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs text-ink-muted">Planerat {at ? formatMonth(at) : ""}</span>;
 }

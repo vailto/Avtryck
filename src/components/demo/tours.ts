@@ -92,7 +92,7 @@ export function tours(d: Dataset): Tour[] {
         {
           title: "Nordvik går in",
           part: "Backa",
-          text: "Nordvik, ett lokalt företag, hittar planen. Före beslutet ser de exakt vad de får: artikelserie, inlägg där de taggas, en skylt vid planen i tio år och rapporter om nyttan och pengarna.",
+          text: "Nordvik, ett lokalt företag, hittar planen. Före beslutet ser de exakt vad de får: marknadsvärderade motprestationer, artikelserie och skylt vid planen i tio år, Impact Report och uppföljning i tre år.",
           href: mainHref,
           persona: company,
           stage: "start",
@@ -123,7 +123,7 @@ export function tours(d: Dataset): Tour[] {
         {
           title: "Vad det blev",
           part: "Backa",
-          text: "Vad förändrades för barnen och ungdomarna som bor här? Nordviks rapport visar svaret före och efter, Nordviks bidrag och motprestationerna.",
+          text: "Vad förändrades för barnen och ungdomarna som bor här? Nordviks Impact Report visar svaret före och efter, Nordviks bidrag och vad som är levererat.",
           href: materialHref,
           persona: company,
           stage: "completed",

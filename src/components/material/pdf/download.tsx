@@ -32,7 +32,7 @@ export async function downloadReportPdf(data: ReportData, origin: string) {
   ]);
   registerPdfFonts(origin);
   const blob = await pdf(<ReportPdf data={data} origin={origin} />).toBlob();
-  save(blob, `slutrapport-${data.project.slug}.pdf`);
+  save(blob, `impact-report-${data.project.slug}.pdf`);
 }
 
 export function downloadSvg(svg: SVGSVGElement, filename: string) {

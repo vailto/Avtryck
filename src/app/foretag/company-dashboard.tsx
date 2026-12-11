@@ -164,9 +164,16 @@ export function CompanyDashboard() {
         </section>
 
         <section className="flex flex-col gap-6">
-          <SectionHeading eyebrow="Projekt" title="Era projekt" />
+          <SectionHeading eyebrow="Projekt" title="Era projekt och leveranser">
+            Varje motprestation och rapport i avtalen följs upp: vad ni har fått, vad som löper och vad som återstår att leverera.
+          </SectionHeading>
+          <div className="grid grid-cols-3 gap-3">
+            <DeliveryTile value={d.deliveries.delivered} label="Levererat" />
+            <DeliveryTile value={d.deliveries.ongoing} label="Löpande" />
+            <DeliveryTile value={d.deliveries.upcoming} label="Återstår" />
+          </div>
           <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
-            <table className="w-full min-w-[880px] text-sm">
+            <table className="w-full min-w-[1000px] text-sm">
               <thead className="bg-sand-50 text-left text-xs text-ink-muted">
                 <tr>
                   <th className="px-5 py-3 font-medium">Projekt</th>
@@ -174,6 +181,7 @@ export function CompanyDashboard() {
                   <th className="px-5 py-3 text-right font-medium">Belopp</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 font-medium">Framsteg</th>
+                  <th className="px-5 py-3 font-medium">Leveranser</th>
                   <th className="px-5 py-3 text-right font-medium">Datum</th>
                   <th className="px-5 py-3 font-medium">
                     <span className="sr-only">Material</span>
@@ -221,6 +229,17 @@ export function CompanyDashboard() {
                             </div>
                           );
                         })()}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-col text-xs">
+                          <span className="text-ink">
+                            {r.deliveryCounts.delivered} av {r.deliveries.length} levererade
+                          </span>
+                          <span className="text-ink-muted">
+                            {r.deliveryCounts.ongoing > 0 ? `${r.deliveryCounts.ongoing} löpande · ` : ""}
+                            {r.deliveryCounts.upcoming} återstår
+                          </span>
+                        </div>
                       </td>
                       <td className="tabular px-5 py-3.5 text-right text-ink-muted">{formatDate(r.sponsorship.createdAt)}</td>
                       <td className="px-5 py-3.5 text-right">
@@ -323,6 +342,15 @@ function ChartCard({ title, text, children }: { title: string; text: string; chi
         <p className="text-sm text-ink-muted">{text}</p>
       </div>
       {children}
+    </div>
+  );
+}
+
+function DeliveryTile({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-lg border border-line bg-surface p-4">
+      <span className="tabular text-2xl font-semibold">{value}</span>
+      <span className="text-sm text-ink-muted">{label}</span>
     </div>
   );
 }

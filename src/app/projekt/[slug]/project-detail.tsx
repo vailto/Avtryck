@@ -22,6 +22,7 @@ import { MAIN_COMPANY_ID, MAIN_PROJECT_ID } from "@/data/seed/catalog";
 import { categoryName, companyPath, nordvikDeal, organizationPath, projectBySlug, projectEvents, projectSponsors, projectSummary } from "@/data/selectors";
 import { useDemoData } from "@/data/use-demo-data";
 import { caseStory } from "@/data/cases";
+import { basePackageLine, deliverablesFor, deliverableTitle, valueAreas } from "@/data/offer";
 import { budgetBreakdown, tierUsage } from "@/domain/funding";
 import { currentMetricValues, measurementKindLabel } from "@/domain/impact";
 import { formatSek, formatSekCompact } from "@/domain/money";
@@ -267,6 +268,7 @@ export function ProjectDetail({ slug }: { slug: string }) {
                           </span>
                         </div>
                         <p className="text-sm text-ink-muted">{tier.benefits.join(" · ")}</p>
+                        <TierContents tone={tier.tone} terms={project.placeTerms} />
                       </div>
                       <Button variant={tier.tone === "main" ? "primary" : "secondary"} disabled={disabled} onClick={() => setSelectedTier(tier)}>
                         {isFull ? "Fullt" : "Välj nivå"}
@@ -275,6 +277,12 @@ export function ProjectDetail({ slug }: { slug: string }) {
                   );
                 })}
               </ul>
+              <p className="text-sm text-ink-muted">
+                {basePackageLine}{" "}
+                <Link href="/for-foretag#nivaer" className="text-forest-700 underline-offset-4 hover:underline">
+                  Jämför nivåerna
+                </Link>
+              </p>
               {ownSponsorship && <p className="text-sm text-forest-700">Ni backar redan projektet som {tierOf(ownSponsorship.tierId).name}.</p>}
             </Block>
           )}
@@ -498,5 +506,32 @@ function ShareButton() {
     >
       {copied ? <Check aria-hidden /> : <Share2 aria-hidden />} {copied ? "Länken kopierad" : "Dela projektet"}
     </Button>
+  );
+}
+
+/** Allt som ingår på nivån, grupperat efter de fyra kundvärdena. Samma katalog som jämförelsen på För företag. */
+function TierContents({ tone, terms }: { tone: Project["tiers"][number]["tone"]; terms: Project["placeTerms"] }) {
+  const items = deliverablesFor(tone);
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer text-forest-700">Visa allt som ingår ({items.length})</summary>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        {valueAreas.map((a) => (
+          <div key={a.id} className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-ink">{a.title}</span>
+            <ul className="flex flex-col gap-0.5 text-ink-muted">
+              {items
+                .filter((d) => d.area === a.id)
+                .map((d) => (
+                  <li key={d.id} className="flex gap-1.5">
+                    <Check className="mt-1 size-3 shrink-0 text-forest-700" aria-hidden />
+                    {deliverableTitle(d, terms)}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }

@@ -20,7 +20,8 @@ import type {
 } from "@/domain/types";
 import { categories, companies, CURATED_COMPANY_IDS, DEMO_TODAY, MAIN_PROJECT_ID, organizations } from "./catalog";
 import { projectDefs, type ProjectDef } from "./projects";
-import { standardBudget, standardMetrics, standardTiers, tierBenefits } from "./templates";
+import { tierBenefitLines } from "../offer";
+import { standardBudget, standardMetrics, standardTiers } from "./templates";
 
 export const SEED = 20_261_208;
 
@@ -58,14 +59,8 @@ function buildLevels(def: ProjectDef): FundingLevel[] {
   ];
 }
 
-/** Main Partner på Backaplanen: motprestationer som går att se före beslutet och följa upp efteråt. */
-const mainPartnerBenefits = [
-  "Artikelserie från byggstart till invigning",
-  "Inlägg där Avtryck taggar er vid varje milstolpe",
-  "Skylt vid planen i tio år",
-  "Bilder och texter för er egen marknadsföring",
-  "Uppföljningsreportage efter tre år",
-];
+/** Backaplanen: skylten får sitta i tio år enligt avtalet med staden, som äger marken. */
+export const BACKA_PLACE_TERMS = { signYears: 10 };
 
 function mainProjectTiers(): SponsorshipTier[] {
   const t = (
@@ -80,7 +75,7 @@ function mainProjectTiers(): SponsorshipTier[] {
     name,
     amountOre: kr(amountKr),
     description,
-    benefits: tone === "main" ? mainPartnerBenefits : tierBenefits[tone],
+    benefits: tierBenefitLines(tone, BACKA_PLACE_TERMS),
     maxSlots,
     exposure,
     tone,
@@ -147,6 +142,7 @@ export function generateDataset(): Dataset {
       campaignClosesAt: def.closesAt,
       fundingLevels: buildLevels(def),
       tiers: def.id === MAIN_PROJECT_ID ? mainProjectTiers() : standardTiers(def.id, goalGross),
+      placeTerms: def.id === MAIN_PROJECT_ID ? BACKA_PLACE_TERMS : undefined,
       budget: def.budget
         ? def.budget.map((b, i) => ({ id: `${def.id}-b${i + 1}`, label: b.label, amountOre: kr(b.kr) }))
         : standardBudget(def.id, def.categoryId, kr(def.netKr)),

@@ -1,4 +1,5 @@
 import { kr, type Ore } from "@/domain/money";
+import { tierBenefitLines, TIER_ORDER } from "../offer";
 import type { BudgetItem, CategoryId, ImpactMetric, SponsorshipTier } from "@/domain/types";
 
 /** Standardmallar som initiativtagaren utgår från. Beloppen skalas efter projektets storlek. */
@@ -9,18 +10,8 @@ function roundNice(ore: Ore): Ore {
   return kr(Math.max(step, Math.round(krAmount / step) * step));
 }
 
-export const tierBenefits = {
-  bronze: ["Digitalt projektdiplom", "Företagets namn på projektsidan", "Tillgång till slutrapporten"],
-  silver: ["Allt i Bronze", "Logotyp på fysisk plakett där det är möjligt", "Färdigt SoMe-paket"],
-  gold: ["Allt i Silver", "Fysiskt projektdiplom", "Utökad exponering på projektsidan", "Tillgång till projektfilm", "Företagsanpassade bilder"],
-  platinum: ["Allt i Gold", "Framträdande placering på plakett och projektsida", "Utökat marknadsföringspaket", "Medverkan vid invigningen"],
-  main: [
-    "Huvudpartnerskap i projektets namn och kommunikation",
-    "Mest framträdande exponering",
-    "Individuellt kommunikationspaket",
-    "Företagsanpassad projektfilm",
-  ],
-};
+/** Nivålistan byggs ur företagserbjudandet i `src/data/offer.ts`, så att alla projekt beskriver nivåerna likadant. */
+export const tierBenefits = Object.fromEntries(TIER_ORDER.map((tone) => [tone, tierBenefitLines(tone)])) as Record<SponsorshipTier["tone"], string[]>;
 
 /** Standardnivåer utifrån projektets ordinarie bruttomål. */
 export function standardTiers(projectKey: string, goalGrossOre: Ore): SponsorshipTier[] {

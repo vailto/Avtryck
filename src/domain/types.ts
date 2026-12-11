@@ -150,6 +150,8 @@ export interface Project {
   campaignClosesAt: IsoDate;
   fundingLevels: FundingLevel[];
   tiers: SponsorshipTier[];
+  /** Villkor som platsen och avtalet bestämmer, t.ex. hur många år skylten får sitta. */
+  placeTerms?: { signYears?: number };
   budget: BudgetItem[];
   impactMetrics: ImpactMetric[];
   milestones: Milestone[];

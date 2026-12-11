@@ -110,12 +110,15 @@ export function ReferenceCases() {
         </Section>
       )}
 
-      <CtaBand title="Nästa case kan vara ert." body="Hitta ett projekt i er region och följ det från insamling till invigning, med resultat ni kan visa upp.">
+      <CtaBand title="Nästa case kan vara ert." body="Hitta ett projekt i er region och följ det från insamling till invigning. Ni får ekonomirapport, Impact Report och uppföljning i tre år, med resultat ni kan visa upp.">
         <ButtonLink href="/projekt" variant="inverted" size="lg">
           Se projekt som söker partners
         </ButtonLink>
         <ButtonLink href="/for-foreningar" size="lg" className="border border-white/30 bg-transparent hover:bg-white/10">
           Starta ett projekt
+        </ButtonLink>
+        <ButtonLink href="/for-foretag" size="lg" className="border border-white/30 bg-transparent hover:bg-white/10">
+          Vad företagen får
         </ButtonLink>
       </CtaBand>
     </div>
