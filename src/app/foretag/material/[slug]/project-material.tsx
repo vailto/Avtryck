@@ -358,6 +358,9 @@ function Content({ slug }: { slug: string }) {
                 <p className="text-ink-muted">
                   {cert.amount} till {report.organization.name} via Avtryck, med datum, avtal och avtalade motprestationer.
                 </p>
+                <Link href="/for-foretag/exempelrapport" className="text-xs text-forest-700 underline-offset-4 hover:underline">
+                  Se hur den ekonomiska rapporten ser ut, med värdering, kontering och bilagor
+                </Link>
               </div>
               <div className="flex flex-col gap-2 rounded-lg border border-dashed border-line-strong bg-surface p-5 text-sm">
                 <h3 className="flex flex-wrap items-center justify-between gap-2 font-semibold">

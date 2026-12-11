@@ -121,6 +121,29 @@ export function ForCompanies() {
           <p className="text-xs text-ink-subtle">Exempelbilder. Namn, nivåer och datum kan skilja sig från demons data.</p>
         </section>
 
+        <section className="grid items-center gap-8 rounded-lg bg-forest-900 p-6 text-white sm:p-10 md:grid-cols-[1.2fr_1fr]">
+          <div className="flex flex-col gap-4">
+            <span className="eyebrow text-[#c9e0cc]">Ekonomiskt underlag</span>
+            <h2 className="text-2xl leading-tight tracking-tight sm:text-3xl">En rapport som ekonomichefen och revisorn kan använda</h2>
+            <p className="leading-relaxed text-white/75">
+              Varje motprestation är bestämd i förväg, värderad med en öppen metod och dokumenterad när den levereras. Ni får kostnad, marknadsvärde, förslag på
+              kontering och periodisering, bilagor och samhällsnytta i en rapport.
+            </p>
+            <div>
+              <ButtonLink href="/for-foretag/exempelrapport" variant="accent">
+                Se exempelrapporten <ArrowRight />
+              </ButtonLink>
+            </div>
+          </div>
+          <ul className="flex flex-col gap-2 text-sm">
+            {["Kostnad mot motprestationernas marknadsvärde", "Underlag för bokföring, moms och periodisering", "Klickbara bilagor: avtal, fakturor och leveranser", "Samhällsnytta märkt med hur säker den är"].map((t) => (
+              <li key={t} className="flex items-start gap-2 rounded-md bg-white/10 p-3">
+                <Check className="mt-0.5 size-4 shrink-0 text-[#c9e0cc]" aria-hidden /> {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section className="grid gap-10 md:grid-cols-[1fr_1.2fr]">
           <SectionHeading eyebrow="Partnernivåer" title="Välj hur synliga ni vill vara">
             Varje projekt har egna nivåer. Så här ser de ut för {main.name}.

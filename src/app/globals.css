@@ -123,3 +123,35 @@
     animation: none;
   }
 }
+
+/* Exempelrapporten: varje sida blir en A4 vid utskrift och PDF-export. */
+@page report {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  .report-root {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .report-page {
+    page: report;
+    break-after: page;
+    width: 210mm;
+    max-width: none;
+    height: 297mm;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .report-page:last-of-type {
+    break-after: auto;
+  }
+}
