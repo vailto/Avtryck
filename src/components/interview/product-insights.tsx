@@ -4,17 +4,18 @@ import { Info } from "lucide-react";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
-  areaWishes,
   INSIGHT_LABELS,
   INSIGHT_THRESHOLDS,
   insightCategory,
   itemStats,
   notesFor,
+  offerStats,
+  overallStats,
   returnStats,
   type InsightCategory,
   type ReturnStat,
 } from "@/domain/interview/analysis";
-import { AREA_BY_ID, ITEM_IDS } from "@/domain/interview/guide";
+import { ITEM_IDS } from "@/domain/interview/guide";
 import type { InterviewRecord } from "@/domain/interview/types";
 import { cn } from "@/lib/cn";
 import { FilterBar, useFilteredInterviews } from "./analysis-filters";
@@ -48,7 +49,7 @@ export function ProductInsights() {
         <p className="eyebrow">Beslutsunderlag</p>
         <h1 className="text-3xl">Produktinsikter</h1>
         <p className="max-w-2xl text-ink-muted">
-          Hur vanligt det företagen får är, ställt mot hur värdefullt de tycker att det är, och var de vill få mer. Indelningen är en tumregel för att se mönster, inte ett automatiskt produktbeslut.
+          Hur vanligt det företagen får i dag är, ställt mot hur värdefullt de tycker att det är, och hur de värderar det Avtryck kan erbjuda. Indelningen är en tumregel för att se mönster, inte ett automatiskt produktbeslut.
         </p>
       </header>
       {error && <p className="rounded-lg bg-[#f5e3e0] px-4 py-3 text-sm text-critical">{error}</p>}
@@ -66,12 +67,14 @@ export function ProductInsights() {
 
 function Insights({ records }: { records: InterviewRecord[] }) {
   const stats = useMemo(() => returnStats(records).filter((s) => s.companies > 0), [records]);
-  const wishes = useMemo(() => areaWishes(records), [records]);
+  const offers = useMemo(() => offerStats(records), [records]);
+  const overall = useMemo(() => overallStats(records), [records]);
   const missing = useMemo(() => itemStats(records, ITEM_IDS.missing), [records]);
-  const quotes = useMemo(() => notesFor(records, ["missing", "improve_areas", "closing_anything_else"]), [records]);
+  const quotes = useMemo(() => notesFor(records, ["missing", "whole_compare", "whole_top3", "whole_missing", "closing_anything_else"]), [records]);
   const withCat = stats.map((s) => ({ ...s, category: insightCategory(s) }));
   const groups = (["core", "opportunity", "habit", "low", "too_few"] as InsightCategory[]).map((c) => ({ c, items: withCat.filter((s) => s.category === c) }));
-  const topWish = wishes.items[0];
+  const rated = offers.items.filter((o) => o.mean !== null);
+  const top = rated[0];
 
   return (
     <div className="flex flex-col gap-6">
@@ -115,22 +118,28 @@ function Insights({ records }: { records: InterviewRecord[] }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-lg border border-forest-300 bg-forest-50 p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <h2 className="text-lg">Där företagen vill få mer</h2>
-            <NBadge n={wishes.n} />
-          </div>
-          {wishes.n === 0 ? (
-            <p className="text-sm text-ink-subtle">Inga svar ännu.</p>
+          <h2 className="text-lg">Det de skulle värdesätta</h2>
+          {rated.length === 0 ? (
+            <p className="text-sm text-ink-subtle">Inga värderingar ännu.</p>
           ) : (
             <>
-              {topWish && (
-                <p className="text-[15px]">
-                  Flest vill få mer inom <strong>{AREA_BY_ID.get(topWish.id)?.title.toLowerCase()}</strong> ({topWish.count} av {wishes.n}).
-                </p>
-              )}
-              <ul className="flex flex-col gap-3">
-                {wishes.items.map((w) => (
-                  <ShareRow key={w.id} label={`${w.title}${w.main ? ` · viktigast för ${w.main}` : ""}`} count={w.count} share={w.share ?? 0} n={wishes.n} />
+              <p className="text-[15px]">
+                Högst värderat: <strong>{top.label.toLowerCase()}</strong> ({fmtScore(top.mean)} av 5, n={top.n}).
+                {overall.betterShare !== null && ` ${pct(overall.betterShare)} tycker att ett sådant sponsorskap är bättre än det de gör i dag (n=${overall.knownN}).`}
+              </p>
+              <ul className="flex flex-col gap-2.5">
+                {offers.items.map((o) => (
+                  <li key={o.id} className="flex flex-col gap-1">
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span>{o.label}</span>
+                      <span className="tabular shrink-0 text-ink-muted">
+                        <span className="font-semibold text-ink">{fmtScore(o.mean)}</span> · topp 3 för {o.top3} · n={o.n}
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-white/70">
+                      {o.mean !== null && <div className="h-full rounded-full bg-forest-700" style={{ width: `${(o.mean / 5) * 100}%` }} />}
+                    </div>
+                  </li>
                 ))}
               </ul>
             </>

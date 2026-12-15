@@ -6,7 +6,6 @@ import {
   AGREEMENT_FORMS,
   AGREEMENT_LENGTHS,
   AMOUNT_RANGES,
-  AREAS,
   GEOGRAPHIES,
   INDUSTRIES,
   ITEM_IDS,
@@ -15,7 +14,9 @@ import {
   RETURN_BY_ID,
   ROLES,
   SATISFACTION_OPTIONS,
-  SCENARIO_TEXT,
+  OFFERS,
+  OFFERS_INTRO,
+  offerItemId,
   SPONSOR_TYPES,
   SURVEY_PURPOSE,
   conditionMet,
@@ -230,18 +231,14 @@ export function SectionStep({ section, answers, setAnswers, eyebrow }: { section
 // Scenario
 // ---------------------------------------------------------------------------
 
-export function ScenarioStep({ section, answers, setAnswers, eyebrow }: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
+export function OffersStep({ section, answers, setAnswers, eyebrow }: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
   return (
     <div className="flex flex-col gap-6">
-      <StepHeader eyebrow={eyebrow} title={section.title} lead={section.lead} />
-      <div className="grid gap-3 md:grid-cols-2">
-        {[SCENARIO_TEXT.a, SCENARIO_TEXT.b].map((s, i) => (
-          <div key={s.title} className={cn("flex flex-col gap-2 rounded-lg border p-5", i === 1 ? "border-forest-300 bg-forest-50" : "border-line bg-surface")}>
-            <p className="font-semibold">{s.title}</p>
-            <p className="text-[15px] leading-relaxed text-ink-muted">{s.body}</p>
-          </div>
-        ))}
-      </div>
+      <StepHeader eyebrow={eyebrow} title={section.title} />
+      <p className="rounded-lg bg-forest-50 px-4 py-3 text-[15px] leading-relaxed text-forest-900">
+        <span className="font-semibold">Läs upp: </span>
+        {OFFERS_INTRO}
+      </p>
       <QuestionList section={section} answers={answers} setAnswers={setAnswers} />
     </div>
   );
@@ -471,8 +468,12 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
   const total = totalAmount(answers);
   const used = returnsInUse(answers);
   const t = (id: string) => itemAnswerText(answers.choices, id);
-  const wanted = answers.choices[ITEM_IDS.areas] ?? [];
-  const main = answers.choices[ITEM_IDS.mainArea]?.[0];
+  const top3 = answers.choices[ITEM_IDS.top3] ?? [];
+  const offerValue = (id: string) => {
+    const v = Number(answers.choices[offerItemId(id)]?.[0]);
+    return Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
+  };
+  const rated = OFFERS.filter((o) => offerValue(o.id) !== null || top3.includes(o.id)).sort((x, y) => (offerValue(y.id) ?? 0) - (offerValue(x.id) ?? 0));
   const clicked = Object.values(answers.choices).filter((v) => v.length > 0).length;
   const notes = Object.values(answers.notes).filter((n) => n.trim()).length;
 
@@ -541,21 +542,32 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
         {t(ITEM_IDS.missing) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Saknar: </span>{t(ITEM_IDS.missing)}</p>}
       </SummaryCard>
 
-      <SummaryCard title="Vill få mer inom">
-        {wanted.length === 0 ? (
-          <p className="text-sm text-ink-subtle">Inget valt.</p>
+      <SummaryCard title="Det de skulle värdesätta">
+        {rated.length === 0 ? (
+          <p className="text-sm text-ink-subtle">Inget värderat.</p>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {AREAS.filter((a) => wanted.includes(a.id)).map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-3 text-[15px]">
-                {a.title}
-                {(main === a.id || wanted.length === 1) && <span className="rounded-sm bg-forest-800 px-1.5 py-0.5 text-xs font-semibold text-white">Viktigast</span>}
-              </li>
-            ))}
+          <ul className="flex flex-col gap-3">
+            {rated.map((o) => {
+              const v = offerValue(o.id);
+              return (
+                <li key={o.id} className="flex flex-col gap-1">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2">
+                      {o.label}
+                      {top3.includes(o.id) && <span className="rounded-sm bg-forest-800 px-1.5 py-0.5 text-[11px] font-semibold text-white">Topp 3</span>}
+                    </span>
+                    <span className="tabular font-semibold">{v === null ? "–" : `${v} / 5`}</span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
+                    {v !== null && <div className="h-full rounded-full bg-gold" style={{ width: `${(v / 5) * 100}%` }} />}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
-        {t(ITEM_IDS.challenges) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Krångligt i dag: </span>{t(ITEM_IDS.challenges)}</p>}
-        {t(ITEM_IDS.scenarioChoice) && <p className="text-sm"><span className="text-ink-muted">Föredrar: </span>{t(ITEM_IDS.scenarioChoice)}</p>}
+        {t(ITEM_IDS.overall) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Jämfört med i dag: </span>{t(ITEM_IDS.overall)}</p>}
+        {t(ITEM_IDS.challenges) && <p className="text-sm"><span className="text-ink-muted">Krångligt i dag: </span>{t(ITEM_IDS.challenges)}</p>}
       </SummaryCard>
 
       <p className="flex items-center gap-2 text-sm text-ink-muted lg:col-span-2">

@@ -40,6 +40,8 @@ export type FollowUp = {
    * Visas bara när fler än ett alternativ valts där.
    */
   pickFrom?: string;
+  /** Högst så här många val (flerval). */
+  max?: number;
 };
 
 export type GuideQuestion = {
@@ -131,19 +133,6 @@ export const GEOGRAPHIES = ["Lokalt", "Regionalt", "Nationellt", "Internationell
 // ---------------------------------------------------------------------------
 // Svarsalternativ
 // ---------------------------------------------------------------------------
-
-/** De fem områden där mervärde kan skapas. */
-export type AreaId = "marketing" | "impact" | "finance" | "network" | "people";
-
-export const AREAS: { id: AreaId; title: string; example: string }[] = [
-  { id: "marketing", title: "Marknadsföring och exponering", example: "Bilder, film, färdiga inlägg, synlighet" },
-  { id: "impact", title: "Samhällsnytta och hållbarhet", example: "Visa vilken skillnad pengarna gör, rapport till hållbarhetsredovisningen" },
-  { id: "finance", title: "Ekonomi och administration", example: "Underlag för bokföring och avdrag, mindre eget arbete" },
-  { id: "network", title: "Nätverk och affärsnytta", example: "Träffar med andra företag, nya affärskontakter" },
-  { id: "people", title: "Medarbetare och kunder", example: "Engagera personalen, bjuda in kunder, rekrytering" },
-];
-
-export const AREA_BY_ID = new Map(AREAS.map((a) => [a.id, a]));
 
 export const SPONSOR_TYPES: Option[] = [
   { id: "club", label: "Förening" },
@@ -263,10 +252,9 @@ export const ITEM_IDS = {
   sponsorsToday: "today_any",
   whyNot: "why_not",
   missing: "missing",
-  areas: "areas_more",
-  mainArea: "areas_main",
   challenges: "challenges",
-  scenarioChoice: "scenario_choice",
+  overall: "offer_overall",
+  top3: "offer_top3",
   decider: "decider",
   followUpOk: "followup_ok",
   wantsResults: "wants_results",
@@ -274,22 +262,10 @@ export const ITEM_IDS = {
 
 const single = (id: string, text: string, options: Option[]): FollowUp => ({ id, text, kind: "single", options });
 const multi = (id: string, text: string, options: Option[]): FollowUp => ({ id, text, kind: "multi", options });
-const prompt = (text: string): FollowUp => ({ text });
 const YES_NO: Option[] = [
   { id: "yes", label: "Ja" },
   { id: "no", label: "Nej" },
 ];
-
-export const SCENARIO_TEXT = {
-  a: {
-    title: "A · Traditionell sponsring",
-    body: "100 000 kr till en lokal förening. Exponering på matchtröjor, reklamskyltar och föreningens hemsida.",
-  },
-  b: {
-    title: "B · Projektsponsring via Avtryck",
-    body: "100 000 kr till en spontanidrottsplats för barn och ungdomar. Dokumenterad samhällsnytta, professionella bilder och filmer, marknadsföringsmaterial, fysisk exponering och ekonomiska underlag.",
-  },
-};
 
 export const TODAY_SECTION: GuideSection = {
   id: "today",
@@ -318,7 +294,7 @@ export const TODAY_SECTION: GuideSection = {
 
 export const MISSING_SECTION: GuideSection = {
   id: "missing",
-  title: "Vad saknas",
+  title: "Vad fungerar?",
   lead: "",
   questions: [
     {
@@ -335,26 +311,6 @@ export const MISSING_SECTION: GuideSection = {
           { id: "lasting", label: "Något bestående att visa upp" },
           { id: "nothing", label: "Inget" },
         ]),
-      ],
-    },
-  ],
-};
-
-export const IMPROVE_SECTION: GuideSection = {
-  id: "improve",
-  title: "Hur kan det bli bättre?",
-  lead: "Inom vilka områden skulle de vilja få mer? Läs gärna upp exemplen.",
-  questions: [
-    {
-      id: "improve_areas",
-      text: "Inom vilka områden skulle ni vilja få mer ut av er sponsring?",
-      followUps: [
-        multi(
-          ITEM_IDS.areas,
-          "Klicka i alla som stämmer",
-          AREAS.map((a) => ({ id: a.id, label: a.title })),
-        ),
-        { id: ITEM_IDS.mainArea, text: "Vilket är viktigast?", kind: "single", options: AREAS.map((a) => ({ id: a.id, label: a.title })), pickFrom: ITEM_IDS.areas },
       ],
     },
     {
@@ -374,25 +330,100 @@ export const IMPROVE_SECTION: GuideSection = {
   ],
 };
 
-export const SCENARIO_SECTION: GuideSection = {
-  id: "scenarios",
-  title: "A eller B",
-  lead: "Läs upp båda alternativen och låt företaget välja.",
+// ---------------------------------------------------------------------------
+// Det här skulle ni kunna få: en neutral fråga per sak Avtryck kan erbjuda
+// ---------------------------------------------------------------------------
+
+/** Läses upp före erbjudandefrågorna. Beskriver, frågar inte. */
+export const OFFERS_INTRO =
+  "Tanken med Avtryck är att sponsringen går till ett konkret projekt i närområdet som finns kvar, till exempel en spontanidrottsplats. Här följer några saker som ett sådant sponsorskap skulle kunna innehålla. Värdera var och en utifrån vad ni själva har nytta av. Det är lika viktigt för oss att höra vad som inte spelar någon roll.";
+
+export const OFFERS: { id: string; label: string; question: string }[] = [
+  {
+    id: "lasting",
+    label: "Något bestående",
+    question: "Hur värdefullt är det för er att sponsringen går till något som finns kvar i många år, till exempel en idrottsplats?",
+  },
+  {
+    id: "impact_report",
+    label: "Rapport om samhällsnyttan",
+    question: "Hur värdefull är en rapport som visar vilka samhällsmål projektet bidragit till, till exempel folkhälsa och trygghet?",
+  },
+  {
+    id: "finance_report",
+    label: "Ekonomisk redovisning",
+    question: "Hur värdefull är en redovisning av vad pengarna gick till, med underlag för bokföring och avdrag?",
+  },
+  {
+    id: "material",
+    label: "Färdigt material",
+    question: "Hur värdefullt är färdiga bilder, filmer och inlägg från projektet att använda i er egen marknadsföring?",
+  },
+  {
+    id: "follow",
+    label: "Följa projektet",
+    question: "Hur värdefullt är det att få följa projektet med uppdateringar från idé till invigning?",
+  },
+  {
+    id: "staff",
+    label: "Engagera personalen",
+    question: "Hur värdefullt är det att kunna engagera er personal i projektet, till exempel med en arbetsdag på plats?",
+  },
+  {
+    id: "network",
+    label: "Lokalt företagsnätverk",
+    question: "Hur värdefullt är det att träffa andra företag som sponsrar samma projekt?",
+  },
+  {
+    id: "signage",
+    label: "Synlighet på plats",
+    question: "Hur värdefull är en skylt med ert namn vid anläggningen?",
+  },
+];
+
+export const OFFER_BY_ID = new Map(OFFERS.map((o) => [o.id, o]));
+
+export function offerItemId(offerId: string): string {
+  return `offer.${offerId}`;
+}
+
+const VALUE_WITH_UNKNOWN: Option[] = [...VALUE_OPTIONS, { id: "unknown", label: "Vet ej" }];
+
+export const OFFERS_SECTION: GuideSection = {
+  id: "offers",
+  title: "Det här skulle ni kunna få",
+  lead: "",
+  questions: OFFERS.map((o) => ({
+    id: `offer_${o.id}`,
+    text: o.question,
+    followUps: [{ id: offerItemId(o.id), text: o.question, kind: "scale5", options: VALUE_WITH_UNKNOWN }],
+  })),
+};
+
+export const WHOLE_SECTION: GuideSection = {
+  id: "whole",
+  title: "Helheten",
+  lead: "",
   questions: [
     {
-      id: "scenario_question",
-      text: "Vilket alternativ är mest attraktivt för er?",
+      id: "whole_compare",
+      text: "Hur står sig ett sponsorskap med de delar ni värderat högst mot det ni gör i dag?",
       followUps: [
-        single(ITEM_IDS.scenarioChoice, "Vilket alternativ är mest attraktivt för er?", [
-          { id: "A", label: "A" },
-          { id: "B", label: "B" },
-          { id: "equal", label: "Båda lika" },
-          { id: "none", label: "Inget" },
+        single(ITEM_IDS.overall, "Hur står sig ett sponsorskap med de delar ni värderat högst mot det ni gör i dag?", [
+          { id: "worse", label: "Sämre" },
+          { id: "same", label: "Likvärdigt" },
+          { id: "better", label: "Bättre" },
+          { id: "much_better", label: "Mycket bättre" },
           { id: "unknown", label: "Vet ej" },
         ]),
-        prompt("Varför?"),
       ],
     },
+    {
+      id: "whole_top3",
+      text: "Vilka tre av delarna är viktigast för er?",
+      followUps: [{ ...multi(ITEM_IDS.top3, "Välj högst tre", OFFERS.map((o) => ({ id: o.id, label: o.label }))), max: 3 }],
+    },
+    { id: "whole_missing", text: "Saknas något som skulle göra sponsringen mer värd för er?", followUps: [] },
   ],
 };
 
@@ -420,7 +451,7 @@ export const CLOSING_SECTION: GuideSection = {
   ],
 };
 
-export const ALL_SECTIONS: GuideSection[] = [TODAY_SECTION, MISSING_SECTION, IMPROVE_SECTION, SCENARIO_SECTION, CLOSING_SECTION];
+export const ALL_SECTIONS: GuideSection[] = [TODAY_SECTION, MISSING_SECTION, OFFERS_SECTION, WHOLE_SECTION, CLOSING_SECTION];
 
 export const ALL_QUESTIONS = ALL_SECTIONS.flatMap((s) => s.questions.map((q) => ({ ...q, sectionId: s.id, sectionTitle: s.title })));
 
