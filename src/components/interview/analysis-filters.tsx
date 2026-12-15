@@ -2,8 +2,8 @@
 
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { BUDGET_BUCKETS, SIZE_BUCKETS, filterInterviews, type AnalysisFilters } from "@/domain/interview/analysis";
-import { GEOGRAPHIES, INDUSTRIES, REASONS, ROLES } from "@/domain/interview/guide";
+import { GEOGRAPHIES, INDUSTRIES, ROLES } from "@/domain/interview/guide";
+import { BUDGET_OPTIONS, DECISION_FILTER, SIZE_BUCKETS, filterInterviews, isCurrentTemplate, type AnalysisFilters } from "@/domain/interview/insights";
 import { cn } from "@/lib/cn";
 import { api, type StoredInterview } from "./api";
 
@@ -24,13 +24,16 @@ export function useFilteredInterviews() {
   const { items, error } = useAllInterviews();
   const [filters, setFilters] = useState<AnalysisFilters>({});
   const filtered = useMemo(() => (items ? filterInterviews(items, filters) : []), [items, filters]);
-  return { items, error, filters, setFilters, filtered };
+  // Intervjuer från den första mallen räknas inte här, men visas som antal.
+  const current = useMemo(() => (items ? items.filter(isCurrentTemplate) : null), [items]);
+  const legacy = items && current ? items.length - current.length : 0;
+  return { items: current, legacy, error, filters, setFilters, filtered };
 }
 
 const selectClass =
   "h-11 rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink focus:border-forest-500 focus:outline-none focus:ring-2 focus:ring-forest-100";
 
-export function FilterBar({ filters, onChange, total, shown }: { filters: AnalysisFilters; onChange: (f: AnalysisFilters) => void; total: number; shown: number }) {
+export function FilterBar({ filters, onChange, total, shown, legacy = 0 }: { filters: AnalysisFilters; onChange: (f: AnalysisFilters) => void; total: number; shown: number; legacy?: number }) {
   const set = (k: keyof AnalysisFilters, v: string | boolean) => onChange({ ...filters, [k]: v || undefined });
   const active = Object.entries(filters).some(([k, v]) => k !== "includeInProgress" && v);
   return (
@@ -50,9 +53,9 @@ export function FilterBar({ filters, onChange, total, shown }: { filters: Analys
             </option>
           ))}
         </select>
-        <select className={selectClass} value={filters.budget ?? ""} onChange={(e) => set("budget", e.target.value)} aria-label="Sponsringsbudget">
-          <option value="">Alla budgetar</option>
-          {BUDGET_BUCKETS.map((b) => (
+        <select className={selectClass} value={filters.budget ?? ""} onChange={(e) => set("budget", e.target.value)} aria-label="Sponsring per år">
+          <option value="">Alla belopp</option>
+          {BUDGET_OPTIONS.map((b) => (
             <option key={b.id} value={b.id}>
               {b.label}
             </option>
@@ -70,9 +73,9 @@ export function FilterBar({ filters, onChange, total, shown }: { filters: Analys
             <option key={g}>{g}</option>
           ))}
         </select>
-        <select className={selectClass} value={filters.reason ?? ""} onChange={(e) => set("reason", e.target.value)} aria-label="Skäl att sponsra">
-          <option value="">Alla skäl att sponsra</option>
-          {REASONS.map((r) => (
+        <select className={selectClass} value={filters.decision ?? ""} onChange={(e) => set("decision", e.target.value)} aria-label="Senaste beslutet">
+          <option value="">Alla typer av beslut</option>
+          {DECISION_FILTER.map((r) => (
             <option key={r.id} value={r.id}>
               {r.label}
             </option>
@@ -91,6 +94,7 @@ export function FilterBar({ filters, onChange, total, shown }: { filters: Analys
       </div>
       <p className={cn("text-sm", active ? "text-forest-800" : "text-ink-muted")}>
         Visar <strong className="tabular">{shown}</strong> av {total} intervjuer{filters.includeInProgress ? " (genomförda och påbörjade)" : " (genomförda)"}.
+        {legacy > 0 && ` ${legacy} ${legacy === 1 ? "intervju" : "intervjuer"} med den första mallen räknas inte här men finns i Excel-exporten.`}
       </p>
     </div>
   );

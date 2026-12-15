@@ -10,6 +10,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { INDUSTRIES } from "@/domain/interview/guide";
 import { totalAmount } from "@/domain/interview/sponsorships";
+import { TEMPLATE_VERSION, amountText } from "@/domain/interview/template";
 import { STEP_GROUPS } from "@/domain/interview/steps";
 import { formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
@@ -20,8 +21,9 @@ type StatusFilter = "all" | "in_progress" | "completed";
 
 function progressLabel(r: StoredInterview): string {
   if (r.status === "completed") return "Genomförd";
+  if (r.answers.version !== TEMPLATE_VERSION) return "Påbörjad · första mallen";
   const g = STEP_GROUPS.findIndex((x) => r.step >= x.firstStep && r.step <= x.lastStep);
-  return `Påbörjad · steg ${g + 1} av ${STEP_GROUPS.length}`;
+  return `Påbörjad · ${STEP_GROUPS[g]?.title ?? "Företaget"}`;
 }
 
 const dateFmt = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", year: "numeric" });
@@ -193,7 +195,9 @@ export function InterviewOverview() {
         <ul className="flex flex-col gap-2">
           {filtered.map((r) => {
             const c = r.answers.company;
-            const total = totalAmount(r.answers);
+            // Första mallen räknade ihop sponsorskapen; den nya visar beloppet som det uppgavs.
+            const total = r.answers.version === TEMPLATE_VERSION ? null : totalAmount(r.answers);
+            const amount = r.answers.version === TEMPLATE_VERSION ? amountText(r.answers) : "";
             const open = expanded === r.id;
             return (
               <li key={r.id} className="rounded-lg border border-line bg-surface">
@@ -217,7 +221,7 @@ export function InterviewOverview() {
                       )}
                     </div>
                     <p className="mt-1 truncate text-sm text-ink-muted">
-                      {[c.contactPerson && `${c.contactPerson}${c.roleTitle ? `, ${c.roleTitle}` : ""}`, c.industry, c.location, total && `${total.exact ? "" : "ca "}${formatSek(total.ore)}/år`]
+                      {[c.contactPerson && `${c.contactPerson}${c.roleTitle ? `, ${c.roleTitle}` : ""}`, c.industry, c.location, total && `${total.exact ? "" : "ca "}${formatSek(total.ore)}/år`, amount !== "Vet ej" && amount]
                         .filter(Boolean)
                         .join(" · ") || "Inga företagsuppgifter ännu"}
                     </p>
@@ -282,7 +286,7 @@ export function InterviewOverview() {
             <span className="text-xs text-ink-muted">Kommer ihåg ditt namn på den här enheten.</span>
           </label>
           <p className="text-sm text-ink-muted">
-            Intervjun har {STEP_GROUPS.length} steg och tar 15–20 minuter. Allt sparas automatiskt, och du kan avbryta och fortsätta senare från vilken enhet som helst.
+            Intervjun är ett samtal i två delar och tar cirka 15 minuter. Allt sparas automatiskt, och du kan avbryta och fortsätta senare från vilken enhet som helst.
           </p>
           <Button type="submit" size="lg" className="h-12" disabled={creating}>
             <Play aria-hidden />

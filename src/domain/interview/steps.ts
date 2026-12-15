@@ -1,24 +1,15 @@
-import { CLOSING_SECTION, DECISION_SECTION, EXPERIENCE_SECTION, MISSING_SECTION, OFFERS_SECTION, OUTCOMES_SECTION, TODAY_SECTION, type GuideSection } from "./guide";
+import { VIEWS, PART_TITLES, activeViews, type View } from "./template";
+import type { InterviewAnswers } from "./types";
 
-/** Intervjuns steg i ordning. */
-export type InterviewStep =
-  | { kind: "company"; group: string }
-  | { kind: "today"; group: string; section: GuideSection }
-  | { kind: "returns"; group: string; section: GuideSection }
-  | { kind: "section"; group: string; section: GuideSection }
-  | { kind: "outcomes"; group: string; section: GuideSection }
-  | { kind: "offers"; group: string; section: GuideSection }
-  | { kind: "summary"; group: string };
+/**
+ * Intervjuns steg i mall 2: företaget, en vy per huvudfråga och sammanfattningen.
+ * Steget sparas som index i INTERVIEW_STEPS. Vyer som inte gäller för svaren hoppas över vid navigering.
+ */
+export type InterviewStep = { kind: "company"; group: string } | { kind: "view"; group: string; view: View } | { kind: "summary"; group: string };
 
 export const INTERVIEW_STEPS: InterviewStep[] = [
   { kind: "company", group: "Företaget" },
-  { kind: "today", group: "Nuläge", section: TODAY_SECTION },
-  { kind: "returns", group: "Vad fungerar?", section: MISSING_SECTION },
-  { kind: "section", group: EXPERIENCE_SECTION.title, section: EXPERIENCE_SECTION },
-  { kind: "outcomes", group: OUTCOMES_SECTION.title, section: OUTCOMES_SECTION },
-  { kind: "offers", group: OFFERS_SECTION.title, section: OFFERS_SECTION },
-  { kind: "section", group: DECISION_SECTION.title, section: DECISION_SECTION },
-  { kind: "section", group: CLOSING_SECTION.title, section: CLOSING_SECTION },
+  ...VIEWS.map((view): InterviewStep => ({ kind: "view", group: PART_TITLES[view.part], view })),
   { kind: "summary", group: "Sammanfattning" },
 ];
 
@@ -35,4 +26,17 @@ export const STEP_GROUPS: { title: string; firstStep: number; lastStep: number }
 export function clampStep(step: number): number {
   if (!Number.isFinite(step)) return 0;
   return Math.min(Math.max(0, Math.floor(step)), INTERVIEW_STEPS.length - 1);
+}
+
+/** Index för de steg som gäller för svaren just nu. */
+export function activeSteps(a: InterviewAnswers): number[] {
+  const active = new Set(activeViews(a).map((v) => v.id));
+  return INTERVIEW_STEPS.map((s, i) => (s.kind !== "view" || active.has(s.view.id) ? i : -1)).filter((i) => i >= 0);
+}
+
+/** Nästa eller föregående steg som gäller. */
+export function neighbourStep(a: InterviewAnswers, step: number, dir: 1 | -1): number {
+  const steps = activeSteps(a);
+  if (dir === 1) return steps.find((i) => i > step) ?? step;
+  return [...steps].reverse().find((i) => i < step) ?? step;
 }

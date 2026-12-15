@@ -1,5 +1,8 @@
 import type { Ore } from "@/domain/money";
 
+/** Mallen som nya intervjuer får. */
+export const CURRENT_TEMPLATE_VERSION = 2;
+
 /** Ett sponsorskap företaget har i dag, t.ex. en förening eller ett evenemang. */
 export type Sponsorship = {
   id: string;
@@ -45,6 +48,11 @@ export type CompanyInfo = {
 };
 
 export type InterviewAnswers = {
+  /**
+   * Intervjumallens version. 1 = den första mallen med sponsorskapskort och betygsbatterier,
+   * 2 = samtalet i två delar (se template.ts). Sparade svar tolkas alltid utifrån sin egen mall.
+   */
+  version: number;
   company: CompanyInfo;
   /** Anteckning per huvudfråga. */
   notes: Record<string, string>;
@@ -75,6 +83,7 @@ export type InterviewRecord = {
 
 export function emptyAnswers(today: string): InterviewAnswers {
   return {
+    version: CURRENT_TEMPLATE_VERSION,
     company: {
       name: "",
       contactPerson: "",
@@ -112,6 +121,8 @@ export function normalizeAnswers(raw: unknown, today: string): InterviewAnswers 
   return {
     ...base,
     ...r,
+    // Svar sparade före versionsmärkningen hör till den första mallen.
+    version: typeof r.version === "number" ? r.version : 1,
     company: { ...base.company, ...(r.company ?? {}) },
     notes: r.notes ?? {},
     choices: r.choices ?? {},

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { INTERVIEW_STEPS, STEP_GROUPS, clampStep } from "@/domain/interview/steps";
+import { INTERVIEW_STEPS, STEP_GROUPS, activeSteps, clampStep, neighbourStep } from "@/domain/interview/steps";
+import { TEMPLATE_VERSION } from "@/domain/interview/template";
 import { cn } from "@/lib/cn";
 import { exportUrl } from "./api";
 import { AutoTextarea, Field } from "./fields";
 import { SaveStatus } from "./save-status";
-import { CompanyStep, InterviewSummary, OffersStep, OutcomesStep, ReturnsStep, SectionStep, TodayStep } from "./steps";
+import { CompanyStep } from "./steps";
+import { InterviewSummary } from "./summary";
+import { ViewStep } from "./views";
 import { useInterviewDoc } from "./use-interview-doc";
 
 /** Genomför en intervju steg för steg. Byggd för mobil och surfplatta. */
@@ -19,7 +22,9 @@ export function InterviewRunner({ id }: { id: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [nameError, setNameError] = useState(false);
 
-  const step = doc ? clampStep(doc.step) : 0;
+  // Intervjuer från den första mallen kan läsas men inte fortsättas i den nya.
+  const legacy = !!doc && doc.answers.version !== TEMPLATE_VERSION;
+  const step = doc ? (legacy ? INTERVIEW_STEPS.length - 1 : clampStep(doc.step)) : 0;
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [step]);
@@ -39,8 +44,9 @@ export function InterviewRunner({ id }: { id: string }) {
   }
 
   const current = INTERVIEW_STEPS[step];
+  const active = legacy ? [INTERVIEW_STEPS.length - 1] : activeSteps(doc.answers);
   const groupIndex = STEP_GROUPS.findIndex((g) => step >= g.firstStep && step <= g.lastStep);
-  const eyebrow = `Steg ${groupIndex + 1} av ${STEP_GROUPS.length}`;
+  const eyebrow = `Steg ${Math.max(1, active.indexOf(step) + 1)} av ${active.length}`;
   const isLast = step === INTERVIEW_STEPS.length - 1;
   const companyName = doc.answers.company.name.trim();
 
@@ -97,28 +103,33 @@ export function InterviewRunner({ id }: { id: string }) {
         {menuOpen && (
           <nav className="absolute inset-x-0 top-full border-b border-line bg-surface shadow-soft" aria-label="Intervjuns steg">
             <ol className="mx-auto grid max-h-[70dvh] w-full max-w-4xl gap-1 overflow-y-auto p-3 sm:grid-cols-2 sm:px-6">
-              {STEP_GROUPS.map((g, i) => (
-                <li key={g.title}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(g.firstStep)}
-                    className={cn(
-                      "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px]",
-                      i === groupIndex ? "bg-forest-50 font-semibold text-forest-800" : "hover:bg-sand-50",
-                    )}
-                  >
-                    <span
+              {active.map((idx, i) => {
+                const st = INTERVIEW_STEPS[idx];
+                const title = st.kind === "view" ? st.view.title : st.group;
+                return (
+                  <li key={idx}>
+                    <button
+                      type="button"
+                      disabled={legacy}
+                      onClick={() => goTo(idx)}
                       className={cn(
-                        "tabular inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                        i < groupIndex ? "bg-forest-500 text-white" : i === groupIndex ? "bg-forest-800 text-white" : "bg-sand-100 text-ink-muted",
+                        "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-[15px] disabled:opacity-50",
+                        idx === step ? "bg-forest-50 font-semibold text-forest-800" : "hover:bg-sand-50",
                       )}
                     >
-                      {i < groupIndex ? <Check className="size-3.5" /> : i + 1}
-                    </span>
-                    {g.title}
-                  </button>
-                </li>
-              ))}
+                      <span
+                        className={cn(
+                          "tabular inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+                          idx < step ? "bg-forest-500 text-white" : idx === step ? "bg-forest-800 text-white" : "bg-sand-100 text-ink-muted",
+                        )}
+                      >
+                        {idx < step ? <Check className="size-3.5" /> : i + 1}
+                      </span>
+                      {title}
+                    </button>
+                  </li>
+                );
+              })}
             </ol>
           </nav>
         )}
@@ -142,11 +153,7 @@ export function InterviewRunner({ id }: { id: string }) {
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-32 sm:px-6 sm:pt-8">
         {current.kind === "company" && <CompanyStep answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} showNameError={nameError} />}
-        {current.kind === "section" && <SectionStep key={current.section.id} section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "today" && <TodayStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "returns" && <ReturnsStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "offers" && <OffersStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "outcomes" && <OutcomesStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
+        {current.kind === "view" && <ViewStep key={current.view.id} view={current.view} answers={doc.answers} setAnswers={setAnswers} />}
         {current.kind === "summary" && (
           <div className="flex flex-col gap-6">
             <header className="flex flex-col gap-2">
@@ -190,13 +197,13 @@ export function InterviewRunner({ id }: { id: string }) {
       {/* Navigering längst ner, inom räckhåll för tummen. */}
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Button variant="secondary" size="lg" className="h-14 flex-1 sm:flex-none" disabled={step === 0} onClick={() => goTo(step - 1)}>
+          <Button variant="secondary" size="lg" className="h-14 flex-1 sm:flex-none" disabled={step === 0 || legacy} onClick={() => goTo(neighbourStep(doc.answers, step, -1))}>
             <ArrowLeft aria-hidden />
             Föregående
           </Button>
           <span className="hidden flex-1 sm:block" />
           {!isLast ? (
-            <Button size="lg" className="h-14 flex-[2] sm:flex-none" onClick={() => goTo(step + 1)}>
+            <Button size="lg" className="h-14 flex-[2] sm:flex-none" onClick={() => goTo(neighbourStep(doc.answers, step, 1))}>
               Nästa
               <ArrowRight aria-hidden />
             </Button>
