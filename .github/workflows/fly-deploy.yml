@@ -1,4 +1,5 @@
 # Deployar till Fly.io vid varje push till main. Kräver secret FLY_API_TOKEN i repot.
+# Lösenordet till /intervju hämtas från repots secret INTERVJU_PASSWORD (utan det är /intervju stängt).
 name: Deploy till Fly.io
 on:
   push:
@@ -12,6 +13,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only
+      - name: Lösenord och volym för intervjuverktyget
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          INTERVJU_PASSWORD: ${{ secrets.INTERVJU_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INTERVJU_PASSWORD:-}" ]; then
+            # Läses från stdin så att lösenordet aldrig hamnar i loggen. Gäller från deployen nedan.
+            printf 'INTERVJU_PASSWORD=%s\n' "$INTERVJU_PASSWORD" | flyctl secrets import --stage
+          else
+            echo "::warning::Secret INTERVJU_PASSWORD saknas i repot, /intervju förblir stängt."
+          fi
+          if ! flyctl volumes list --json | jq -e '.[] | select((.name // .Name) == "intervju_data")' > /dev/null; then
+            # Första gången: en befintlig maskin kan inte få en volym i efterhand.
+            # Skapa volymen och ta bort de gamla maskinerna; deployen startar en ny maskin med volymen.
+            region=$(sed -n "s/^primary_region *= *'\(.*\)'/\1/p" fly.toml)
+            flyctl volumes create intervju_data --region "$region" --size 1 --yes
+            for id in $(flyctl machine list --json | jq -r '.[].id'); do
+              flyctl machine destroy "$id" --force
+            done
+          fi
+      - run: flyctl deploy --remote-only --ha=false
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
