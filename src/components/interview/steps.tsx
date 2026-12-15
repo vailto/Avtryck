@@ -14,6 +14,12 @@ import {
   SCENARIO_TEXT,
   WTP_BASE_KR,
   WTP_SERVICES,
+  ALL_ITEMS,
+  DRIVERS_SECTION,
+  ITEM_IDS,
+  SURVEY_PURPOSE,
+  conditionMet,
+  itemAnswerText,
   type AreaId,
   type GuideSection,
 } from "@/domain/interview/guide";
@@ -188,18 +194,22 @@ export function CompanyStep({ answers, setAnswers, eyebrow, showNameError }: { a
 // ---------------------------------------------------------------------------
 
 export function QuestionList({ section, answers, setAnswers }: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers }) {
+  const visible = section.questions.filter((q) => conditionMet(answers.choices, q.showIf));
+  if (visible.length === 0) {
+    return <p className="rounded-lg border border-dashed border-line-strong p-5 text-ink-muted">Inga frågor här för de svar som getts hittills. Gå vidare.</p>;
+  }
   return (
     <div className="flex flex-col gap-4">
-      {section.questions.map((q, i) => (
+      {visible.map((q, i) => (
         <QuestionCard
           key={q.id}
           question={q}
           index={i + 1}
           note={answers.notes[q.id] ?? ""}
-          choice={answers.choices[q.id] ?? []}
+          choices={answers.choices}
           skipped={answers.skipped.includes(q.id)}
           onNote={(v) => setAnswers((a) => ({ ...a, notes: { ...a.notes, [q.id]: v } }))}
-          onChoice={(v) => setAnswers((a) => ({ ...a, choices: { ...a.choices, [q.id]: v } }))}
+          onItem={(itemId, v) => setAnswers((a) => ({ ...a, choices: { ...a.choices, [itemId]: v } }), { immediate: true })}
           onSkip={(skip) =>
             setAnswers((a) => ({ ...a, skipped: skip ? [...new Set([...a.skipped, q.id])] : a.skipped.filter((s) => s !== q.id) }), { immediate: true })
           }
@@ -213,6 +223,12 @@ export function SectionStep({ section, answers, setAnswers, eyebrow }: { section
   return (
     <div className="flex flex-col gap-6">
       <StepHeader eyebrow={eyebrow} title={section.title} lead={section.lead} />
+      {section.id === DRIVERS_SECTION.id && (
+        <p className="rounded-lg bg-forest-50 px-4 py-3 text-[15px] leading-relaxed text-forest-900">
+          <span className="font-semibold">Syftet att berätta för företaget: </span>
+          {SURVEY_PURPOSE}
+        </p>
+      )}
       <QuestionList section={section} answers={answers} setAnswers={setAnswers} />
     </div>
   );
@@ -633,9 +649,36 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
   const topRated = ALL_OFFERINGS.filter((o) => answers.ratings[o.id] === 5).map((o) => o.label);
   const total = pointsTotal(answers.areaPoints);
   const answeredQuestions = Object.values(answers.notes).filter((n) => n.trim()).length;
+  const clicked = ALL_ITEMS.filter((it) => itemAnswerText(answers.choices, it.id)).length;
+  const t = (id: string) => itemAnswerText(answers.choices, id);
+  const nowRows: [string, string][] = [
+    ["Sponsrar i dag", t(ITEM_IDS.sponsorsToday)],
+    ["Vad", t("today_what")],
+    ["Varför inte", t("why_not")],
+    ["Skäl", t(ITEM_IDS.reasons)],
+    ["Viktigaste skälet", t(ITEM_IDS.mainReason)],
+    ["Kan öka vid större mervärde", t(ITEM_IDS.increaseWilling)],
+    ["Mervärde behövs inom", t(ITEM_IDS.increaseAreas)],
+    ["Hur mycket", t(ITEM_IDS.increaseSize)],
+  ];
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-2">
+        <h2 className="text-lg">Nuläge</h2>
+        <dl className="grid gap-x-8 sm:grid-cols-2">
+          {nowRows
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-between gap-3 border-b border-line py-2 text-sm">
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-right font-semibold">{v}</dd>
+              </div>
+            ))}
+        </dl>
+        {nowRows.every(([, v]) => !v) && <p className="text-sm text-ink-subtle">Inget ifyllt om nuläget ännu.</p>}
+      </section>
+
       <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5 sm:p-6">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="text-lg">Kundvärde per område</h2>
@@ -703,7 +746,7 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
 
       <p className="flex items-center gap-2 text-sm text-ink-muted lg:col-span-2">
         <Check className="size-4 text-forest-700" aria-hidden />
-        {answeredQuestions} {answeredQuestions === 1 ? "fråga" : "frågor"} med anteckningar · {answers.skipped.length} överhoppade
+        {clicked} {clicked === 1 ? "klickat svar" : "klickade svar"} · {answeredQuestions} {answeredQuestions === 1 ? "fråga" : "frågor"} med anteckningar · {answers.skipped.length} överhoppade
         {answers.canDoWithout.length ? ` · kan vara utan ${answers.canDoWithout.length} ${answers.canDoWithout.length === 1 ? "motprestation" : "motprestationer"}` : ""}
       </p>
     </div>

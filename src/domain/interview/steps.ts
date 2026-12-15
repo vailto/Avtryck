@@ -1,4 +1,5 @@
 import {
+  DEEPEN_SECTION,
   DRIVERS_SECTION,
   ENGAGEMENT_SECTION,
   FINANCE_SECTION,
@@ -28,6 +29,8 @@ export type InterviewStep =
 export const INTERVIEW_STEPS: InterviewStep[] = [
   { kind: "company", group: "Företaget" },
   { kind: "section", group: DRIVERS_SECTION.title, section: DRIVERS_SECTION },
+  // Fördjupningen hör till samma område i progressindikatorn.
+  { kind: "section", group: DRIVERS_SECTION.title, section: DEEPEN_SECTION },
   { kind: "section", group: VALUE_SECTION.title, section: VALUE_SECTION },
   { kind: "section", group: FINANCE_SECTION.title, section: FINANCE_SECTION },
   { kind: "section", group: ENGAGEMENT_SECTION.title, section: ENGAGEMENT_SECTION },

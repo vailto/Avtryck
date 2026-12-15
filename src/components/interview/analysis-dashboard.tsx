@@ -8,19 +8,21 @@ import {
   areaPointsStats,
   areaStats,
   budgetStats,
-  choiceStats,
+  itemStats,
   missingOfferingQuotes,
   notesFor,
   offeringDrilldown,
   offeringStats,
   rankOfferings,
   scaleMean,
+  optionShare,
   top3Stats,
+  valueAreaInsights,
   wtpStats,
-  type ChoiceStat,
+  type ItemStat,
   type Quote,
 } from "@/domain/interview/analysis";
-import { AREA_BY_ID, OFFERING_AREAS, QUESTION_IDS, RATING_LABELS, WTP_BASE_KR } from "@/domain/interview/guide";
+import { ALL_SECTIONS, AREA_BY_ID, DEEPEN_SECTION, DRIVERS_SECTION, ITEM_IDS, OFFERING_AREAS, RATING_LABELS, WTP_BASE_KR } from "@/domain/interview/guide";
 import type { InterviewRecord } from "@/domain/interview/types";
 import { formatSek, kr } from "@/domain/money";
 import { cn } from "@/lib/cn";
@@ -54,12 +56,83 @@ function Kpi({ label, value, sub }: { label: string; value: string; sub?: string
   );
 }
 
-function ChoiceList({ stat, empty = "Inga svar ännu." }: { stat: ChoiceStat; empty?: string }) {
+function ChoiceList({ stat, empty = "Inga svar ännu." }: { stat: ItemStat; empty?: string }) {
   if (stat.n === 0) return <p className="text-sm text-ink-subtle">{empty}</p>;
+  if (stat.kind === "agree5" || stat.kind === "scale5") return <ScaleStat stat={stat} />;
   return (
     <ul className="flex flex-col gap-3">
       {stat.options.map((o) => (
         <ShareRow key={o.id} label={o.label} count={o.count} share={o.share} n={stat.n} />
+      ))}
+    </ul>
+  );
+}
+
+/** Skalfråga 1–5: snitt, fördelning och hur många som svarat Vet ej. */
+function ScaleStat({ stat }: { stat: ItemStat }) {
+  const counts = [1, 2, 3, 4, 5].map((v) => stat.options.find((o) => o.id === String(v))?.count ?? 0);
+  const unknown = stat.options.find((o) => o.id === "unknown")?.count ?? 0;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center gap-3">
+        <span className="tabular w-8 text-base font-semibold">{fmtScore(stat.mean)}</span>
+        <Distribution counts={counts} className="flex-1" />
+      </div>
+      <p className="tabular text-xs text-ink-muted">
+        Snitt av {stat.meanN} svar{unknown ? ` · ${unknown} vet ej` : ""}
+      </p>
+    </div>
+  );
+}
+
+/** Alla klickbara delfrågor, grupperade per samtalsområde, med n. */
+function AllItems({ records }: { records: InterviewRecord[] }) {
+  const sections = useMemo(
+    () =>
+      ALL_SECTIONS.map((s) => ({
+        id: s.id,
+        title: s.title,
+        questions: s.questions
+          .map((q) => ({ id: q.id, text: q.text, stats: q.followUps.filter((f) => f.id).map((f) => itemStats(records, f.id!)) }))
+          .filter((q) => q.stats.length > 0),
+      })).filter((s) => s.questions.length > 0),
+    [records],
+  );
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <ul className="flex flex-col divide-y divide-line">
+      {sections.map((s) => (
+        <li key={s.id}>
+          <button
+            type="button"
+            onClick={() => setOpen((o) => (o === s.id ? null : s.id))}
+            aria-expanded={open === s.id}
+            className="flex w-full items-center justify-between gap-3 py-3 text-left font-semibold hover:text-forest-800"
+          >
+            {s.title}
+            <span className="text-sm font-normal text-ink-muted">{open === s.id ? "Dölj" : "Visa"}</span>
+          </button>
+          {open === s.id && (
+            <div className="flex flex-col gap-6 pb-5">
+              {s.questions.map((q) => (
+                <div key={q.id} className="flex flex-col gap-3">
+                  <h3 className="text-[15px] font-medium text-ink-muted">{q.text}</h3>
+                  <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+                    {q.stats.map((st) => (
+                      <div key={st.itemId} className="flex flex-col gap-2">
+                        <div className="flex items-start justify-between gap-3 text-sm">
+                          <span className="font-medium">{st.text}</span>
+                          <NBadge n={st.n} />
+                        </div>
+                        <ChoiceList stat={st} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </li>
       ))}
     </ul>
   );
@@ -138,17 +211,27 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
   const points = useMemo(() => areaPointsStats(records), [records]);
   const wtp = useMemo(() => wtpStats(records), [records]);
   const budgets = useMemo(() => budgetStats(records), [records]);
-  const network = useMemo(() => ({ dist: choiceStats(records, QUESTION_IDS.networkInterest), mean: scaleMean(records, QUESTION_IDS.networkInterest) }), [records]);
-  const scenario = useMemo(() => choiceStats(records, QUESTION_IDS.scenarioChoice), [records]);
-  const challenges = useMemo(() => choiceStats(records, QUESTION_IDS.challenges), [records]);
-  const motives = useMemo(() => choiceStats(records, QUESTION_IDS.motives), [records]);
-  const budgetDrivers = useMemo(() => choiceStats(records, QUESTION_IDS.budgetDrivers), [records]);
-  const engagement = useMemo(() => choiceStats(records, QUESTION_IDS.engagementTypes), [records]);
-  const needQuotes = useMemo(() => notesFor(records, [QUESTION_IDS.challenges, "value_satisfied", "finance_docs_importance"]), [records]);
+  const network = useMemo(() => ({ dist: itemStats(records, ITEM_IDS.networkInterest), mean: scaleMean(records, ITEM_IDS.networkInterest) }), [records]);
+  const scenario = useMemo(() => itemStats(records, ITEM_IDS.scenarioChoice), [records]);
+  const today = useMemo(() => itemStats(records, ITEM_IDS.sponsorsToday), [records]);
+  const todayWhat = useMemo(() => itemStats(records, "today_what"), [records]);
+  const whyNot = useMemo(() => itemStats(records, "why_not"), [records]);
+  const reasons = useMemo(() => itemStats(records, ITEM_IDS.reasons), [records]);
+  const mainReason = useMemo(() => itemStats(records, ITEM_IDS.mainReason), [records]);
+  const value = useMemo(() => valueAreaInsights(records), [records]);
+  const challenges = useMemo(
+    () => ["ch_requests_time", "ch_serious", "ch_value", "ch_deductibility", "ch_justify"].map((id) => itemStats(records, id)).sort((a, b) => (b.mean ?? 0) - (a.mean ?? 0)),
+    [records],
+  );
+  const engagement = useMemo(() => itemStats(records, "engagement_kinds"), [records]);
+  const nowQuotes = useMemo(() => notesFor(records, [...DRIVERS_SECTION.questions, ...DEEPEN_SECTION.questions].map((q) => q.id).filter((id) => id !== "drivers_increase")), [records]);
+  const needQuotes = useMemo(() => notesFor(records, ["finance_challenges", "value_satisfied", "finance_docs_importance"]), [records]);
   const missing = useMemo(() => missingOfferingQuotes(records), [records]);
   const completed = records.filter((r) => r.status === "completed").length;
   const membership = wtp.find((w) => w.id === "network_membership")!;
-  const bShare = scenario.options.find((o) => o.id === "B");
+  const bShare = optionShare(scenario, "B");
+  const todayYes = optionShare(today, "yes");
+  const maxValue = Math.max(1, ...value.items.map((v) => v.count));
   const maxTop = Math.max(1, ...top3.items.map((t) => t.weighted));
   const maxWtp = Math.max(1, ...wtp.map((w) => w.meanOre ?? 0));
 
@@ -156,9 +239,73 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Intervjuer i urvalet" value={String(records.length)} sub={`${completed} genomförda`} />
-        <Kpi label="Intresse för företagsnätverk" value={`${fmtScore(network.mean.mean)} / 5`} sub={`n=${network.mean.n}`} />
+        <Kpi label="Sponsrar något i dag" value={todayYes === null ? "–" : `${Math.round(todayYes * 100)} %`} sub={`n=${today.n}`} />
+        <Kpi
+          label="Kan tänka sig att öka vid större mervärde"
+          value={value.openShare === null ? "–" : `${Math.round(value.openShare * 100)} %`}
+          sub={`Ja eller Kanske · n=${value.willing.n}`}
+        />
         <Kpi label="Median sponsringsbudget" value={budgets.medianOre === null ? "–" : formatSek(budgets.medianOre)} sub={`n=${budgets.n}`} />
-        <Kpi label="Föredrar projektsponsring (B)" value={bShare && scenario.n ? `${Math.round(bShare.share * 100)} %` : "–"} sub={`n=${scenario.n}`} />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card title="Vad företagen gör i dag" n={today.n} note="Nuläge: om och vad de sponsrar.">
+          <ChoiceList stat={today} />
+          {todayWhat.n > 0 && (
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <p className="text-sm font-medium">Vad de sponsrar (n={todayWhat.n})</p>
+              <ChoiceList stat={todayWhat} />
+            </div>
+          )}
+          {whyNot.n > 0 && (
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <p className="text-sm font-medium">Varför inte (n={whyNot.n})</p>
+              <ChoiceList stat={whyNot} />
+            </div>
+          )}
+        </Card>
+        <Card title="Varför de sponsrar" n={reasons.n} note="Alla skäl som nämnts. Filtrera på ett skäl ovan för att jämföra grupperna.">
+          <ChoiceList stat={reasons} />
+          {mainReason.n > 0 && (
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <p className="text-sm font-medium">Viktigaste skälet (n={mainReason.n})</p>
+              <ChoiceList stat={{ ...mainReason, options: mainReason.options.filter((o) => o.count > 0).sort((a, b) => b.count - a.count) }} />
+            </div>
+          )}
+        </Card>
+        <Card title="Var mervärdet ska finnas" n={value.areasN} note="Områden där de som kan tänka sig att öka vill se mer värde.">
+          {value.areasN === 0 ? (
+            <p className="text-sm text-ink-subtle">Inga svar ännu.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {value.items.map((v) => (
+                <li key={v.id} className="flex flex-col gap-1">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2">
+                      <span className="size-3 rounded-sm" style={{ background: AREA_COLORS[areaIndex.get(v.id) ?? 0] }} />
+                      {v.title}
+                    </span>
+                    <span className="tabular shrink-0 text-ink-muted">
+                      <span className="font-semibold text-ink">{v.count}</span> av {value.areasN}
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-sand-100">
+                    <div className="h-full rounded-full" style={{ width: `${(v.count / maxValue) * 100}%`, background: AREA_COLORS[areaIndex.get(v.id) ?? 0] }} />
+                  </div>
+                  <p className="tabular text-xs text-ink-muted">
+                    Kundvärde {fmtScore(v.ratingMean)} · prioriteringspoäng {v.pointsMean === null ? "–" : Math.round(v.pointsMean)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {value.size.n > 0 && (
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <p className="text-sm font-medium">Hur mycket de kan öka (n={value.size.n})</p>
+              <ChoiceList stat={value.size} />
+            </div>
+          )}
+        </Card>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -292,7 +439,7 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Intresse för företagsnätverket" n={network.dist.n}>
+        <Card title="Intresse för företagsnätverket" n={network.dist.n} note="Skala 1–5, där 5 är mycket stort värde.">
           <ChoiceList stat={network.dist} />
           <div className="grid grid-cols-2 gap-3 border-t border-line pt-4 text-sm">
             <div>
@@ -315,20 +462,27 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
             Median {budgets.medianOre === null ? "–" : formatSek(budgets.medianOre)} · snitt {budgets.meanOre === null ? "–" : formatSek(budgets.meanOre)}
           </p>
         </Card>
-        <Card title="Scenario: traditionell sponsring (A) eller projekt via Avtryck (B)" n={scenario.n}>
+        <Card title="Scenario: traditionell sponsring (A) eller projekt via Avtryck (B)" n={scenario.n} note={bShare === null ? undefined : `${Math.round(bShare * 100)} % föredrar projektsponsring (B).`}>
           <ChoiceList stat={scenario} />
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Återkommande utmaningar" n={challenges.n}>
-          <ChoiceList stat={challenges} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Utmaningar i dag" note="Hur väl påståendena stämmer, 1 = instämmer inte alls, 5 = instämmer helt. Högst först.">
+          <ul className="flex flex-col gap-4">
+            {challenges.map((c) => (
+              <li key={c.itemId} className="flex flex-col gap-1.5">
+                <div className="flex items-start justify-between gap-3 text-sm">
+                  <span>{c.text}</span>
+                  <NBadge n={c.meanN} />
+                </div>
+                <ScaleStat stat={c} />
+              </li>
+            ))}
+          </ul>
         </Card>
-        <Card title="Varför företagen sponsrar" n={motives.n}>
-          <ChoiceList stat={motives} />
-        </Card>
-        <Card title="Vad skulle öka budgeten" n={budgetDrivers.n}>
-          <ChoiceList stat={budgetDrivers} />
+        <Card title="Nuläget med egna ord" note="Anteckningar från nulägesfrågorna och fördjupningen.">
+          <QuoteList quotes={nowQuotes} />
         </Card>
       </div>
 
@@ -345,6 +499,10 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
         <div className="grid gap-x-8 sm:grid-cols-2">
           <ChoiceList stat={engagement} />
         </div>
+      </Card>
+
+      <Card title="Svar per fråga" note="Alla klickade delfrågor. Delfrågor som inte visades för ett företag räknas inte.">
+        <AllItems records={records} />
       </Card>
     </div>
   );

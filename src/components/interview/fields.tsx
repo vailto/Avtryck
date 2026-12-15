@@ -2,7 +2,7 @@
 
 import { ChevronDown, SkipForward, Undo2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import type { ChoiceSpec, GuideQuestion } from "@/domain/interview/guide";
+import { ITEM_IDS, answerOptions, conditionMet, type ChoiceSpec, type FollowUp, type GuideQuestion, type Option } from "@/domain/interview/guide";
 import { cn } from "@/lib/cn";
 
 /** Textfält som växer med innehållet, så att anteckningar inte gömmer sig bakom en scrollist. */
@@ -84,31 +84,126 @@ export function ChoiceChips({
   );
 }
 
+/** Svarsknappar för en delfråga. Tryck igen på ett valt alternativ för att ta bort det. */
+export function ItemAnswer({ item, value, onChange, options }: { item: FollowUp; value: string[]; onChange: (v: string[]) => void; options?: Option[] }) {
+  const opts = options ?? answerOptions(item);
+  if (item.kind === "agree5" || item.kind === "scale5") {
+    const scale = opts.filter((o) => o.id !== "unknown");
+    const unknown = opts.find((o) => o.id === "unknown");
+    return (
+      <div className="flex flex-col gap-1">
+        <div role="radiogroup" aria-label={item.text} className="flex gap-1.5">
+          {scale.map((o) => {
+            const on = value[0] === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                aria-label={`${o.id} – ${o.label}`}
+                title={o.label}
+                onClick={() => onChange(on ? [] : [o.id])}
+                className={cn(
+                  "tabular h-12 min-w-0 flex-1 rounded-lg border text-lg font-semibold transition-colors sm:max-w-16",
+                  on ? "border-forest-800 bg-forest-800 text-white" : "border-line-strong bg-surface hover:border-forest-500 hover:bg-forest-50",
+                )}
+              >
+                {o.id}
+              </button>
+            );
+          })}
+          {unknown && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={value[0] === unknown.id}
+              onClick={() => onChange(value[0] === unknown.id ? [] : [unknown.id])}
+              className={cn(
+                "h-12 shrink-0 rounded-lg border px-3 text-xs font-semibold transition-colors",
+                value[0] === unknown.id ? "border-ink-muted bg-ink-muted text-white" : "border-line-strong bg-surface hover:bg-sand-50",
+              )}
+            >
+              {unknown.label}
+            </button>
+          )}
+        </div>
+        <div className="flex justify-between text-[11px] text-ink-muted sm:max-w-[21rem]">
+          <span>{scale[0]?.label}</span>
+          <span>{scale[scale.length - 1]?.label}</span>
+        </div>
+      </div>
+    );
+  }
+  const isMulti = item.kind === "multi";
+  return (
+    <div role={isMulti ? "group" : "radiogroup"} aria-label={item.text} className="flex flex-wrap gap-1.5">
+      {opts.map((o) => {
+        const on = value.includes(o.id);
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role={isMulti ? undefined : "radio"}
+            aria-checked={isMulti ? undefined : on}
+            aria-pressed={isMulti ? on : undefined}
+            onClick={() => {
+              if (isMulti) onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id]);
+              else onChange(on ? [] : [o.id]);
+            }}
+            className={cn(
+              "min-h-11 rounded-lg border px-3.5 text-left text-sm font-medium transition-colors",
+              on ? "border-forest-800 bg-forest-800 text-white" : "border-line-strong bg-surface hover:border-forest-500 hover:bg-forest-50",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
- * En huvudfråga: alltid synlig, med utfällbara följdfrågor, eventuella snabbval,
+ * En huvudfråga: alltid synlig, med delfrågor som klickas i, samtalsstöd som kan fällas ut,
  * anteckningsfält och möjlighet att hoppa över.
  */
 export function QuestionCard({
   question,
   index,
   note,
-  choice,
+  choices,
   skipped,
   onNote,
-  onChoice,
+  onItem,
   onSkip,
 }: {
   question: GuideQuestion;
   index: number;
   note: string;
-  choice: string[];
+  choices: Record<string, string[]>;
   skipped: boolean;
   onNote: (v: string) => void;
-  onChoice: (v: string[]) => void;
+  onItem: (itemId: string, v: string[]) => void;
   onSkip: (skip: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
+  // Viktigaste skälet behövs bara när fler än ett skäl har nämnts.
+  const items = question.followUps.filter(
+    (fu): fu is FollowUp & { id: string } =>
+      !!fu.id && conditionMet(choices, fu.showIf) && (fu.id !== ITEM_IDS.mainReason || (choices[ITEM_IDS.reasons]?.length ?? 0) > 1),
+  );
+  const prompts = question.followUps.filter((fu) => !fu.id);
+  // Det viktigaste skälet väljs bland de skäl som nämnts.
+  const optionsFor = (fu: FollowUp & { id: string }): Option[] | undefined => {
+    if (fu.id !== ITEM_IDS.mainReason) return undefined;
+    const chosen = choices[ITEM_IDS.reasons] ?? [];
+    return chosen.length ? answerOptions(fu).filter((o) => chosen.includes(o.id)) : answerOptions(fu);
+  };
+  // En delfråga med samma text som huvudfrågan behöver ingen egen rubrik.
+  const ownLabel = (fu: FollowUp) => fu.text !== question.text;
+
   return (
     <article className={cn("flex flex-col gap-4 rounded-lg border bg-surface p-5 sm:p-6", skipped ? "border-dashed border-line-strong bg-sand-50" : "border-line")}>
       <div className="flex items-start gap-3">
@@ -128,7 +223,17 @@ export function QuestionCard({
         </div>
       ) : (
         <div className="flex flex-col gap-4 sm:pl-10">
-          {question.followUps.length > 0 && (
+          {items.length > 0 && (
+            <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
+              {items.map((fu) => (
+                <li key={fu.id} className="flex flex-col gap-2 px-4 py-3">
+                  {ownLabel(fu) && <p className="text-[15px] leading-snug font-medium">{fu.text}</p>}
+                  <ItemAnswer item={fu} value={choices[fu.id] ?? []} onChange={(v) => onItem(fu.id, v)} options={optionsFor(fu)} />
+                </li>
+              ))}
+            </ul>
+          )}
+          {prompts.length > 0 && (
             <div>
               <button
                 type="button"
@@ -138,23 +243,17 @@ export function QuestionCard({
                 className="inline-flex h-10 items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-forest-700 hover:text-forest-900"
               >
                 <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
-                {open ? "Dölj följdfrågor" : `Följdfrågor (${question.followUps.length})`}
+                {open ? "Dölj samtalsstöd" : `Samtalsstöd (${prompts.length})`}
               </button>
               {open && (
                 <ul id={`${id}-fu`} className="mt-1 flex flex-col gap-1.5 border-l-2 border-forest-100 pl-4">
-                  {question.followUps.map((f) => (
-                    <li key={f} className="text-[15px] leading-snug text-ink-muted">
-                      {f}
+                  {prompts.map((f) => (
+                    <li key={f.text} className="text-[15px] leading-snug text-ink-muted">
+                      {f.text}
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
-          )}
-          {question.choice && (
-            <div className="flex flex-col gap-2">
-              <p className="eyebrow">{question.choice.multi ? "Snabbval · välj alla som nämns" : "Snabbval"}</p>
-              <ChoiceChips spec={question.choice} value={choice} onChange={onChoice} label={question.text} />
             </div>
           )}
           <div className="flex flex-col gap-1.5">
