@@ -9,10 +9,11 @@ import {
   AGREEMENT_FORMS,
   AGREEMENT_LENGTHS,
   AMOUNT_RANGES,
-  AREAS,
+  OFFERS,
   BENEFITS,
   ITEM_BY_ID,
   ITEM_IDS,
+  offerItemId,
   QUESTION_BY_ID,
   REASONS,
   RETURNS,
@@ -21,7 +22,6 @@ import {
   itemVisible,
   optionLabel,
   type AnswerKind,
-  type AreaId,
   type Option,
 } from "./guide";
 import { activeSponsorships, returnAnswer, returnsInUse, sponsorshipAmount, totalAmount } from "./sponsorships";
@@ -312,28 +312,54 @@ export function returnDrilldown(records: InterviewRecord[], returnId: string): R
 }
 
 // ---------------------------------------------------------------------------
-// Var mervärdet kan finnas
+// Det här skulle ni kunna få: hur företagen värderar det Avtryck kan erbjuda
 // ---------------------------------------------------------------------------
 
-export type AreaWish = { id: AreaId; title: string; count: number; share: number | null; main: number };
+export type OfferStat = {
+  id: string;
+  label: string;
+  question: string;
+  mean: number | null;
+  /** Antal värderingar 1–5 (Vet ej och överhoppat räknas inte). */
+  n: number;
+  distribution: number[];
+  unknown: number;
+  /** Andel som gett 4 eller 5. */
+  shareHigh: number | null;
+  /** Antal som valt den bland sina tre viktigaste. */
+  top3: number;
+};
 
-/** Områden där företagen vill få mer. Viktigast räknas även när bara ett område valts. */
-export function areaWishes(records: InterviewRecord[]): { n: number; items: AreaWish[] } {
-  const wanted = itemStats(records, ITEM_IDS.areas);
-  const answered = records.filter((r) => !isSkipped(r, "improve_areas") && (r.answers.choices[ITEM_IDS.areas]?.length ?? 0) > 0);
-  const mainOf = (r: InterviewRecord) => {
-    const chosen = r.answers.choices[ITEM_IDS.areas] ?? [];
-    if (chosen.length === 1) return chosen[0];
-    const m = r.answers.choices[ITEM_IDS.mainArea]?.[0];
-    return m && chosen.includes(m) ? m : null;
-  };
-  return {
-    n: wanted.n,
-    items: AREAS.map((a) => {
-      const count = wanted.options.find((o) => o.id === a.id)?.count ?? 0;
-      return { id: a.id, title: a.title, count, share: wanted.n ? count / wanted.n : null, main: answered.filter((r) => mainOf(r) === a.id).length };
-    }).sort((x, y) => y.count - x.count || y.main - x.main),
-  };
+export function offerStats(records: InterviewRecord[]): { items: OfferStat[]; top3N: number } {
+  const top3Lists = records
+    .filter((r) => !isSkipped(r, "whole_top3"))
+    .map((r) => r.answers.choices[ITEM_IDS.top3] ?? [])
+    .filter((l) => l.length > 0);
+  const items = OFFERS.map((o) => {
+    const answered = records.filter((r) => !isSkipped(r, `offer_${o.id}`));
+    const values = answered.map((r) => scoreOf(r.answers.choices[offerItemId(o.id)])).filter((v): v is number => v !== null);
+    return {
+      id: o.id,
+      label: o.label,
+      question: o.question,
+      mean: mean(values),
+      n: values.length,
+      distribution: [1, 2, 3, 4, 5].map((v) => values.filter((x) => x === v).length),
+      unknown: answered.filter((r) => r.answers.choices[offerItemId(o.id)]?.[0] === "unknown").length,
+      shareHigh: values.length ? values.filter((v) => v >= 4).length / values.length : null,
+      top3: top3Lists.filter((l) => l.includes(o.id)).length,
+    };
+  }).sort((x, y) => (y.mean ?? -1) - (x.mean ?? -1) || y.top3 - x.top3);
+  return { items, top3N: top3Lists.length };
+}
+
+/** Andel som tycker att ett sponsorskap med det de värderat högst är bättre eller mycket bättre än i dag (Vet ej räknas inte). */
+export function overallStats(records: InterviewRecord[]) {
+  const stat = itemStats(records, ITEM_IDS.overall);
+  const known = stat.options.filter((o) => o.id !== "unknown");
+  const knownN = known.reduce((sum, o) => sum + o.count, 0);
+  const better = known.filter((o) => o.id === "better" || o.id === "much_better").reduce((sum, o) => sum + o.count, 0);
+  return { stat, betterShare: knownN ? better / knownN : null, knownN };
 }
 
 // ---------------------------------------------------------------------------

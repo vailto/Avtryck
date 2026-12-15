@@ -147,12 +147,13 @@ export function ItemAnswer({ item, value, onChange, options }: { item: FollowUp;
             role={isMulti ? undefined : "radio"}
             aria-checked={isMulti ? undefined : on}
             aria-pressed={isMulti ? on : undefined}
+            disabled={isMulti && !on && item.max !== undefined && value.length >= item.max}
             onClick={() => {
               if (isMulti) onChange(on ? value.filter((v) => v !== o.id) : [...value, o.id]);
               else onChange(on ? [] : [o.id]);
             }}
             className={cn(
-              "min-h-11 rounded-lg border px-3.5 text-left text-sm font-medium transition-colors",
+              "min-h-11 rounded-lg border px-3.5 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40",
               on ? "border-forest-800 bg-forest-800 text-white" : "border-line-strong bg-surface hover:border-forest-500 hover:bg-forest-50",
             )}
           >

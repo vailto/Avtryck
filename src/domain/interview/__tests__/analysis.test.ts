@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-  areaWishes,
   benefitStats,
   budgetBucket,
   filterInterviews,
   insightCategory,
   itemStats,
+  offerStats,
+  overallStats,
   returnDrilldown,
   returnStats,
   sizeBucket,
   sponsorshipOverview,
 } from "../analysis";
-import { ALL_ITEMS, ALL_QUESTIONS, ITEM_BY_ID, ITEM_IDS, RETURNS, itemAnswerText, itemVisible, returnItemId } from "../guide";
+import { ALL_ITEMS, ALL_QUESTIONS, ITEM_BY_ID, ITEM_IDS, OFFERS, OFFERS_INTRO, RETURNS, itemAnswerText, offerItemId, returnItemId } from "../guide";
 import { returnsInUse, totalAmount } from "../sponsorships";
 import { emptyAnswers, newSponsorship, normalizeAnswers, type InterviewAnswers, type InterviewRecord, type Sponsorship } from "../types";
 import { exportSheets } from "../export";
@@ -153,18 +154,38 @@ describe("motprestationer", () => {
 });
 
 describe("områden och klickade frågor", () => {
-  it("viktigaste området visas bara när fler än ett valts och räknas även vid ett val", () => {
-    const one = { [ITEM_IDS.areas]: ["network"] };
-    expect(itemVisible(one, ITEM_IDS.mainArea)).toBe(false);
+  it("introtexten till erbjudandena ställer inga frågor och varje erbjudande har en egen fråga", () => {
+    expect(OFFERS_INTRO).not.toContain("?");
+    for (const o of OFFERS) expect(ITEM_BY_ID.get(offerItemId(o.id))?.kind).toBe("scale5");
+    expect(ITEM_BY_ID.get(ITEM_IDS.top3)?.max).toBe(3);
+  });
+  it("värderar erbjudanden utan Vet ej och överhoppade, och räknar topp tre", () => {
     const r = [
-      rec("A", (a) => (a.choices = { [ITEM_IDS.areas]: ["network", "marketing"], [ITEM_IDS.mainArea]: ["network"] })),
-      rec("B", (a) => (a.choices = { [ITEM_IDS.areas]: ["network"], [ITEM_IDS.mainArea]: ["marketing"] })),
-      rec("C", () => {}),
+      rec("A", (a) => {
+        a.choices[offerItemId("lasting")] = ["5"];
+        a.choices[offerItemId("signage")] = ["2"];
+        a.choices[ITEM_IDS.top3] = ["lasting", "impact_report"];
+        a.choices[ITEM_IDS.overall] = ["much_better"];
+      }),
+      rec("B", (a) => {
+        a.choices[offerItemId("lasting")] = ["4"];
+        a.choices[offerItemId("signage")] = ["unknown"];
+        a.choices[ITEM_IDS.top3] = ["lasting"];
+        a.choices[ITEM_IDS.overall] = ["same"];
+      }),
+      rec("C", (a) => {
+        a.choices[offerItemId("lasting")] = ["1"];
+        a.skipped = ["offer_lasting"];
+        a.choices[ITEM_IDS.overall] = ["unknown"];
+      }),
     ];
-    const w = areaWishes(r);
-    expect(w.n).toBe(2);
-    expect(w.items[0]).toMatchObject({ id: "network", count: 2, main: 2 });
-    expect(w.items.find((x) => x.id === "marketing")).toMatchObject({ count: 1, main: 0 });
+    const o = offerStats(r);
+    expect(o.items[0]).toMatchObject({ id: "lasting", mean: 4.5, n: 2, shareHigh: 1, top3: 2 });
+    expect(o.items.find((x) => x.id === "signage")).toMatchObject({ mean: 2, n: 1, unknown: 1 });
+    expect(o.top3N).toBe(2);
+    const w = overallStats(r);
+    expect(w.knownN).toBe(2);
+    expect(w.betterShare).toBe(0.5);
   });
   it("överhoppade frågor och dolda delfrågor räknas inte", () => {
     const r = [

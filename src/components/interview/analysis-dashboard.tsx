@@ -5,12 +5,13 @@ import { useMemo, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
-  areaWishes,
   benefitStats,
   budgetStats,
   itemStats,
   notesFor,
+  offerStats,
   optionShare,
+  overallStats,
   returnDrilldown,
   returnStats,
   sponsorshipOverview,
@@ -23,7 +24,7 @@ import type { InterviewRecord } from "@/domain/interview/types";
 import { formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
 import { FilterBar, useFilteredInterviews } from "./analysis-filters";
-import { AREA_COLORS, Distribution, DistributionLegend, fmtScore, NBadge, ScoreBar, ShareRow } from "./charts";
+import { Distribution, DistributionLegend, fmtScore, NBadge, ScoreBar, ShareRow } from "./charts";
 
 function Card({ title, n, children, className, note }: { title: string; n?: number; children: React.ReactNode; className?: string; note?: string }) {
   return (
@@ -147,18 +148,20 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
   const over = useMemo(() => sponsorshipOverview(records), [records]);
   const returns = useMemo(() => returnStats(records), [records]);
   const benefits = useMemo(() => benefitStats(records), [records]);
-  const wishes = useMemo(() => areaWishes(records), [records]);
+  const offers = useMemo(() => offerStats(records), [records]);
+  const overall = useMemo(() => overallStats(records), [records]);
   const budgets = useMemo(() => budgetStats(records), [records]);
   const whyNot = useMemo(() => itemStats(records, ITEM_IDS.whyNot), [records]);
   const missing = useMemo(() => itemStats(records, ITEM_IDS.missing), [records]);
   const challenges = useMemo(() => itemStats(records, ITEM_IDS.challenges), [records]);
-  const scenario = useMemo(() => itemStats(records, ITEM_IDS.scenarioChoice), [records]);
   const decider = useMemo(() => itemStats(records, ITEM_IDS.decider), [records]);
   const followUp = useMemo(() => itemStats(records, ITEM_IDS.followUpOk), [records]);
-  const quotes = useMemo(() => notesFor(records, ["today", "missing", "improve_areas", "challenges", "scenario_question", "closing_anything_else"]), [records]);
+  const quotes = useMemo(
+    () => notesFor(records, ["today", "missing", "challenges", ...offers.items.map((o) => `offer_${o.id}`), "whole_compare", "whole_top3", "whole_missing", "closing_anything_else"]),
+    [records, offers],
+  );
   const completed = records.filter((r) => r.status === "completed").length;
   const shown = returns.filter((r) => r.companies > 0);
-  const maxWish = Math.max(1, ...wishes.items.map((w) => w.count));
 
   return (
     <div className="flex flex-col gap-6">
@@ -266,43 +269,70 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
         <p className="text-xs text-ink-muted">Används och Ser effekt visar andelen som svarat Ja (Delvis räknas inte som Ja).</p>
       </Card>
 
+      <Card title="Det de skulle värdesätta" note="Hur företagen värderar det Avtryck kan erbjuda, 1–5. Vet ej räknas inte i snittet. Högst först.">
+        <div className="flex justify-end">
+          <DistributionLegend />
+        </div>
+        <div className="-mx-5 overflow-x-auto sm:-mx-6">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-xs text-ink-muted">
+                <th className="w-10 px-5 py-2 font-medium sm:pl-6">#</th>
+                <th className="py-2 font-medium">Erbjudande</th>
+                <th className="w-40 py-2 font-medium">Värde</th>
+                <th className="w-28 py-2 font-medium">Fördelning 1–5</th>
+                <th className="w-12 py-2 text-right font-medium">n</th>
+                <th className="w-16 py-2 text-right font-medium" title="Andel som gett 4 eller 5">4–5</th>
+                <th className="w-20 py-2 text-right font-medium">Topp 3</th>
+                <th className="w-20 py-2 pr-5 text-right font-medium sm:pr-6">Vet ej</th>
+              </tr>
+            </thead>
+            <tbody>
+              {offers.items.map((o, i) => (
+                <tr key={o.id} className="border-b border-line last:border-b-0" title={o.question}>
+                  <td className="tabular px-5 py-2.5 text-ink-muted sm:pl-6">{o.mean === null ? "–" : i + 1}</td>
+                  <td className="py-2.5 pr-3 font-medium">{o.label}</td>
+                  <td className="py-2.5 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="tabular w-8 font-semibold">{fmtScore(o.mean)}</span>
+                      <ScoreBar value={o.mean} color="#C9A64B" />
+                    </div>
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    <Distribution counts={o.distribution} />
+                  </td>
+                  <td className="tabular py-2.5 text-right">{o.n}</td>
+                  <td className="tabular py-2.5 text-right">{pct(o.shareHigh)}</td>
+                  <td className="tabular py-2.5 text-right">
+                    {o.top3 || "–"}
+                    {offers.top3N ? <span className="text-xs text-ink-muted"> av {offers.top3N}</span> : null}
+                  </td>
+                  <td className="tabular py-2.5 pr-5 text-right text-ink-muted sm:pr-6">{o.unknown || "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Vilken nytta de ser" n={benefits.n} note="Ett företag räknas en gång per nytta, oavsett hur många motprestationer.">
+        <Card title="Helheten jämfört med i dag" n={overall.stat.n} note="Ett sponsorskap med de delar de värderat högst, jämfört med det de gör i dag.">
+          <p className="text-sm">
+            <span className="display-number text-3xl">{pct(overall.betterShare)}</span> <span className="text-ink-muted">tycker att det är bättre eller mycket bättre</span>
+          </p>
+          <ChoiceList stat={overall.stat} />
+        </Card>
+        <Card title="Vilken nytta de ser" n={benefits.n} note="Av det de får i dag. Ett företag räknas en gång per nytta.">
           <CountList n={benefits.n} items={benefits.items} />
         </Card>
-        <Card title="Vad de saknar" n={missing.n}>
+        <Card title="Vad de saknar i dag" n={missing.n}>
           <ChoiceList stat={missing} />
-        </Card>
-        <Card title="Där de vill få mer" n={wishes.n} note="Områden där företagen vill få mer ut av sin sponsring.">
-          {wishes.n === 0 ? (
-            <p className="text-sm text-ink-subtle">Inga svar ännu.</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {wishes.items.map((w, i) => (
-                <li key={w.id} className="flex flex-col gap-1">
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span>{w.title}</span>
-                    <span className="tabular shrink-0 text-ink-muted">
-                      <span className="font-semibold text-ink">{w.count}</span> av {wishes.n}
-                    </span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-sand-100">
-                    <div className="h-full rounded-full" style={{ width: `${(w.count / maxWish) * 100}%`, background: AREA_COLORS[i % AREA_COLORS.length] }} />
-                  </div>
-                  {w.main > 0 && <p className="text-xs text-ink-muted">Viktigast för {w.main}</p>}
-                </li>
-              ))}
-            </ul>
-          )}
         </Card>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Vad som är krångligt i dag" n={challenges.n}>
           <ChoiceList stat={challenges} />
-        </Card>
-        <Card title="A eller B" n={scenario.n} note="Traditionell sponsring (A) eller projekt via Avtryck (B).">
-          <ChoiceList stat={scenario} />
         </Card>
         <Card title="Vem beslutar" n={decider.n}>
           <ChoiceList stat={decider} />
