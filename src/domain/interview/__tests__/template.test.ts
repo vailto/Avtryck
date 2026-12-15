@@ -29,9 +29,9 @@ const MANY = answers(
     "evidence.continued": ["dont_know"],
     more_wanted: ["followup"],
     missing_why: ["never_included"],
-    project_reaction: ["more_info"],
-    project_needs: ["amount", "owner"],
-    offers_picked: ["followup", "network"],
+    project_answer: ["more_info"],
+    project_questions: ["money_use", "owner_after"],
+    offers_picked: ["followup", "event"],
     offer_first: ["followup"],
     "detail.followup": ["management"],
     impact: ["renew"],
@@ -55,11 +55,11 @@ describe("intervjumall 2", () => {
   });
 
   it("ett bytt förstahandsval tar bort de gamla följdsvaren", () => {
-    const switched = { ...MANY, choices: { ...MANY.choices, offer_first: ["network"] } };
+    const switched = { ...MANY, choices: { ...MANY.choices, offer_first: ["event"] } };
     const r = resolveAnswers(switched);
-    expect(firstChoice(r.choices)).toBe("network");
+    expect(firstChoice(r.choices)).toBe("event");
     expect(r.choices["detail.followup"]).toBeUndefined();
-    expect(r.asked.has("detail.network")).toBe(true);
+    expect(r.asked.has("detail.event")).toBe(true);
     // Påverkan gäller förstahandsvalet oavsett vilket, så den finns kvar.
     expect(r.choices.impact).toEqual(["renew"]);
   });
@@ -97,7 +97,7 @@ describe("intervjumall 2", () => {
   });
 
   it("den som bara vill bidra får frågan om varför, inte om påverkan", () => {
-    const a = answers({ decision_kind: ["none"], project_reaction: ["internal"], offers_picked: ["just_contribute"], optout_reason: ["no_returns"], impact: ["decision"] });
+    const a = answers({ decision_kind: ["none"], project_answer: ["take_forward"], offers_picked: ["just_contribute"], optout_reason: ["no_returns"], impact: ["decision"] });
     const r = resolveAnswers(a);
     expect(r.choices.impact).toBeUndefined();
     expect(r.choices.optout_reason).toEqual(["no_returns"]);
@@ -127,9 +127,9 @@ describe("intervjumall 2", () => {
 describe("analysen av mall 2", () => {
   const recs = [
     record("a", MANY),
-    record("b", answers({ decision_kind: ["new"], got: ["network"], more_wanted: ["satisfied"], project_reaction: ["internal"], offers_picked: ["network"], impact: ["decision"] })),
-    record("c", answers({ decision_kind: ["declined"], project_reaction: ["decline"], offers_picked: ["none_relevant"] })),
-    record("d", answers({ decision_kind: ["none"], project_reaction: ["internal"], offers_picked: ["just_contribute"] })),
+    record("b", answers({ decision_kind: ["new"], got: ["tickets"], more_wanted: ["satisfied"], project_answer: ["take_forward"], offers_picked: ["event"], impact: ["decision"] })),
+    record("c", answers({ decision_kind: ["declined"], project_answer: ["decline"], project_weighs: ["amount"], offers_picked: ["none_relevant"] })),
+    record("d", answers({ decision_kind: ["none"], project_answer: ["in_kind"], offers_picked: ["just_contribute"] })),
     record("old", normalizeAnswers({ choices: { today_any: ["yes"] }, company: { name: "Gammal AB" } }, "2026-12-01")),
   ];
 
@@ -149,10 +149,11 @@ describe("analysen av mall 2", () => {
   it("jämför spontant behov med val efter visning, med delade placeringar", () => {
     const o = offerInsights(entriesOf(recs));
     const follow = o.find((x) => x.id === "followup")!;
-    const network = o.find((x) => x.id === "network")!;
+    const network = o.find((x) => x.id === "event")!;
     expect(follow).toMatchObject({ spontaneous: 1, spontaneousAsked: 2, picked: 1, first: 1, pickedAsked: 4 });
-    expect(network).toMatchObject({ picked: 2, first: 1, gotToday: 1, gotAsked: 2 });
+    expect(network).toMatchObject({ picked: 2, first: 1, gotToday: 1, gotAsked: 2, spontaneous: 0, spontaneousAsked: 2 });
     expect(network.rank).toBe(1);
+    expect(o.map((x) => x.id)).not.toContain("network");
     expect(follow.rank).toBe(2);
     const unpicked = o.filter((x) => x.picked === 0);
     expect(new Set(unpicked.map((x) => x.rank)).size).toBe(1);
@@ -164,14 +165,34 @@ describe("analysen av mall 2", () => {
     expect(projectVsOffers(entriesOf(recs))).toEqual({ n: 4, projectAndOffer: 2, projectOnly: 1, offerOnly: 0, neither: 1 });
   });
 
+  it("svar från mall 2 läses med sin gamla betydelse", () => {
+    const old = answers({ decision_kind: ["none"], project_reaction: ["internal"], project_needs: ["amount"], offers_picked: ["material", "network"], offer_first: ["network"], "detail.network": ["intro"] }, { version: 2 });
+    const r = resolveAnswers(old);
+    expect(r.choices.project_reaction).toEqual(["internal"]);
+    expect(firstChoice(r.choices)).toBe("network");
+    const lines = summaryLines(old);
+    expect(lines.find((l) => l.key === "project")?.answer).toBe("Ta upp den internt. Behöver veta: beloppet.");
+    expect(lines.find((l) => l.key === "choice")?.answer).toContain("Valde material att publicera och lokala affärskontakter.");
+    // I en ny intervju finns varken den gamla frågan eller det gamla kortet.
+    const fresh = resolveAnswers({ ...old, version: 3 });
+    expect(fresh.choices.project_reaction).toBeUndefined();
+    expect(fresh.choices.offers_picked).toEqual(["material"]);
+    // I analysen räknas mall 2-kortet bara bland dem som såg det.
+    const o = offerInsights(entriesOf([record("v2", old), record("v3", MANY)]));
+    expect(o.find((x) => x.id === "network")).toMatchObject({ picked: 1, pickedAsked: 1, current: false });
+    expect(o.find((x) => x.id === "sustainability")).toMatchObject({ picked: 0, pickedAsked: 1 });
+    expect(o.find((x) => x.id === "followup")).toMatchObject({ picked: 1, pickedAsked: 2 });
+  });
+
   it("exporten märker mallen och lägger den första mallen på egna blad", () => {
     const sheets = exportSheets(recs);
     expect(sheets.map((s) => s.name)).toEqual(["Intervjuer", "Svar", "Exempel", "Deras egna ord", "Mall 1 Sponsorskap", "Mall 1 Motprestationer", "Mall 1 Delfrågor", "Mall 1 Anteckningar"]);
     const head = sheets[0].rows[0];
     const mall = head.indexOf("Mall");
-    expect(sheets[0].rows.slice(1).map((r) => r[mall])).toEqual([2, 2, 2, 2, 1]);
+    expect(sheets[0].rows.slice(1).map((r) => r[mall])).toEqual([3, 3, 3, 3, 1]);
     const svar = sheets[1].rows;
     expect(svar.some((r) => r[0] === "Test AB" && r[5] === "Inte besvarat")).toBe(true);
+    expect(sheets[2].rows.filter((r) => r[0] === "Test AB").map((r) => r[2])).toContain("Löpande synlighet i Avtrycks kanaler");
     expect(sheets[3].rows[1]).toEqual(["Test AB", "", "Mer av något?", "Vi fick aldrig veta vad pengarna räckte till."]);
   });
 });

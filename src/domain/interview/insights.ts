@@ -14,10 +14,14 @@ import {
   OFFERS,
   OFFER_DETAIL,
   TEMPLATE_VERSION,
+  offerLabel,
+  offersFor,
+  projectPositive,
   VIEWS,
   amountRangeId,
   firstChoice,
   hasExperience,
+  isTwoPart,
   labelOf,
   mostValued,
   optionsOf,
@@ -32,7 +36,7 @@ export type Tally = { asked: number; answered: number; rows: Row[] };
 type Entry = { record: InterviewRecord; r: Resolved };
 
 export function isCurrentTemplate(rec: InterviewRecord): boolean {
-  return rec.answers.version === TEMPLATE_VERSION;
+  return isTwoPart(rec.answers);
 }
 
 export function entriesOf(records: InterviewRecord[]): Entry[] {
@@ -174,20 +178,38 @@ export type OfferInsight = {
   impacts: Row[];
   /** Vad förstahandsvalet betyder i praktiken. */
   details: Row[];
+  /** Kortet finns i den nuvarande mallen (annars bara i äldre intervjuer). */
+  current: boolean;
   /** Placering efter förstahandsval och sedan val. Delad placering får samma nummer. */
   rank: number;
   sharedRank: boolean;
 };
 
 /** Saker i del 1 som motsvarar ett erbjudande. */
-export const GOT_FOR_OFFER: Record<string, string> = { followup: "feedback", visibility: "visibility", material: "material", network: "network", staff: "staff" };
+export const GOT_FOR_OFFER: Record<string, string> = { followup: "feedback", visibility: "visibility", material: "material", network: "network", staff: "staff", event: "tickets" };
+
+/** Spontana behov i del 1 som motsvarar ett exempel. Ett exempel utan motsvarighet visar inget spontant tal. */
+export const NEEDS_FOR_OFFER: Record<string, string[]> = {
+  followup: ["followup"],
+  visibility: ["visibility"],
+  material: ["material"],
+  sustainability: ["sustainability"],
+  finance: ["finance"],
+  event: ["network", "staff", "customers"],
+  network: ["network"],
+  staff: ["staff"],
+};
 
 export function offerInsights(entries: Entry[]): OfferInsight[] {
   const needAsked = entries.filter((e) => e.r.asked.has("more_wanted"));
   const needAnswered = needAsked.filter((e) => (e.r.choices.more_wanted?.length ?? 0) > 0);
   const gotAsked = entries.filter((e) => (e.r.choices.got?.length ?? 0) > 0);
-  const pickedAsked = entries.filter((e) => (e.r.choices.offers_picked?.length ?? 0) > 0);
-  const rows = OFFERS.map((offer) => {
+  const pickedAll = entries.filter((e) => (e.r.choices.offers_picked?.length ?? 0) > 0);
+  // Ett kort räknas bara bland dem som faktiskt fick se det (korten skiljer sig mellan mall 2 och 3).
+  const shownTo = (offerId: string) => (e: Entry) => offersFor(e.record.answers.version).some((x) => x.id === offerId);
+  const rows = OFFERS.filter((offer) => offer.versions.includes(TEMPLATE_VERSION) || pickedAll.some(shownTo(offer.id))).map((offer) => {
+    const pickedAsked = pickedAll.filter(shownTo(offer.id));
+    const needIds = NEEDS_FOR_OFFER[offer.id] ?? [];
     const firstOnes = pickedAsked.filter((e) => firstChoice(e.r.choices) === offer.id);
     const impactCounts = IMPACTS.map((x) => ({ id: x.id, label: x.label, count: firstOnes.filter((e) => e.r.choices.impact?.[0] === x.id).length }));
     const detailOpts = OFFER_DETAIL[offer.id] ? [...OFFER_DETAIL[offer.id].options, { id: "other", label: "Annat" }, { id: "unknown", label: "Vet ej" }] : [];
@@ -195,9 +217,10 @@ export function offerInsights(entries: Entry[]): OfferInsight[] {
     const gotId = GOT_FOR_OFFER[offer.id];
     return {
       id: offer.id,
-      label: offer.label,
-      spontaneous: needAnswered.filter((e) => (e.r.choices.more_wanted ?? []).includes(offer.id)).length,
-      spontaneousAsked: needAnswered.length,
+      label: offerLabel(offer.id),
+      spontaneous: needIds.length ? needAnswered.filter((e) => (e.r.choices.more_wanted ?? []).some((n) => needIds.includes(n))).length : 0,
+      spontaneousAsked: needIds.length ? needAnswered.length : 0,
+      current: offer.versions.includes(TEMPLATE_VERSION),
       gotToday: gotId ? gotAsked.filter((e) => (e.r.choices.got ?? []).includes(gotId)).length : 0,
       gotAsked: gotId ? gotAsked.length : 0,
       picked: pickedAsked.filter((e) => (e.r.choices.offers_picked ?? []).includes(offer.id)).length,
@@ -232,8 +255,8 @@ export function optOuts(entries: Entry[]) {
 
 /** Gäller intresset projektet, något Avtryck tillför eller båda? */
 export function projectVsOffers(entries: Entry[]) {
-  const both = entries.filter((e) => e.r.choices.project_reaction && e.r.choices.offers_picked);
-  const positive = (e: Entry) => ["internal", "more_info"].includes(e.r.choices.project_reaction?.[0] ?? "");
+  const both = entries.filter((e) => projectPositive(e.r.choices) !== null && e.r.choices.offers_picked);
+  const positive = (e: Entry) => projectPositive(e.r.choices) === true;
   const wantsOffer = (e: Entry) => !!firstChoice(e.r.choices);
   const cell = (p: boolean, w: boolean) => both.filter((e) => positive(e) === p && wantsOffer(e) === w).length;
   return {

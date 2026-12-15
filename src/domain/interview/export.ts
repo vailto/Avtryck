@@ -15,12 +15,12 @@ import {
   optionLabel,
   returnItemId,
 } from "./guide";
-import { GOT_FOR_OFFER, sizeBucket, SIZE_BUCKETS } from "./insights";
+import { GOT_FOR_OFFER, NEEDS_FOR_OFFER, sizeBucket, SIZE_BUCKETS } from "./insights";
 import {
-  OFFERS,
-  OFFER_BY_ID,
+  offerLabel,
+  offersFor,
   PART_TITLES,
-  TEMPLATE_VERSION,
+  isTwoPart,
   VIEWS,
   amountText,
   answerLabel,
@@ -53,8 +53,8 @@ const STATUS = { in_progress: "Påbörjad", completed: "Genomförd" } as const;
 const krOf = (ore: number | null | undefined) => (ore === null || ore === undefined ? null : Math.round(ore / 100));
 
 export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
-  const current = records.filter((r) => r.answers.version === TEMPLATE_VERSION);
-  const legacy = records.filter((r) => r.answers.version !== TEMPLATE_VERSION);
+  const current = records.filter((r) => isTwoPart(r.answers));
+  const legacy = records.filter((r) => !isTwoPart(r.answers));
   const lineKeys = ["today", "decision", "value", "missing", "project", "choice", "impact"];
   const lineTitles = ["Det senaste året", "Vad styrde beslutet?", "Vad gav värde i dag?", "Vad saknades spontant?", "Reaktion på projektet", "Vad valde de?", "Vad skulle det påverka?"];
   const items = VIEWS.flatMap((v) => v.items.map((i) => ({ ...i, view: v })));
@@ -92,7 +92,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
   for (const r of records) {
     const a = r.answers;
     const c = a.company;
-    const isCurrent = a.version === TEMPLATE_VERSION;
+    const isCurrent = isTwoPart(a);
     const lines = isCurrent ? summaryLines(a) : [];
     const res = isCurrent ? resolveAnswers(a) : null;
     const f = res ? firstChoice(res.choices) : null;
@@ -115,7 +115,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       isCurrent ? amountText(a, res ?? undefined) : legacyTotal ? `${legacyTotal.exact ? "" : "ca "}${krOf(legacyTotal.ore)?.toLocaleString("sv-SE")} kr per år` : "",
       isCurrent ? txt(a.notes.decision_name) : "",
       ...lineKeys.map((k) => txt(lines.find((l) => l.key === k)?.answer)),
-      f ? (OFFER_BY_ID.get(f)?.label ?? f) : "",
+      f ? offerLabel(f, a.version) : "",
       txt(c.background),
       txt(r.internalNotes),
       txt(a.finalNotes),
@@ -139,14 +139,14 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       answers.push([company, txt(c.industry), PART_TITLES[it.view.part], it.view.title, textOf(it.text, ctx), ids.length ? answerLabel(res, it.id) : "Inte besvarat", ids.join(",")]);
     }
     const picked = res.choices.offers_picked ?? [];
-    for (const o of OFFERS) {
+    for (const o of offersFor(a.version)) {
       const detail = f === o.id ? answerLabel(res, `detail.${o.id}`) : "";
       offers.push([
         company,
         txt(c.industry),
-        o.label,
+        offerLabel(o.id, a.version),
         GOT_FOR_OFFER[o.id] ? ((res.choices.got ?? []).includes(GOT_FOR_OFFER[o.id]) ? "Ja" : res.choices.got ? "Nej" : "") : "",
-        res.choices.more_wanted ? ((res.choices.more_wanted ?? []).includes(o.id) ? "Ja" : "Nämndes inte") : "",
+        res.choices.more_wanted && NEEDS_FOR_OFFER[o.id] ? ((res.choices.more_wanted ?? []).some((n) => NEEDS_FOR_OFFER[o.id].includes(n)) ? "Ja" : "Nämndes inte") : "",
         picked.length ? (picked.includes(o.id) ? "Ja" : "Nej") : "",
         f === o.id ? "Ja" : "",
         detail,

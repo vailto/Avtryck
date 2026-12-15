@@ -10,7 +10,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { INDUSTRIES } from "@/domain/interview/guide";
 import { totalAmount } from "@/domain/interview/sponsorships";
-import { TEMPLATE_VERSION, amountText } from "@/domain/interview/template";
+import { isTwoPart, amountText } from "@/domain/interview/template";
 import { STEP_GROUPS } from "@/domain/interview/steps";
 import { formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,7 @@ type StatusFilter = "all" | "in_progress" | "completed";
 
 function progressLabel(r: StoredInterview): string {
   if (r.status === "completed") return "Genomförd";
-  if (r.answers.version !== TEMPLATE_VERSION) return "Påbörjad · första mallen";
+  if (!isTwoPart(r.answers)) return "Påbörjad · första mallen";
   const g = STEP_GROUPS.findIndex((x) => r.step >= x.firstStep && r.step <= x.lastStep);
   return `Påbörjad · ${STEP_GROUPS[g]?.title ?? "Företaget"}`;
 }
@@ -196,8 +196,8 @@ export function InterviewOverview() {
           {filtered.map((r) => {
             const c = r.answers.company;
             // Första mallen räknade ihop sponsorskapen; den nya visar beloppet som det uppgavs.
-            const total = r.answers.version === TEMPLATE_VERSION ? null : totalAmount(r.answers);
-            const amount = r.answers.version === TEMPLATE_VERSION ? amountText(r.answers) : "";
+            const total = isTwoPart(r.answers) ? null : totalAmount(r.answers);
+            const amount = isTwoPart(r.answers) ? amountText(r.answers) : "";
             const open = expanded === r.id;
             return (
               <li key={r.id} className="rounded-lg border border-line bg-surface">

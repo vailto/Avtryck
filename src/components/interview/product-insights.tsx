@@ -7,6 +7,13 @@ import type { InterviewRecord } from "@/domain/interview/types";
 import { Card, CountRow, QuoteList } from "./analysis-dashboard";
 import { FilterBar, useFilteredInterviews } from "./analysis-filters";
 
+/** Det ledningen främst vill kunna följa. */
+const KEY_OFFERS = [
+  { id: "material", label: "Vill ha material att publicera själva" },
+  { id: "avtryck_channels", label: "Värderar att Avtryck sköter publiceringen" },
+  { id: "sustainability", label: "Efterfrågar ett hållbarhetsunderlag" },
+];
+
 const ordinal = (n: number) => `${n}:${n === 1 || n === 2 ? "a" : "e"}`;
 
 export function ProductInsights() {
@@ -44,6 +51,20 @@ function Insights({ records }: { records: InterviewRecord[] }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <section className="grid gap-3 sm:grid-cols-3" aria-label="Tre nyckeltal">
+        {KEY_OFFERS.map((k) => {
+          const o = offers.find((x) => x.id === k.id);
+          return (
+            <div key={k.id} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
+              <p className="display-number text-3xl">
+                {o?.picked ?? 0} <span className="text-lg text-ink-muted">av {o?.pickedAsked ?? 0}</span>
+              </p>
+              <p className="text-sm font-medium">{k.label}</p>
+              <p className="mt-0.5 text-xs text-ink-muted">Valde kortet efter visning · {o?.first ?? 0} som förstahandsval</p>
+            </div>
+          );
+        })}
+      </section>
       <Card
         title="Från spontant behov till val"
         note={`Spontant: ${spontAsked} svarade på frågan om vad de saknat. Valt: ${pickedAsked} såg exemplen och valde. En utebliven spontan kommentar betyder inte att behovet saknas.`}
@@ -56,6 +77,7 @@ function Insights({ records }: { records: InterviewRecord[] }) {
                   {o.first + o.picked === 0 ? "Inte vald" : `${ordinal(o.rank)} plats${o.sharedRank ? " (delad)" : ""}`}
                 </span>
                 <span className="font-semibold">{o.label}</span>
+                {!o.current && <span className="text-xs text-ink-muted">Bara i mall 2</span>}
                 {o.gotAsked > 0 && (
                   <span className="text-xs text-ink-muted">
                     Fick något liknande i dag: {o.gotToday} av {o.gotAsked}
@@ -63,7 +85,11 @@ function Insights({ records }: { records: InterviewRecord[] }) {
                 )}
               </div>
               <ul className="flex flex-col gap-2.5">
-                <CountRow label="Saknades spontant" count={o.spontaneous} of={o.spontaneousAsked} muted />
+                {o.spontaneousAsked > 0 ? (
+                  <CountRow label="Saknades spontant" count={o.spontaneous} of={o.spontaneousAsked} muted />
+                ) : (
+                  <li className="text-sm text-ink-subtle">Inget motsvarande spontant behov att jämföra med</li>
+                )}
                 <CountRow label="Valdes efter visning" count={o.picked} of={o.pickedAsked} />
                 <CountRow label="Förstahandsval" count={o.first} of={o.pickedAsked} />
               </ul>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { entriesOf, evidenceByMost, nonZero, quotes, spontaneousNeeds, tally, valueToday, type Tally } from "@/domain/interview/insights";
-import { MUTED_OPTIONS, VIEWS, summaryLines } from "@/domain/interview/template";
+import { MUTED_OPTIONS, PROJECT_ANSWERS, PROJECT_FOLLOW_UPS, VIEWS, labelOf, summaryLines } from "@/domain/interview/template";
 import type { InterviewRecord } from "@/domain/interview/types";
 import { cn } from "@/lib/cn";
 import { FilterBar, useFilteredInterviews } from "./analysis-filters";
@@ -251,14 +251,21 @@ function Dashboard({ records }: { records: InterviewRecord[] }) {
 
       <h2 className="pt-2 text-xl">Del 2 · Projektet och exemplen</h2>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Reaktion på projektet" note="Innan exemplen visades.">
-          <TallyList t={t("project_reaction")} />
-          <Sub title="Vad de behöver veta">
-            <TallyList t={t("project_needs")} />
-          </Sub>
-          <Sub title="Skäl till nej">
-            <TallyList t={t("project_decline")} />
-          </Sub>
+        <Card title="Svar på förfrågan om 25 000 kr" note="Innan exemplen visades.">
+          <TallyList t={t("project_answer")} />
+          {Object.entries(PROJECT_FOLLOW_UPS).map(([answer, f]) => {
+            const ft = t(f.id);
+            return ft.asked > 0 ? (
+              <Sub key={answer} title={`${labelOf(PROJECT_ANSWERS, answer)}: ${f.text.toLowerCase()}`}>
+                <TallyList t={ft} />
+              </Sub>
+            ) : null;
+          })}
+          {t("project_reaction").asked > 0 && (
+            <Sub title="Mall 2: vad skulle de göra med förfrågan (utan belopp)">
+              <TallyList t={t("project_reaction")} />
+            </Sub>
+          )}
         </Card>
         <Card title="Valen efter visningen" note="Högst två per företag. Se Produktinsikter för jämförelsen med spontana behov.">
           <TallyList t={t("offers_picked")} />

@@ -6,9 +6,11 @@ import { useId, useState } from "react";
 import type { Option } from "@/domain/interview/guide";
 import {
   MUTED_OPTIONS,
-  OFFERS,
-  OFFER_CHOICES,
   OPT_OUTS,
+  OPT_OUT_OPTIONS,
+  offerLabel,
+  offersFor,
+  versionOf,
   PART_TITLES,
   PROJECT_CARD,
   contextOf,
@@ -113,7 +115,7 @@ function ItemBlock({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
-function ProjectCard() {
+function ProjectCard({ withRequest }: { withRequest: boolean }) {
   return (
     <article className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="relative aspect-[16/8] bg-sand-100">
@@ -133,19 +135,25 @@ function ProjectCard() {
             </li>
           ))}
         </ul>
+        {withRequest && (
+          <figure className="mt-2 rounded-lg border-l-4 border-forest-700 bg-forest-50 px-5 py-4">
+            <figcaption className="text-xs font-semibold tracking-wide text-forest-800 uppercase">Läs upp förfrågan från föreningen</figcaption>
+            <blockquote className="mt-1.5 text-lg leading-relaxed">”{PROJECT_CARD.request}”</blockquote>
+          </figure>
+        )}
       </div>
     </article>
   );
 }
 
 /** De sex exemplen. Gjorda för att vända skärmen mot den som intervjuas; tryck på ett kort för att välja det. */
-function OfferCards({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+function OfferCards({ value, onChange, version }: { value: string[]; onChange: (v: string[]) => void; version: number }) {
   const item = { kind: "multi" as const, max: 2, exclusive: OPT_OUTS };
   const regular = value.filter((v) => !OPT_OUTS.includes(v));
   return (
     <div className="flex flex-col gap-4">
       <ul className="grid gap-3 sm:grid-cols-2" aria-label="Exempel på vad företaget kan få">
-        {OFFERS.map((o, i) => {
+        {offersFor(version).map((o, i) => {
           const on = value.includes(o.id);
           const full = !on && regular.length >= 2;
           return (
@@ -161,9 +169,9 @@ function OfferCards({ value, onChange }: { value: string[]; onChange: (v: string
                 )}
               >
                 <span className="relative block aspect-[16/9] w-full bg-sand-100">
-                  <Image src={o.image.src} alt={o.image.alt} fill sizes="(min-width: 640px) 430px, 100vw" className="object-cover" />
+                  <Image src={o.image.src} alt={o.image.alt} fill sizes="(min-width: 640px) 430px, 100vw" className={cn("object-cover", o.image.position === "top" && "object-top")} />
                   {o.mock && (
-                    <span className="absolute right-3 bottom-3 left-3 rounded-lg bg-surface/95 p-3 shadow-soft sm:left-auto sm:w-60">
+                    <span className="absolute right-3 bottom-3 left-3 rounded-lg bg-surface/95 p-3 shadow-soft sm:left-auto sm:w-72">
                       <span className="block text-[11px] font-semibold tracking-wide text-forest-800 uppercase">{o.mock.title}</span>
                       {o.mock.lines.map((l, j) => (
                         <span key={l} className={cn("block text-sm", j === 0 && "font-semibold")}>
@@ -181,7 +189,7 @@ function OfferCards({ value, onChange }: { value: string[]; onChange: (v: string
                 <span className="flex flex-col gap-1 p-4">
                   <span className="text-lg font-semibold">
                     <span className="tabular mr-2 text-ink-muted">{i + 1}</span>
-                    {o.label}
+                    {offerLabel(o.id, version)}
                   </span>
                   <span className="text-[15px] leading-snug text-ink-muted">{o.caption}</span>
                 </span>
@@ -190,7 +198,7 @@ function OfferCards({ value, onChange }: { value: string[]; onChange: (v: string
           );
         })}
       </ul>
-      <Pills item={item} label="Andra svar" options={OFFER_CHOICES.filter((x) => OPT_OUTS.includes(x.id))} value={value} onChange={onChange} />
+      <Pills item={item} label="Andra svar" options={OPT_OUT_OPTIONS} value={value} onChange={onChange} />
     </div>
   );
 }
@@ -215,7 +223,7 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
           {PART_TITLES[view.part]} · {view.title}
         </p>
       </header>
-      {view.kind === "project" && <ProjectCard />}
+      {view.kind === "project" && <ProjectCard withRequest={versionOf(live.choices) >= 3} />}
       <ReadAloud text={textOf(view.question, ctx)} />
       {view.probe && <Probe text={view.probe} />}
 
@@ -250,7 +258,7 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
             if (item.id === "offers_picked") {
               return (
                 <ItemBlock key={item.id} label="Välj högst två">
-                  <OfferCards value={value} onChange={(v) => setItem(item.id, v)} />
+                  <OfferCards value={value} onChange={(v) => setItem(item.id, v)} version={versionOf(live.choices)} />
                 </ItemBlock>
               );
             }

@@ -1,7 +1,7 @@
 import type { Ore } from "@/domain/money";
 
 /** Mallen som nya intervjuer får. */
-export const CURRENT_TEMPLATE_VERSION = 2;
+export const CURRENT_TEMPLATE_VERSION = 3;
 
 /** Ett sponsorskap företaget har i dag, t.ex. en förening eller ett evenemang. */
 export type Sponsorship = {
@@ -50,7 +50,7 @@ export type CompanyInfo = {
 export type InterviewAnswers = {
   /**
    * Intervjumallens version. 1 = den första mallen med sponsorskapskort och betygsbatterier,
-   * 2 = samtalet i två delar (se template.ts). Sparade svar tolkas alltid utifrån sin egen mall.
+   * 2 = samtalet i två delar, 3 = samma samtal med en konkret förfrågan i steg 7 och sju exempel i steg 8 (se template.ts). Sparade svar tolkas alltid utifrån sin egen mall.
    */
   version: number;
   company: CompanyInfo;
