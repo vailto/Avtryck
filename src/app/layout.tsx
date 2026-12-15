@@ -7,6 +7,7 @@ import { DemoPanel } from "@/components/demo/demo-panel";
 import { FlowBar } from "@/components/flow/flow-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { PublicOnly } from "@/components/layout/public-only";
 
 export const metadata: Metadata = {
   title: { default: "Avtryck – Gör skillnad. Lämna avtryck.", template: "%s · Avtryck" },
@@ -17,11 +18,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="sv" className="h-full">
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
+        <PublicOnly>
+          <SiteHeader />
+        </PublicOnly>
         <main className="flex-1">{children}</main>
-        <SiteFooter />
-        <FlowBar />
-        {features.guide && <DemoPanel />}
+        <PublicOnly>
+          <SiteFooter />
+          <FlowBar />
+          {features.guide && <DemoPanel />}
+        </PublicOnly>
       </body>
     </html>
   );

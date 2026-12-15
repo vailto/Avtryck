@@ -19,6 +19,8 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 COPY --from=build /app/public ./public
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
-USER node
+# Intervjuverktyget sparar i /data (Fly-volym, ägs av root vid montering).
+# Katalogen lämnas över till node, sedan körs servern som node.
+RUN apk add --no-cache su-exec && mkdir -p /data
 EXPOSE 8080
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "chown node:node /data && exec su-exec node node server.js"]

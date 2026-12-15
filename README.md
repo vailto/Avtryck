@@ -15,7 +15,7 @@ pnpm test       # affärslogik och demodata
 pnpm build
 ```
 
-Ingen databas, inga API-nycklar. Knappen **Guide** nere till höger startar rundturen "Från mål till resultat", som följer fotbollsprojektet genom hela plattformen. Guiden byter roll själv, har Föregående och Nästa, spelar upp händelser i rätt steg och kan börja om från början.
+Demon har ingen databas och inga API-nycklar. Det interna intervjuverktyget på `/intervju` sparar i en SQLite-fil (lokalt `./data/intervju.sqlite`, lösenord `intervju` i utvecklingsläge). Knappen **Guide** nere till höger startar rundturen "Från mål till resultat", som följer fotbollsprojektet genom hela plattformen. Guiden byter roll själv, har Föregående och Nästa, spelar upp händelser i rätt steg och kan börja om från början.
 
 ## Struktur
 
@@ -39,6 +39,7 @@ Se `AGENTS.md` för utvecklingsregler och `docs/ROADMAP.md` för faserna.
 | `/foretag`, `/foretag/material` | Företag |
 | `/initiativtagare`, `/initiativtagare/ansok` | Förening |
 | `/admin`, `/admin/granska/[slug]` | Avtryck |
+| `/intervju`, `/intervju/analys`, `/intervju/insikter` | Internt, lösenordsskyddat: företagsintervjuer och analys |
 
 ## Deploy till Fly.io
 
@@ -50,4 +51,17 @@ fly launch --copy-config --no-deploy   # första gången; byt app-namn om "avtry
 fly deploy
 ```
 
-Appen körs i Stockholm (`arn`), stängs av när ingen använder den och startar vid nästa besök. Inga miljövariabler behövs.
+Appen stängs av när ingen använder den och startar vid nästa besök.
+
+### Intervjuverktyget (`/intervju`)
+
+Intervjuerna sparas i SQLite på en Fly-volym som monteras på `/data`. Första gången:
+
+```sh
+fly volumes create intervju_data --region iad --size 1   # samma region som primary_region
+fly scale count 1                                        # en volym = en maskin
+fly secrets set INTERVJU_PASSWORD='välj-ett-lösenord'
+fly deploy
+```
+
+Utan `INTERVJU_PASSWORD` är `/intervju` stängt i produktion. Resten av demon behöver inga miljövariabler. Byts lösenordet loggas alla ut.
