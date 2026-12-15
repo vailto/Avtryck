@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { INTERVIEW_STEPS, STEP_GROUPS, activeSteps, clampStep, neighbourStep } from "@/domain/interview/steps";
-import { TEMPLATE_VERSION } from "@/domain/interview/template";
+import { isTwoPart } from "@/domain/interview/template";
 import { cn } from "@/lib/cn";
 import { exportUrl } from "./api";
 import { AutoTextarea, Field } from "./fields";
@@ -23,7 +23,7 @@ export function InterviewRunner({ id }: { id: string }) {
   const [nameError, setNameError] = useState(false);
 
   // Intervjuer från den första mallen kan läsas men inte fortsättas i den nya.
-  const legacy = !!doc && doc.answers.version !== TEMPLATE_VERSION;
+  const legacy = !!doc && !isTwoPart(doc.answers);
   const step = doc ? (legacy ? INTERVIEW_STEPS.length - 1 : clampStep(doc.step)) : 0;
   useEffect(() => {
     window.scrollTo({ top: 0 });

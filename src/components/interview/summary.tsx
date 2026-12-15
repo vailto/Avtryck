@@ -1,13 +1,13 @@
 import { Check } from "lucide-react";
 import { ALL_ITEMS, RETURN_BY_ID, RETURN_QUESTIONS, AMOUNT_RANGES, SPONSOR_TYPES, answerText, itemAnswerText, optionLabel, returnItemId } from "@/domain/interview/guide";
 import { activeSponsorships, returnsInUse } from "@/domain/interview/sponsorships";
-import { TEMPLATE_VERSION, quotesOf, resolveAnswers, summaryLines } from "@/domain/interview/template";
+import { VERSION_KEY, isTwoPart, quotesOf, resolveAnswers, summaryLines } from "@/domain/interview/template";
 import type { InterviewAnswers } from "@/domain/interview/types";
 import { formatSek } from "@/domain/money";
 
 /** Sammanfattningen av en intervju: en sammanhängande rad från beslut till vad exemplen skulle påverka. */
 export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
-  if (answers.version !== TEMPLATE_VERSION) return <LegacySummary answers={answers} />;
+  if (!isTwoPart(answers)) return <LegacySummary answers={answers} />;
   const lines = summaryLines(answers);
   const quotes = quotesOf(answers);
   const r = resolveAnswers(answers);
@@ -38,7 +38,7 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
       )}
       <p className="flex items-center gap-2 text-sm text-ink-muted">
         <Check className="size-4 text-forest-700" aria-hidden />
-        {Object.keys(r.choices).length} besvarade frågor · {answers.skipped.length} överhoppade vyer · mall {answers.version}
+        {Object.keys(r.choices).filter((k) => k !== VERSION_KEY).length} besvarade frågor · {answers.skipped.length} överhoppade vyer · mall {answers.version}
       </p>
     </div>
   );

@@ -16,7 +16,24 @@ import type { Option } from "./guide";
 import { AMOUNT_RANGES } from "./guide";
 import type { InterviewAnswers } from "./types";
 
-export const TEMPLATE_VERSION = 2;
+/** Mallen som nya intervjuer får. 2 = första tvådelade versionen, 3 = konkret förfrågan i steg 7 och sju exempel i steg 8. */
+export const TEMPLATE_VERSION = 3;
+
+/** Intervjuer i det tvådelade samtalet (mall 2 och senare). Mall 1 läses för sig. */
+export function isTwoPart(a: { version: number }): boolean {
+  return a.version >= 2;
+}
+
+/**
+ * Mallversionen för svaren som tolkas. `resolveAnswers` lägger den i nyckeln `__v`, så att villkor och
+ * alternativ kan visa varje intervju med de frågor den faktiskt fick.
+ */
+export const VERSION_KEY = "__v";
+export function versionOf(c: Choices): number {
+  const v = Number(c[VERSION_KEY]?.[0]);
+  return Number.isFinite(v) && v > 0 ? v : TEMPLATE_VERSION;
+}
+const v3 = (c: Choices) => versionOf(c) >= 3;
 
 export type Choices = Record<string, string[]>;
 
@@ -185,6 +202,7 @@ export const NEEDS: Option[] = [
   o("network", "Kontakter och affärer"),
   o("staff", "Något för personalen"),
   o("finance", "Underlag för ledning och ekonomi"),
+  o("sustainability", "Underlag för hållbarhetsarbetet"),
   o("customers", "Mer kundaktivitet"),
   OTHER,
   o("satisfied", "Vi fick ut det vi ville"),
@@ -208,14 +226,71 @@ const neededSomething = (c: Choices) => (c.more_wanted ?? []).some((v) => !["sat
 
 /** Projektet som alla företag får ta ställning till. Samma plan som i demon (Backa). */
 export const PROJECT_CARD = {
-  title: "Spontanplan i Backa",
+  title: "En öppen fotbollsplan för barn och unga i Backa",
   image: { src: "/images/foto/backa-fore.webp", alt: "Sliten grusplan med ett ensamt mål mellan bostadshus i Backa" },
   text: [
     "Föreningens ordinarie plan är ofta bokad. Barnen som spelar där spontant måste gå när träningen börjar.",
     "Alldeles intill finns en sliten grusplan som föreningen och de boende vill rusta upp, så att barn och unga kan spela när de vill.",
   ],
-  facts: ["Kvarnbackens IF och de boende", "Konstgräs, staket och två mål", "Ungefär 1,2 miljoner kronor, flera företag delar på det"],
+  facts: ["Kvarnbackens IF och de boende", "Konstgräs, staket och två mål", "Flera lokala företag delar på kostnaden"],
+  /** Exempelförfrågan som läses upp. 25 000 kr är ett begripligt belopp att reagera på. */
+  request:
+    "Vi i Kvarnbackens IF vill rusta upp grusplanen mellan husen så att barnen har någonstans att spela även när föreningens träningar pågår. Nu söker vi lokala företag som vill vara med. Skulle ni kunna tänka er att bidra med 25 000 kronor till upprustningen?",
 };
+
+/** Svaret på förfrågan (mall 3), med en följdfråga per svar. */
+export const PROJECT_ANSWERS: Option[] = [
+  o("take_forward", "Det här skulle vi kunna ta vidare"),
+  o("more_info", "Vi behöver veta mer först"),
+  o("in_kind", "Vi skulle hellre bidra med material eller arbete"),
+  o("decline", "Vi skulle tacka nej"),
+  o("hard", "Svårt för mig att bedöma"),
+];
+
+export const PROJECT_FOLLOW_UPS: Record<string, { id: string; text: string; summary: string; options: Option[] }> = {
+  take_forward: {
+    id: "project_interest",
+    summary: "Intressant för att det gäller",
+    text: "Vad gör det intressant för er?",
+    options: [o("local", "Lokal anknytning"), o("youth", "Barn och unga"), o("lasting_place", "En konkret plats som blir kvar"), o("trust", "Förtroende för föreningen"), OTHER],
+  },
+  more_info: {
+    id: "project_questions",
+    summary: "Vill först fråga om",
+    text: "Vad skulle ni fråga föreningen om först?",
+    options: [
+      o("money_use", "Hur pengarna används"),
+      o("users", "Vilka som får använda planen"),
+      o("owner_after", "Vem som ansvarar för den efteråt"),
+      o("sponsor_gets", "Vad vi får som sponsor"),
+      o("timeline", "Tidsplan"),
+      OTHER,
+    ],
+  },
+  in_kind: {
+    id: "project_in_kind",
+    summary: "Kan bidra med",
+    text: "Vad skulle ni kunna bidra med?",
+    options: [o("material", "Material"), o("time", "Arbetstid"), o("machines", "Maskiner eller transport"), OTHER],
+  },
+  decline: {
+    id: "project_weighs",
+    summary: "Väger tyngst",
+    text: "Vad väger tyngst?",
+    options: [o("amount", "Beloppet"), o("place", "Platsen"), o("commitments", "Andra åtaganden"), o("priorities", "Projektet passar inte våra prioriteringar"), OTHER],
+  },
+};
+
+/** Intresserad av själva projektet, oavsett mall. */
+export function projectPositive(c: Choices): boolean | null {
+  const v3answer = first(c, "project_answer");
+  if (v3answer) return ["take_forward", "more_info", "in_kind"].includes(v3answer);
+  const v2 = first(c, "project_reaction");
+  if (v2) return ["internal", "more_info"].includes(v2);
+  return null;
+}
+
+// Mall 2: reaktionen på projektet. Behålls så att äldre svar kan läsas med sin betydelse.
 
 export const PROJECT_REACTIONS: Option[] = [
   o("internal", "Ta upp den internt"),
@@ -237,62 +312,121 @@ export const PROJECT_NEEDS: Option[] = [
 
 export const PROJECT_DECLINE: Option[] = [o("geo", "Fel område"), o("budget", "Ingen budget"), o("cause", "Inte vår typ av sak"), o("size", "För stort belopp"), OTHER, UNKNOWN];
 
-export type Offer = { id: string; label: string; caption: string; image: { src: string; alt: string }; mock?: { title: string; lines: string[] } };
+export type Offer = {
+  id: string;
+  label: string;
+  caption: string;
+  image: { src: string; alt: string; position?: string };
+  mock?: { title: string; lines: string[] };
+  /** Mallversionerna där kortet visades. */
+  versions: number[];
+};
 
-/** De sex exemplen som visas för företaget. Samma projekt, samma format. */
+/** Exemplen som visas för företaget. Samma projekt, samma format. Kort som bara fanns i mall 2 ligger kvar för äldre svar. */
 export const OFFERS: Offer[] = [
   {
     id: "followup",
     label: "Uppföljning från planen",
-    caption: "Före- och efterbild, hur planen används efter sex månader och vad ert bidrag gjorde möjligt.",
+    caption: "Efter sex månader får ni före- och efterbilder och en uppföljning som visar hur planen används och vad ert bidrag gjorde möjligt.",
     image: { src: "/images/material/slutrapport.webp", alt: "Uppföljningsrapport med före- och efterbilder från planen" },
+    versions: [2, 3],
   },
   {
     id: "visibility",
     label: "Synlighet på plats",
-    caption: "Ert namn på en skylt vid planen, där de boende och föräldrarna ser den varje dag.",
+    caption: "Ert företagsnamn syns på en skylt vid planen tillsammans med företagen som gjorde upprustningen möjlig.",
     image: { src: "/images/material/plakett.webp", alt: "Skylt vid planens grind med sponsorernas namn" },
+    versions: [2, 3],
   },
   {
     id: "material",
-    label: "Material att publicera",
-    caption: "Färdiga bilder och texter från planen som ni får använda i era egna kanaler.",
-    image: { src: "/images/material/some.webp", alt: "Färdigt inlägg för sociala medier och tryckt material om planen" },
+    label: "Marknadsmaterial för era egna kanaler",
+    caption: "Ni får bilder, korta filmer och färdiga texter från projektet som ni kan använda på er webbplats, i sociala medier och i ert eget nyhetsbrev.",
+    image: { src: "/images/material/some.webp", alt: "Färdigt inlägg för sociala medier om planen" },
+    mock: { title: "Inlägg från ert företag", lines: ["Ert företag", "Nu rustar vi upp planen i Backa tillsammans med Kvarnbackens IF, så att barnen kan spela även när träningen pågår."] },
+    versions: [2, 3],
   },
+  {
+    id: "avtryck_channels",
+    label: "Löpande synlighet i Avtrycks kanaler",
+    caption:
+      "Avtryck följer projektet i en artikelserie från idé och byggstart till invigning och uppföljning. I artiklarna, våra sociala medier och våra nyhetsbrev lyfter vi löpande fram företagen som gjort projektet möjligt.",
+    image: { src: "/images/foto/bygge.webp", alt: "Byggstart vid planen i Backa" },
+    mock: { title: "Avtryck · Artikelserie, del 2", lines: ["Byggstart på planen i Backa", "Möjligt tack vare: ert företag och fem andra lokala företag"] },
+    versions: [3],
+  },
+  {
+    id: "event",
+    label: "Event vid planen",
+    caption: "Bjud med kunder eller medarbetare till en invigning, en aktivitet på planen eller en träff med de andra företagen bakom projektet.",
+    image: { src: "/images/foto/invigning.webp", alt: "Invigning av planen med barn, föräldrar och föreningen" },
+    mock: { title: "Inbjudan", lines: ["Invigning av planen i Backa", "Lördag 13 juni kl. 11", "Ta med kunder eller medarbetare"] },
+    versions: [3],
+  },
+  {
+    id: "sustainability",
+    label: "Underlag för hållbarhetsarbetet",
+    caption:
+      "Ni får en projektrapport som visar vilka hållbarhetsmål insatsen bidrar till, varför de är relevanta och vilka resultat som har följts upp. Underlaget kan användas i ert eget hållbarhetsarbete.",
+    image: { src: "/images/rapporter/impactrapport-sida-5.webp", alt: "Sida ur projektrapporten med kopplingen till hållbarhetsmålen", position: "top" },
+    mock: {
+      title: "Ur projektrapporten",
+      lines: ["Mål 3: Hälsa och välbefinnande", "Den öppna planen ger barn och unga en plats för fysisk aktivitet när de vill.", "Följs upp: besök per månad och vilka som spelar."],
+    },
+    versions: [3],
+  },
+  {
+    id: "finance",
+    label: "Underlag till ledning och ekonomi",
+    caption: "Ni får belopp, avtalade motprestationer och vad som faktiskt levererats samlat i ett underlag för intern uppföljning.",
+    image: { src: "/images/rapporter/ekonomirapport-preview.webp", alt: "Ekonomisk redovisning av sponsringen" },
+    versions: [2, 3],
+  },
+  // Bara i mall 2. Slogs ihop till "Event vid planen" i mall 3.
   {
     id: "network",
     label: "Lokala affärskontakter",
     caption: "Inbjudan till frukost vid planen med de andra företagen bakom projektet.",
     image: { src: "/images/foto/foretag.webp", alt: "Två företagare vid planen" },
-    mock: { title: "Inbjudan", lines: ["Frukost vid Backaplanen", "Tisdag 14 maj kl. 7.30", "Ni och elva andra företag bakom planen"] },
+    versions: [2],
   },
   {
     id: "staff",
     label: "Aktivitet för personalen",
     caption: "En eftermiddag vid planen: hjälp till med bygget, spela match mot ungdomarna och grilla.",
     image: { src: "/images/foto/bygge.webp", alt: "Medarbetare hjälper till att bygga vid planen" },
-  },
-  {
-    id: "finance",
-    label: "Underlag till ledning och ekonomi",
-    caption: "Belopp, avtalade motprestationer och vad som har levererats, samlat på ett ställe.",
-    image: { src: "/images/rapporter/ekonomirapport-preview.webp", alt: "Ekonomisk redovisning av sponsringen" },
+    versions: [2],
   },
 ];
+
+/** Korten som visades i en viss mall, i visningsordning. */
+export function offersFor(version: number): Offer[] {
+  return OFFERS.filter((x) => x.versions.includes(Math.min(version, TEMPLATE_VERSION)));
+}
+
+/** Kortets namn som det hette när frågan ställdes (mall 2 kallade marknadsmaterialet "Material att publicera"). */
+export function offerLabel(id: string, version: number = TEMPLATE_VERSION): string {
+  if (id === "material" && version < 3) return "Material att publicera";
+  return OFFERS.find((x) => x.id === id)?.label ?? id;
+}
 
 export const OFFER_BY_ID = new Map(OFFERS.map((x) => [x.id, x]));
 
 /** Valen efter visningen: högst två av exemplen, eller ett av de tre alternativen som har egna betydelser. */
-export const OFFER_CHOICES: Option[] = [
-  ...OFFERS.map((x) => o(x.id, x.label)),
+export const OPT_OUT_OPTIONS: Option[] = [
   o("just_contribute", "Vi vill bara bidra till projektet"),
   o("none_relevant", "Inget av detta är relevant"),
   o("something_else", "Vi skulle vilja ha något annat"),
 ];
 
+export function offerChoices(version: number): Option[] {
+  return [...offersFor(version).map((x) => o(x.id, offerLabel(x.id, version))), ...OPT_OUT_OPTIONS];
+}
+
 export const OPT_OUTS = ["just_contribute", "none_relevant", "something_else"];
 
 const pickedOffers = (c: Choices) => (c.offers_picked ?? []).filter((v) => OFFER_BY_ID.has(v));
+export { pickedOffers };
 
 /** Förstahandsvalet: valt bland de två, eller det enda valda. */
 export function firstChoice(c: Choices): string | null {
@@ -318,6 +452,31 @@ export const OFFER_DETAIL: Record<string, { text: string; kind: "single" | "mult
     text: "Var hade ni publicerat det?",
     kind: "multi",
     options: [o("social", "Sociala medier"), o("web", "Webbplatsen"), o("internal", "Interna kanaler"), o("newsletter", "Kundutskick")],
+  },
+  avtryck_channels: {
+    text: "Vad är viktigast med att Avtryck sköter publiceringen?",
+    kind: "multi",
+    options: [
+      o("handled", "Att någon annan sköter det"),
+      o("reach", "Att nå fler än våra egna följare"),
+      o("credible", "Att det blir trovärdigt när någon annan berättar"),
+      o("over_time", "Att det pågår över tid"),
+    ],
+  },
+  event: {
+    text: "Vilket slags event hade ni helst deltagit i?",
+    kind: "single",
+    options: [
+      o("network", "Nätverksträff med andra företag"),
+      o("customers", "Aktivitet för kunder"),
+      o("staff", "Aktivitet för personalen"),
+      o("opening", "Invigning med föreningen och de boende"),
+    ],
+  },
+  sustainability: {
+    text: "Var hade ni använt underlaget?",
+    kind: "multi",
+    options: [o("report", "Hållbarhetsredovisningen"), o("management", "Ledning eller styrelse"), o("tenders", "Upphandlingar och anbud"), o("communication", "Kommunikation")],
   },
   network: {
     text: "Vad hade varit mest användbart: en större träff eller en personlig introduktion?",
@@ -465,32 +624,52 @@ export const VIEWS: View[] = [
     id: "project",
     part: 2,
     title: "Projektet",
-    question: "Om den här förfrågan kom till er, vad skulle ni göra?",
-    probe: "Vad skulle ni vilja veta först?",
+    question: (ctx) => (versionOf(ctx.c) >= 3 ? "Om ni fick den frågan från föreningen, hur skulle ni svara?" : "Om den här förfrågan kom till er, vad skulle ni göra?"),
+    probe: "Läs först upp förfrågan från föreningen.",
     kind: "project",
     items: [
-      { id: "project_reaction", text: "Vad skulle de göra?", kind: "single", options: PROJECT_REACTIONS },
+      { id: "project_answer", text: "Hur skulle de svara?", kind: "single", options: PROJECT_ANSWERS, when: v3 },
+      ...Object.entries(PROJECT_FOLLOW_UPS).map(
+        ([answer, f]): Item => ({
+          id: f.id,
+          text: f.text,
+          kind: "multi",
+          options: f.options,
+          when: (c) => v3(c) && first(c, "project_answer") === answer,
+        }),
+      ),
+      // Mall 2
+      { id: "project_reaction", text: "Vad skulle de göra?", kind: "single", options: PROJECT_REACTIONS, when: (c) => !v3(c) },
       {
         id: "project_needs",
         text: (ctx) => (first(ctx.c, "project_reaction") === "internal" ? "Vad avgör internt?" : "Vad behöver ni veta först?"),
         kind: "multi",
         options: PROJECT_NEEDS,
         exclusive: ["unknown"],
-        when: (c) => ["internal", "more_info", "hard"].includes(first(c, "project_reaction") ?? ""),
+        when: (c) => !v3(c) && ["internal", "more_info", "hard"].includes(first(c, "project_reaction") ?? ""),
       },
-      { id: "project_decline", text: "Varför nej?", kind: "single", options: PROJECT_DECLINE, when: (c) => first(c, "project_reaction") === "decline" },
+      { id: "project_decline", text: "Varför nej?", kind: "single", options: PROJECT_DECLINE, when: (c) => !v3(c) && first(c, "project_reaction") === "decline" },
     ],
   },
   {
     id: "offers",
     part: 2,
-    title: "Sex exempel",
-    question: "Vilka av de här skulle ni själva be att få med om ni gick in i projektet?",
+    title: "Exemplen",
+    question: (ctx) =>
+      versionOf(ctx.c) >= 3
+        ? "Då vet jag hur ni ser på själva projektet. Nu vill jag visa några exempel på vad ett företag kan få genom ett sådant samarbete. Vilka, om några, skulle vara användbara för er?"
+        : "Vilka av de här skulle ni själva be att få med om ni gick in i projektet?",
     probe: "Vänd skärmen mot dem. Högst två.",
     kind: "offers",
     items: [
-      { id: "offers_picked", text: "Välj högst två", kind: "multi", options: OFFER_CHOICES, max: 2, exclusive: OPT_OUTS },
-      { id: "offer_first", text: "Vilket är förstahandsvalet?", kind: "single", options: (c) => OFFER_CHOICES.filter((x) => pickedOffers(c).includes(x.id)), when: (c) => pickedOffers(c).length > 1 },
+      { id: "offers_picked", text: "Välj högst två", kind: "multi", options: (c) => offerChoices(versionOf(c)), max: 2, exclusive: OPT_OUTS },
+      {
+        id: "offer_first",
+        text: "Vilket är förstahandsvalet?",
+        kind: "single",
+        options: (c) => offerChoices(versionOf(c)).filter((x) => pickedOffers(c).includes(x.id)),
+        when: (c) => pickedOffers(c).length > 1,
+      },
     ],
   },
   {
@@ -499,7 +678,7 @@ export const VIEWS: View[] = [
     title: "Förstahandsvalet",
     question: (ctx) => {
       const f = firstChoice(ctx.c);
-      if (f) return `${OFFER_BY_ID.get(f)?.label}: vad skulle det betyda för er i praktiken?`;
+      if (f) return `${offerLabel(f, versionOf(ctx.c))}: vad skulle det betyda för er i praktiken?`;
       if (has(ctx.c, "offers_picked", "something_else")) return "Vad skulle ni vilja ha i stället?";
       return "Vad avgjorde det?";
     },
@@ -574,7 +753,7 @@ export function contextOf(a: InterviewAnswers, c: Choices = a.choices): Ctx {
 }
 
 export type Resolved = {
-  /** Bara de svar som gäller för den väg intervjun faktiskt tagit. */
+  /** Bara de svar som gäller för den väg intervjun faktiskt tagit, plus mallversionen under `__v`. */
   choices: Choices;
   /** Frågor som intervjun ställde (synliga och inte överhoppade). */
   asked: Set<string>;
@@ -588,7 +767,7 @@ export type Resolved = {
  * Överhoppade vyer räknas som inte besvarade.
  */
 export function resolveAnswers(a: InterviewAnswers): Resolved {
-  const out: Choices = {};
+  const out: Choices = { [VERSION_KEY]: [String(a.version)] };
   const asked = new Set<string>();
   const views = new Set<string>();
   for (const view of VIEWS) {
@@ -608,7 +787,7 @@ export function resolveAnswers(a: InterviewAnswers): Resolved {
 
 /** Vyerna som gäller för svaren just nu, i ordning. Används för navigeringen. */
 export function activeViews(a: InterviewAnswers): View[] {
-  const out: Choices = {};
+  const out: Choices = { [VERSION_KEY]: [String(a.version)] };
   const result: View[] = [];
   for (const view of VIEWS) {
     if (view.when && !view.when(out)) continue;
@@ -752,13 +931,17 @@ export function summaryLines(a: InterviewAnswers): SummaryLine[] {
   }
 
   // Projektet
-  const reaction = answerLabel(r, "project_reaction");
-  const projectNeeds = answerLabel(r, "project_needs");
-  const projectDecline = answerLabel(r, "project_decline");
+  const answer = first(c, "project_answer");
+  const follow = answer ? PROJECT_FOLLOW_UPS[answer] : undefined;
+  const followText = follow ? list(labels(r, follow.id).map(lower)) : "";
+  const reaction = answer ? labelOf(PROJECT_ANSWERS, answer) : answerLabel(r, "project_reaction");
+  const projectNeeds = answer ? followText : answerLabel(r, "project_needs");
+  const projectDecline = answer ? "" : answerLabel(r, "project_decline");
+  const needsPrefix = answer ? `${follow?.summary}: ` : "Behöver veta: ";
   lines.push({
     key: "project",
     question: "Reaktion på projektet",
-    answer: reaction ? `${reaction}.${projectNeeds ? ` Behöver veta: ${lower(projectNeeds)}.` : ""}${projectDecline ? ` Skäl: ${lower(projectDecline)}.` : ""}` : NA,
+    answer: reaction ? `${reaction}.${projectNeeds ? ` ${needsPrefix}${lower(projectNeeds)}.` : ""}${projectDecline ? ` Skäl: ${lower(projectDecline)}.` : ""}` : NA,
   });
 
   // Valen efter visningen
@@ -769,9 +952,9 @@ export function summaryLines(a: InterviewAnswers): SummaryLine[] {
   else if (picked.includes("none_relevant")) choice = "Inget av exemplen var relevant.";
   else if (picked.includes("something_else")) choice = "Vill ha något annat än exemplen.";
   else if (picked.length) {
-    const pickedLabels = picked.map((id) => OFFER_BY_ID.get(id)?.label ?? id);
+    const pickedLabels = picked.map((id) => offerLabel(id, a.version));
     const detail = f ? labels(r, `detail.${f}`) : [];
-    choice = `Valde ${list(pickedLabels.map(lower))}.${f && picked.length > 1 ? ` Förstahandsval: ${lower(OFFER_BY_ID.get(f)?.label ?? f)}.` : ""}${detail.length ? ` I praktiken: ${lower(list(detail))}.` : ""}`;
+    choice = `Valde ${list(pickedLabels.map(lower))}.${f && picked.length > 1 ? ` Förstahandsval: ${lower(offerLabel(f, a.version))}.` : ""}${detail.length ? ` I praktiken: ${lower(list(detail))}.` : ""}`;
   }
   lines.push({ key: "choice", question: "Vad valde de när de såg exemplen?", answer: choice });
 
