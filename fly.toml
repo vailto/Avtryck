@@ -7,6 +7,12 @@ app = 'avtryck'
 primary_region = 'iad'
 
 [build]
+
+# Intervjuverktygets databas (/intervju). Skapa volymen först, se README.
+[mounts]
+  source = 'intervju_data'
+  destination = '/data'
+
 [http_service]
   internal_port = 8080
   force_https = true
