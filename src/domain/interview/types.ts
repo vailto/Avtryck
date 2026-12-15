@@ -1,11 +1,24 @@
 import type { Ore } from "@/domain/money";
-import type { AreaId } from "./guide";
 
-/** 1–5 enligt skalan i intervjuguiden, eller "na" för Ej relevant (räknas inte i snitt). */
-export type Rating = 1 | 2 | 3 | 4 | 5 | "na";
-
-/** Betalningsvilja för en tjänst. Obesvarad tjänst saknas helt i objektet. */
-export type WtpAnswer = { kind: "amount"; ore: Ore } | { kind: "zero" } | { kind: "unknown" };
+/** Ett sponsorskap företaget har i dag, t.ex. en förening eller ett evenemang. */
+export type Sponsorship = {
+  id: string;
+  /** Typ enligt SPONSOR_TYPES. */
+  type: string | null;
+  /** Namn på föreningen eller initiativet, valfritt. */
+  name: string;
+  /** Beloppsspann per år enligt AMOUNT_RANGES. */
+  amountRange: string | null;
+  /** Exakt belopp per år om företaget vill säga det. */
+  amountOre: Ore | null;
+  agreement: string | null;
+  length: string | null;
+  reasons: string[];
+  /** Vad de får tillbaka, id:n från RETURNS. */
+  returns: string[];
+  /** Nöjdhet 1–5. */
+  satisfaction: number | null;
+};
 
 export type CompanyInfo = {
   name: string;
@@ -31,22 +44,12 @@ export type InterviewAnswers = {
   company: CompanyInfo;
   /** Anteckning per huvudfråga. */
   notes: Record<string, string>;
-  /** Strukturerade val per huvudfråga (id:n från frågans ChoiceSpec). */
+  /** Klickade svar per delfråga (id från guiden, eller ret.<motprestation>.<nyckel>). */
   choices: Record<string, string[]>;
   /** Frågor som intervjuaren medvetet hoppat över. Räknas aldrig som svar. */
   skipped: string[];
-  ratings: Record<string, Rating>;
-  /** Valfri kommentar per motprestation, visas när man klickar på motprestationen i analysen. */
-  ratingComments: Record<string, string>;
-  /** Tre viktigaste motprestationerna i prioritetsordning, null om ej valt. */
-  top3: [string | null, string | null, string | null];
-  /** 100 poäng fördelade på de fem huvudområdena. */
-  areaPoints: Partial<Record<AreaId, number>>;
-  canDoWithout: string[];
-  missingOfferings: string;
-  priorityNotes: string;
-  wtp: Record<string, WtpAnswer>;
-  wtpNotes: string;
+  sponsorships: Sponsorship[];
+  /** Samlad bedömning och nästa steg, skrivs på sammanfattningen. */
   finalNotes: string;
 };
 
@@ -85,27 +88,23 @@ export function emptyAnswers(today: string): InterviewAnswers {
     notes: {},
     choices: {},
     skipped: [],
-    ratings: {},
-    ratingComments: {},
-    top3: [null, null, null],
-    areaPoints: {},
-    canDoWithout: [],
-    missingOfferings: "",
-    priorityNotes: "",
-    wtp: {},
-    wtpNotes: "",
+    sponsorships: [],
     finalNotes: "",
   };
 }
 
+export function newSponsorship(id: string): Sponsorship {
+  return { id, type: null, name: "", amountRange: null, amountOre: null, agreement: null, length: null, reasons: [], returns: [], satisfaction: null };
+}
+
 /**
  * Fyller i fält som saknas i äldre sparade svar, så att gränssnittet och analysen alltid får en komplett struktur.
+ * Fält från tidigare versioner av intervjun (poängsättning, betalningsvilja m.m.) följer med orörda och sparas om.
  */
 export function normalizeAnswers(raw: unknown, today: string): InterviewAnswers {
   const base = emptyAnswers(today);
   if (!raw || typeof raw !== "object") return base;
   const r = raw as Partial<InterviewAnswers>;
-  const top = Array.isArray(r.top3) ? r.top3 : [];
   return {
     ...base,
     ...r,
@@ -113,11 +112,6 @@ export function normalizeAnswers(raw: unknown, today: string): InterviewAnswers 
     notes: r.notes ?? {},
     choices: r.choices ?? {},
     skipped: Array.isArray(r.skipped) ? r.skipped : [],
-    ratings: r.ratings ?? {},
-    ratingComments: r.ratingComments ?? {},
-    top3: [top[0] ?? null, top[1] ?? null, top[2] ?? null],
-    areaPoints: r.areaPoints ?? {},
-    canDoWithout: Array.isArray(r.canDoWithout) ? r.canDoWithout : [],
-    wtp: r.wtp ?? {},
+    sponsorships: Array.isArray(r.sponsorships) ? r.sponsorships.map((x, i) => ({ ...newSponsorship(`s${i + 1}`), ...x })) : [],
   };
 }

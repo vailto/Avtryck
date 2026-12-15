@@ -1,22 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  areaPointsStats,
-  areaStats,
+  areaWishes,
+  benefitStats,
   budgetBucket,
   filterInterviews,
+  insightCategory,
   itemStats,
-  hasValidPoints,
-  offeringDrilldown,
-  offeringStats,
-  rankOfferings,
-  serviceInsights,
+  returnDrilldown,
+  returnStats,
   sizeBucket,
-  top3Stats,
-  valueAreaInsights,
-  wtpStats,
+  sponsorshipOverview,
 } from "../analysis";
-import { ALL_ITEMS, ALL_OFFERINGS, ALL_QUESTIONS, DEEPEN_SECTION, ITEM_BY_ID, ITEM_IDS, OFFERING_AREAS, WTP_SERVICES, conditionMet, itemAnswerText, itemVisible } from "../guide";
-import { emptyAnswers, normalizeAnswers, type InterviewAnswers, type InterviewRecord } from "../types";
+import { ALL_ITEMS, ALL_QUESTIONS, ITEM_BY_ID, ITEM_IDS, RETURNS, itemAnswerText, itemVisible, returnItemId } from "../guide";
+import { returnsInUse, totalAmount } from "../sponsorships";
+import { emptyAnswers, newSponsorship, normalizeAnswers, type InterviewAnswers, type InterviewRecord, type Sponsorship } from "../types";
 import { exportSheets } from "../export";
 import { kr } from "@/domain/money";
 
@@ -27,268 +24,191 @@ function rec(id: string, fn: (a: InterviewAnswers) => void, status: InterviewRec
   return { id, status, answers, internalNotes: "", followUp: false, step: 0, createdAt: "2026-12-15T10:00:00Z", updatedAt: "2026-12-15T10:00:00Z", completedAt: null };
 }
 
+function sp(p: Partial<Sponsorship>): Sponsorship {
+  return { ...newSponsorship(Math.random().toString(36).slice(2)), ...p };
+}
+
+/** Ett företag som sponsrar, med givna sponsorskap. */
+function sponsor(a: InterviewAnswers, ...list: Partial<Sponsorship>[]) {
+  a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
+  a.sponsorships = list.map(sp);
+}
+
 describe("intervjuguiden", () => {
-  it("har unika id för frågor och motprestationer", () => {
+  it("har unika id för frågor och delfrågor", () => {
     const q = ALL_QUESTIONS.map((x) => x.id);
     expect(new Set(q).size).toBe(q.length);
-    const o = ALL_OFFERINGS.map((x) => x.id);
-    expect(new Set(o).size).toBe(o.length);
-    expect(o.length).toBe(30);
-    expect(OFFERING_AREAS.length).toBe(5);
-  });
-  it("tjänsterna för betalningsvilja pekar på befintliga motprestationer", () => {
-    for (const s of WTP_SERVICES) for (const id of s.offeringIds) expect(ALL_OFFERINGS.some((o) => o.id === id)).toBe(true);
-  });
-  it("delfrågor som analysen läser finns och har id som är unika", () => {
-    for (const id of Object.values(ITEM_IDS)) expect(ITEM_BY_ID.get(id)?.kind).toBeDefined();
-    const ids = ALL_ITEMS.map((i) => i.id);
-    expect(new Set(ids).size).toBe(ids.length);
+    const items = ALL_ITEMS.map((i) => i.id);
+    expect(new Set(items).size).toBe(items.length);
+    for (const id of Object.values(ITEM_IDS)) expect(ITEM_BY_ID.get(id)?.kind, id).toBeDefined();
   });
   it("villkor pekar på delfrågor och alternativ som finns", () => {
     const conds = [...ALL_QUESTIONS.map((q) => q.showIf), ...ALL_ITEMS.map((i) => i.showIf)].filter((c) => c !== undefined);
-    expect(conds.length).toBeGreaterThan(0);
-    for (const c of conds) {
-      const target = ITEM_BY_ID.get(c.itemId);
-      expect(target, c.itemId).toBeDefined();
-      expect(target!.options?.some((o) => o.id === c.optionId), `${c.itemId}=${c.optionId}`).toBe(true);
-    }
+    for (const c of conds) expect(ITEM_BY_ID.get(c.itemId)?.options?.some((o) => o.id === c.optionId), `${c.itemId}=${c.optionId}`).toBe(true);
+    for (const it of ALL_ITEMS.filter((i) => i.pickFrom)) expect(ITEM_BY_ID.get(it.pickFrom!)).toBeDefined();
   });
 });
 
-describe("poängsättning", () => {
-  const records = [
-    rec("A", (a) => {
-      a.ratings.signage = 5;
-      a.ratings.film = "na";
-    }),
-    rec("B", (a) => {
-      a.ratings.signage = 3;
-      a.ratings.film = 4;
-    }),
-    rec("C", () => {}),
-  ];
-  it("räknar inte obesvarat eller Ej relevant som noll", () => {
-    const s = offeringStats(records);
-    const signage = s.find((x) => x.id === "signage")!;
-    expect(signage.n).toBe(2);
-    expect(signage.mean).toBe(4);
-    const film = s.find((x) => x.id === "film")!;
-    expect(film.n).toBe(1);
-    expect(film.mean).toBe(4);
-    expect(film.notRelevant).toBe(1);
-    expect(s.find((x) => x.id === "photos")!.mean).toBeNull();
+describe("nuläge och sponsorskap", () => {
+  it("räknar total med exakta belopp eller mitten av spannet", () => {
+    const r = rec("A", (a) => sponsor(a, { amountOre: kr(500_000) }, { amountRange: "25-100" }, {}));
+    expect(totalAmount(r.answers)).toEqual({ ore: kr(562_500), exact: false });
+    const exact = rec("B", (a) => sponsor(a, { amountOre: kr(10_000), amountRange: "gt1000" }));
+    expect(totalAmount(exact.answers)).toEqual({ ore: kr(10_000), exact: true });
+    expect(totalAmount(rec("C", (a) => sponsor(a, {})).answers)).toBeNull();
   });
-  it("snitt per område räknas per företag först", () => {
+  it("sponsorskap räknas inte när de svarat att de inte sponsrar", () => {
+    const r = rec("A", (a) => {
+      sponsor(a, { returns: ["events"], amountRange: "lt25" });
+      a.choices[ITEM_IDS.sponsorsToday] = ["no"];
+      a.choices[returnItemId("events", "value")] = ["5"];
+    });
+    expect(totalAmount(r.answers)).toBeNull();
+    expect(returnsInUse(r.answers)).toEqual([]);
+    expect(returnStats([r]).find((s) => s.id === "events")!.value.n).toBe(0);
+  });
+  it("sammanställer typ, belopp, skäl och nöjdhet per sponsorskap", () => {
     const r = [
-      rec("A", (a) => {
-        a.ratings.signage = 5;
-        a.ratings.film = 5;
-        a.ratings.photos = 5;
-      }),
-      rec("B", (a) => {
-        a.ratings.signage = 1;
-      }),
-    ];
-    const m = areaStats(r).find((x) => x.id === "marketing")!;
-    expect(m.mean).toBe(3);
-    expect(m.n).toBe(2);
-    expect(areaStats(r).find((x) => x.id === "impact")!.n).toBe(0);
-  });
-  it("rankar med obesvarade sist", () => {
-    const ranked = rankOfferings(offeringStats(records));
-    expect(ranked[0].id).toMatch(/signage|film/);
-    expect(ranked[ranked.length - 1].mean).toBeNull();
-  });
-  it("drilldown visar företag med 4–5 och deras kommentarer", () => {
-    const r = [
-      rec("Hög", (a) => {
-        a.ratings.network_access = 5;
-        a.ratingComments.network_access = "Viktigt för oss";
-        a.top3 = ["network_access", null, null];
-      }),
-      rec("Låg", (a) => {
-        a.ratings.network_access = 2;
-      }),
-    ];
-    const d = offeringDrilldown(r, "network_access")!;
-    expect(d.companies.map((c) => c.company)).toEqual(["Hög"]);
-    expect(d.companies[0].comment).toBe("Viktigt för oss");
-    expect(d.companies[0].inTop3).toBe(1);
-  });
-});
-
-describe("prioritering", () => {
-  it("topp tre viktas 3–2–1", () => {
-    const r = [rec("A", (a) => (a.top3 = ["film", "photos", null])), rec("B", (a) => (a.top3 = ["photos", null, null])), rec("C", () => {})];
-    const t = top3Stats(r);
-    expect(t.n).toBe(2);
-    expect(t.items[0]).toMatchObject({ id: "photos", count: 2, weighted: 5, first: 1 });
-  });
-  it("100-poängsfördelning räknas bara när summan är exakt 100", () => {
-    expect(hasValidPoints({ marketing: 50, impact: 50 })).toBe(true);
-    expect(hasValidPoints({ marketing: 50, impact: 40 })).toBe(false);
-    expect(hasValidPoints({})).toBe(false);
-    const r = [rec("A", (a) => (a.areaPoints = { marketing: 60, impact: 40 })), rec("B", (a) => (a.areaPoints = { marketing: 90 })), rec("C", (a) => (a.areaPoints = { network: 100 }))];
-    const p = areaPointsStats(r);
-    expect(p.n).toBe(2);
-    expect(p.items.find((x) => x.id === "marketing")!.mean).toBe(30);
-    expect(p.items.find((x) => x.id === "network")!.mean).toBe(50);
-  });
-});
-
-describe("betalningsvilja", () => {
-  it("skiljer på 0 kr, belopp och vet ej", () => {
-    const r = [
-      rec("A", (a) => (a.wtp.photo_film = { kind: "amount", ore: kr(20_000) })),
-      rec("B", (a) => (a.wtp.photo_film = { kind: "zero" })),
-      rec("C", (a) => (a.wtp.photo_film = { kind: "unknown" })),
+      rec("A", (a) => sponsor(a, { type: "club", amountOre: kr(500_000), reasons: ["relation", "brand"], satisfaction: 4 }, { type: "event", amountRange: "lt25", reasons: ["goodwill"], satisfaction: 2 })),
+      rec("B", (a) => sponsor(a, { type: "club", amountRange: "25-100", reasons: ["goodwill"] })),
+      rec("C", (a) => (a.choices[ITEM_IDS.sponsorsToday] = ["no"])),
       rec("D", () => {}),
     ];
-    const w = wtpStats(r).find((x) => x.id === "photo_film")!;
-    expect(w.n).toBe(2);
-    expect(w.unknown).toBe(1);
-    expect(w.shareWilling).toBe(0.5);
-    expect(w.meanOre).toBe(kr(10_000));
-    expect(w.meanWillingOre).toBe(kr(20_000));
+    const o = sponsorshipOverview(r);
+    expect(o.today.n).toBe(3);
+    expect(o.sponsorships).toBe(3);
+    expect(o.companies).toBe(2);
+    expect(o.perCompany).toBe(1.5);
+    expect(o.types.items.find((t) => t.id === "club")!.count).toBe(2);
+    expect(o.ranges.items.find((t) => t.id === "500-1000")!.count).toBe(1);
+    expect(o.reasons.items[0]).toMatchObject({ id: "goodwill", count: 2 });
+    expect(o.satisfaction).toEqual({ mean: 3, n: 2 });
   });
-  it("klassar tjänster först vid tillräckligt många jämförbara svar", () => {
-    const many = Array.from({ length: 5 }, (_, i) =>
-      rec(`F${i}`, (a) => {
-        a.ratings.photos = 5;
-        a.ratings.film = 4;
-        a.wtp.photo_film = { kind: "amount", ore: kr(10_000) };
-        a.ratings.bookkeeping = 5;
-        a.wtp.finance_docs = { kind: "zero" };
-      }),
-    );
-    const ins = serviceInsights(many);
-    expect(ins.find((s) => s.id === "photo_film")!.category).toBe("premium");
-    expect(ins.find((s) => s.id === "finance_docs")!.category).toBe("base");
-    expect(serviceInsights(many.slice(0, 2)).find((s) => s.id === "photo_film")!.category).toBe("too_few");
-  });
-});
-
-describe("filter och val", () => {
-  it("filtrerar på storlek, budget och status", () => {
-    const r = [
-      rec("Litet", (a) => {
-        a.company.employees = 5;
-        a.company.annualBudgetOre = kr(20_000);
-      }),
-      rec("Stort", (a) => {
-        a.company.employees = 300;
-        a.company.annualBudgetOre = kr(600_000);
-      }),
-      rec("Påbörjat", (a) => (a.company.employees = 5), "in_progress"),
-    ];
-    expect(filterInterviews(r, { size: "1-9" }).map((x) => x.id)).toEqual(["Litet"]);
-    expect(filterInterviews(r, { size: "1-9", includeInProgress: true }).length).toBe(2);
-    expect(filterInterviews(r, { budget: "500+" }).map((x) => x.id)).toEqual(["Stort"]);
-    expect(sizeBucket(null)).toBeNull();
+  it("filtrerar på skäl och total sponsring", () => {
+    const r = [rec("A", (a) => sponsor(a, { reasons: ["relation"], amountOre: kr(600_000) })), rec("B", (a) => sponsor(a, { reasons: ["brand"], amountRange: "lt25" }))];
+    expect(filterInterviews(r, { reason: "relation" }).map((x) => x.id)).toEqual(["A"]);
+    expect(filterInterviews(r, { budget: "500+" }).map((x) => x.id)).toEqual(["A"]);
+    expect(sizeBucket(12)).toBe("10-49");
     expect(budgetBucket(kr(50_000))).toBe("50-199");
   });
-  it("överhoppade frågor räknas inte och skalor får snitt utan Vet ej", () => {
-    const r = [
-      rec("A", (a) => (a.choices.ch_value = ["4"])),
-      rec("B", (a) => {
-        a.choices.ch_value = ["2"];
-        a.skipped = ["finance_challenges"];
-      }),
-      rec("C", (a) => (a.choices.ch_value = ["unknown"])),
-      rec("D", (a) => (a.choices.ch_value = ["2"])),
-      rec("E", () => {}),
-    ];
-    const c = itemStats(r, "ch_value");
-    expect(c.n).toBe(3);
-    expect(c.meanN).toBe(2);
-    expect(c.mean).toBe(3);
+});
+
+describe("motprestationer", () => {
+  const records = [
+    rec("A", (a) => {
+      sponsor(a, { name: "Frölunda", returns: ["exposure", "events", "travel"] }, { returns: ["events"] });
+      a.choices[returnItemId("exposure", "value")] = ["2"];
+      a.choices[returnItemId("events", "value")] = ["5"];
+      a.choices[returnItemId("events", "benefit")] = ["existing_customers", "staff"];
+      a.choices[returnItemId("events", "used")] = ["yes"];
+      a.choices[returnItemId("media", "value")] = ["5"]; // får inte media, räknas inte
+    }),
+    rec("B", (a) => {
+      sponsor(a, { returns: ["events", "nothing"] });
+      a.choices[returnItemId("events", "value")] = ["4"];
+      a.choices[returnItemId("events", "benefit")] = ["existing_customers"];
+      a.choices[returnItemId("events", "used")] = ["partly"];
+    }),
+    rec("C", (a) => sponsor(a, { returns: ["nothing"] })),
+  ];
+  it("räknar varje motprestation en gång per företag och bara hos dem som får den", () => {
+    expect(returnsInUse(records[0].answers)).toEqual(["exposure", "events", "travel"]);
+    const s = returnStats(records);
+    const events = s.find((x) => x.id === "events")!;
+    expect(events.companies).toBe(2);
+    expect(events.sponsorships).toBe(3);
+    expect(events.share).toBeCloseTo(2 / 3);
+    expect(events.value).toMatchObject({ mean: 4.5, n: 2 });
+    expect(events.used).toEqual({ yes: 0.5, n: 2 });
+    expect(events.benefits.items[0]).toMatchObject({ id: "existing_customers", count: 2 });
+    expect(s.find((x) => x.id === "media")!.value.n).toBe(0);
+    expect(s.some((x) => x.id === "nothing")).toBe(false);
+    expect(s[0].id).toBe("events");
   });
-  it("filtrerar på skäl att sponsra", () => {
-    const r = [
-      rec("A", (a) => (a.choices[ITEM_IDS.reasons] = ["goodwill", "personal"])),
-      rec("B", (a) => (a.choices[ITEM_IDS.reasons] = ["brand"])),
-    ];
-    expect(filterInterviews(r, { reason: "personal" }).map((x) => x.id)).toEqual(["A"]);
+  it("nytta räknas en gång per företag", () => {
+    const b = benefitStats(records);
+    expect(b.n).toBe(2);
+    expect(b.items.find((x) => x.id === "existing_customers")!.count).toBe(2);
+  });
+  it("drilldown visar företagen, högst värderade först", () => {
+    const d = returnDrilldown(records, "events")!;
+    expect(d.companies.map((c) => c.company)).toEqual(["A", "B"]);
+    expect(d.companies[0].from).toEqual(["Frölunda", "Sponsorskap"]);
+    expect(d.companies[1].used).toBe("Delvis");
+  });
+  it("klassar först vid tillräckligt många värderingar", () => {
+    const few = returnStats(records).find((x) => x.id === "events")!;
+    expect(insightCategory(few)).toBe("too_few");
+    const many = Array.from({ length: 4 }, (_, i) =>
+      rec(`R${i}`, (a) => {
+        sponsor(a, { returns: ["events"] });
+        a.choices[returnItemId("events", "value")] = ["4"];
+      }),
+    );
+    expect(insightCategory(returnStats(many).find((x) => x.id === "events")!)).toBe("core");
+  });
+  it("alla motprestationer har unika id", () => {
+    expect(new Set(RETURNS.map((r) => r.id)).size).toBe(RETURNS.length);
   });
 });
 
-describe("nuläge och fördjupning", () => {
-  it("fördjupningen visar bara frågor för valda skäl", () => {
-    const choices = { [ITEM_IDS.sponsorsToday]: ["yes"], [ITEM_IDS.reasons]: ["goodwill", "customers", "personal"] };
-    const shown = DEEPEN_SECTION.questions.filter((q) => conditionMet(choices, q.showIf)).map((q) => q.id);
-    expect(shown).toEqual(["deep_goodwill", "deep_customers", "deep_personal", "drivers_increase"]);
-  });
-  it("svar på dolda delfrågor räknas inte", () => {
+describe("områden och klickade frågor", () => {
+  it("viktigaste området visas bara när fler än ett valts och räknas även vid ett val", () => {
+    const one = { [ITEM_IDS.areas]: ["network"] };
+    expect(itemVisible(one, ITEM_IDS.mainArea)).toBe(false);
     const r = [
-      rec("A", (a) => {
-        a.choices[ITEM_IDS.sponsorsToday] = ["no"];
-        a.choices.today_what = ["clubs"]; // klickat innan svaret ändrades till Nej
-        a.choices[ITEM_IDS.reasons] = ["brand"];
-        a.choices.br_visible = ["5"];
-      }),
-      rec("B", (a) => {
-        a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
-        a.choices.today_what = ["clubs", "events"];
-        a.choices[ITEM_IDS.reasons] = ["goodwill"];
-        a.choices.br_visible = ["1"]; // varumärke valdes inte
-      }),
+      rec("A", (a) => (a.choices = { [ITEM_IDS.areas]: ["network", "marketing"], [ITEM_IDS.mainArea]: ["network"] })),
+      rec("B", (a) => (a.choices = { [ITEM_IDS.areas]: ["network"], [ITEM_IDS.mainArea]: ["marketing"] })),
+      rec("C", () => {}),
     ];
-    expect(itemVisible(r[0].answers.choices, "today_what")).toBe(false);
-    expect(itemStats(r, "today_what").n).toBe(1);
-    expect(itemStats(r, ITEM_IDS.reasons).n).toBe(1);
-    expect(itemStats(r, "br_visible").n).toBe(0);
-    expect(itemAnswerText(r[1].answers.choices, "today_what")).toBe("Föreningar, Evenemang");
-    expect(itemAnswerText(r[0].answers.choices, "today_what")).toBe("");
+    const w = areaWishes(r);
+    expect(w.n).toBe(2);
+    expect(w.items[0]).toMatchObject({ id: "network", count: 2, main: 2 });
+    expect(w.items.find((x) => x.id === "marketing")).toMatchObject({ count: 1, main: 0 });
   });
-  it("visar var mervärdet ska finnas bland dem som kan tänka sig att öka", () => {
+  it("överhoppade frågor och dolda delfrågor räknas inte", () => {
     const r = [
-      rec("A", (a) => {
-        a.choices[ITEM_IDS.increaseWilling] = ["1"];
-        a.choices[ITEM_IDS.increaseAreas] = ["marketing", "impact"];
-      }),
+      rec("A", (a) => (a.choices[ITEM_IDS.challenges] = ["requests"])),
       rec("B", (a) => {
-        a.choices[ITEM_IDS.increaseWilling] = ["2"];
-        a.choices[ITEM_IDS.increaseAreas] = ["impact"];
+        a.choices[ITEM_IDS.challenges] = ["requests"];
+        a.skipped = ["challenges"];
       }),
       rec("C", (a) => {
-        a.choices[ITEM_IDS.increaseWilling] = ["3"];
-        a.choices[ITEM_IDS.increaseAreas] = ["finance"]; // Nej räknas inte
+        a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
+        a.choices[ITEM_IDS.whyNot] = ["no_budget"]; // klickat innan svaret ändrades till Ja
       }),
-      rec("D", () => {}),
     ];
-    const v = valueAreaInsights(r);
-    expect(v.willing.n).toBe(3);
-    expect(v.openShare).toBeCloseTo(2 / 3);
-    expect(v.areasN).toBe(2);
-    expect(v.items[0]).toMatchObject({ id: "impact", count: 2, share: 1 });
-    expect(v.items.find((i) => i.id === "finance")!.count).toBe(0);
+    expect(itemStats(r, ITEM_IDS.challenges).n).toBe(1);
+    expect(itemStats(r, ITEM_IDS.whyNot).n).toBe(0);
+    expect(itemAnswerText(r[2].answers.choices, ITEM_IDS.whyNot)).toBe("");
   });
 });
 
 describe("lagrade svar och export", () => {
-  it("normaliserar äldre eller ofullständiga svar", () => {
-    const a = normalizeAnswers({ company: { name: "X" }, top3: ["film"] }, "2026-01-01");
+  it("normaliserar äldre svar och behåller fält från tidigare versioner", () => {
+    const a = normalizeAnswers({ company: { name: "X" }, ratings: { film: 4 }, sponsorships: [{ name: "Y" }] }, "2026-01-01") as InterviewAnswers & { ratings?: unknown };
     expect(a.company.name).toBe("X");
     expect(a.company.date).toBe("2026-01-01");
-    expect(a.top3).toEqual(["film", null, null]);
-    expect(a.ratings).toEqual({});
+    expect(a.ratings).toEqual({ film: 4 });
+    expect(a.sponsorships[0]).toMatchObject({ name: "Y", returns: [], reasons: [] });
+    expect(a.choices).toEqual({});
   });
-  it("exporten har en rad per intervju och skyddar mot formler", () => {
-    const r = [rec("=HYPERLINK()", (a) => (a.ratings.signage = 4))];
-    const sheets = exportSheets(r);
-    expect(sheets[0].rows.length).toBe(2);
-    expect(sheets[0].rows[1][0]).toBe("'=HYPERLINK()");
-    expect(sheets[1].rows.length).toBe(2);
-  });
-  it("exporten har ett blad med klickade delfrågor", () => {
+  it("exporten har en rad per intervju, sponsorskap och motprestation, och skyddar mot formler", () => {
     const r = [
-      rec("X", (a) => {
-        a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
-        a.choices.ch_value = ["4"];
+      rec("=HYPERLINK()", (a) => {
+        sponsor(a, { name: "Frölunda", type: "club", amountOre: kr(500_000), returns: ["events", "travel"], satisfaction: 4 });
+        a.choices[returnItemId("events", "value")] = ["5"];
+        a.choices[returnItemId("events", "benefit")] = ["staff", "brand"];
+        a.choices[ITEM_IDS.challenges] = ["requests"];
       }),
     ];
-    const sheet = exportSheets(r).find((s) => s.name === "Delfrågor")!;
-    expect(sheet.rows.length).toBe(3);
-    expect(sheet.rows.find((row) => row[4] === "Det är svårt att värdera motprestationen")?.slice(5)).toEqual(["4 – Instämmer delvis", 4]);
+    const sheets = exportSheets(r);
+    const by = (n: string) => sheets.find((s) => s.name === n)!;
+    expect(by("Intervjuer").rows.length).toBe(2);
+    expect(by("Intervjuer").rows[1][0]).toBe("'=HYPERLINK()");
+    expect(by("Sponsorskap").rows[1].slice(2, 6)).toEqual(["Frölunda", "Förening", "", 500_000]);
+    expect(by("Motprestationer").rows.length).toBe(3);
+    expect(by("Motprestationer").rows[1].slice(2, 5)).toEqual(["Event och biljetter", 5, "Personalvård och stolthet, Stärkt varumärke"]);
+    expect(by("Delfrågor").rows.some((row) => row[5] === "Många förfrågningar")).toBe(true);
   });
 });
