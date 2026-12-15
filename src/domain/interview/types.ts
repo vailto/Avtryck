@@ -79,6 +79,10 @@ export type InterviewRecord = {
   createdAt: string;
   updatedAt: string;
   completedAt: string | null;
+  /** "form" när svaren kommer från ett formulär som skickats som länk. */
+  source: "interview" | "form";
+  /** Nyckeln i formulärets länk. Visas bara för inloggade. */
+  shareToken: string | null;
 };
 
 export function emptyAnswers(today: string): InterviewAnswers {

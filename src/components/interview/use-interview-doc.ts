@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InterviewAnswers, InterviewStatus } from "@/domain/interview/types";
-import { api, ApiError, type StoredInterview } from "./api";
+import { api, ApiError, type DocClient, type StoredInterview } from "./api";
 
 /**
  * Håller en intervju i minnet och sparar den automatiskt i databasen.
@@ -41,7 +41,7 @@ function sameContent(a: { answers: unknown; step: number; status: string }, b: {
   return a.status === b.status && JSON.stringify(a.answers) === JSON.stringify(b.answers);
 }
 
-export function useInterviewDoc(id: string) {
+export function useInterviewDoc(id: string, client: DocClient = api) {
   const [doc, setDoc] = useState<StoredInterview | null>(null);
   const [state, setState] = useState<SaveState>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -70,7 +70,7 @@ export function useInterviewDoc(id: string) {
     const sentCounter = changeCounter.current;
     setState("saving");
     try {
-      const saved = await api.save(d.id, { answers: d.answers, step: d.step, status: d.status, baseRevision: d.revision });
+      const saved = await client.save(d.id, { answers: d.answers, step: d.step, status: d.status, baseRevision: d.revision });
       savedCounter.current = sentCounter;
       retryDelay.current = 2000;
       setLastSavedAt(saved.updatedAt);
@@ -112,7 +112,7 @@ export function useInterviewDoc(id: string) {
     } finally {
       inFlight.current = false;
     }
-  }, []);
+  }, [client]);
   useEffect(() => {
     flushRef.current = flush;
   }, [flush]);
@@ -120,7 +120,7 @@ export function useInterviewDoc(id: string) {
   // Ladda intervjun och eventuella osparade lokala ändringar.
   useEffect(() => {
     let cancelled = false;
-    api
+    client
       .get(id)
       .then((server) => {
         if (cancelled) return;
@@ -161,7 +161,7 @@ export function useInterviewDoc(id: string) {
     return () => {
       cancelled = true;
     };
-  }, [id, flush]);
+  }, [id, flush, client]);
 
   /** Ändra intervjun. Sparas automatiskt. */
   const update = useCallback(
@@ -217,12 +217,12 @@ export function useInterviewDoc(id: string) {
     const local = { ...cur, ...meta };
     docRef.current = local;
     setDoc(local);
-    const saved = await api.meta(cur.id, meta);
+    const saved = await client.meta(cur.id, meta);
     if (docRef.current) {
       docRef.current = { ...docRef.current, internalNotes: saved.internalNotes, followUp: saved.followUp };
       setDoc(docRef.current);
     }
-  }, []);
+  }, [client]);
 
   // Försök igen direkt när nätet kommer tillbaka, och spara när fliken göms.
   useEffect(() => {

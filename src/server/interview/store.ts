@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { clampStep } from "@/domain/interview/steps";
 import { emptyAnswers, normalizeAnswers, type InterviewRecord, type InterviewStatus } from "@/domain/interview/types";
 
@@ -43,6 +43,11 @@ function open(): DatabaseSync {
       completed_at TEXT
     );
   `);
+  // Formulär som skickas som länk: en hemlig nyckel per formulär, och varifrån svaren kom.
+  const cols = new Set((d.prepare("PRAGMA table_info(interviews)").all() as { name: string }[]).map((c) => c.name));
+  if (!cols.has("share_token")) d.exec("ALTER TABLE interviews ADD COLUMN share_token TEXT");
+  if (!cols.has("source")) d.exec("ALTER TABLE interviews ADD COLUMN source TEXT NOT NULL DEFAULT 'interview'");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS interviews_share_token ON interviews (share_token)");
   db = d;
   return d;
 }
@@ -65,6 +70,8 @@ type Row = {
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+  share_token: string | null;
+  source: string;
 };
 
 function today(): string {
@@ -89,6 +96,8 @@ function fromRow(r: Row): StoredInterview {
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     completedAt: r.completed_at,
+    source: r.source === "form" ? "form" : "interview",
+    shareToken: r.share_token,
   };
 }
 
@@ -102,15 +111,49 @@ export function getInterview(id: string): StoredInterview | null {
   return row ? fromRow(row) : null;
 }
 
-export function createInterview(interviewer = ""): StoredInterview {
+export function createInterview(interviewer = "", opts: { form?: boolean; companyName?: string } = {}): StoredInterview {
   const now = new Date().toISOString();
   const id = randomUUID();
   const answers = emptyAnswers(today());
   answers.company.interviewer = interviewer.slice(0, 200);
+  if (opts.companyName) answers.company.name = opts.companyName.slice(0, 200);
+  // 144 slumpbitar: länken går inte att gissa.
+  const token = opts.form ? randomBytes(18).toString("base64url") : null;
   open()
-    .prepare("INSERT INTO interviews (id, status, answers, created_at, updated_at) VALUES (?, 'in_progress', ?, ?, ?)")
-    .run(id, JSON.stringify(answers), now, now);
+    .prepare("INSERT INTO interviews (id, status, answers, created_at, updated_at, share_token, source) VALUES (?, 'in_progress', ?, ?, ?, ?, ?)")
+    .run(id, JSON.stringify(answers), now, now, token, opts.form ? "form" : "interview");
   return getInterview(id)!;
+}
+
+export function getInterviewByToken(token: string): StoredInterview | null {
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
+  const row = open().prepare("SELECT * FROM interviews WHERE share_token = ?").get(token) as unknown as Row | undefined;
+  return row ? fromRow(row) : null;
+}
+
+/** Det den som fyller i formuläret får se: bara svaren, aldrig interna anteckningar eller id. */
+export function publicForm(r: StoredInterview): StoredInterview {
+  return { ...r, id: r.shareToken ?? "", internalNotes: "", followUp: false, shareToken: null, answers: { ...r.answers, finalNotes: "" } };
+}
+
+export type FormSaveResult = SaveResult | { ok: false; reason: "submitted" };
+
+/**
+ * Sparar svar från formuläret. Ett inskickat formulär går inte att ändra via länken.
+ * Mallversion, intervjuare och interna fält går inte att ändra härifrån.
+ */
+export function saveForm(token: string, input: SaveInput): FormSaveResult {
+  const current = getInterviewByToken(token);
+  if (!current) return { ok: false, reason: "not_found" };
+  if (current.status === "completed") return { ok: false, reason: "submitted" };
+  const incoming = normalizeAnswers(input.answers, current.createdAt.slice(0, 10));
+  const answers = {
+    ...incoming,
+    version: current.answers.version,
+    finalNotes: current.answers.finalNotes,
+    company: { ...incoming.company, interviewer: current.answers.company.interviewer },
+  };
+  return saveInterview(current.id, { ...input, answers });
 }
 
 export type SaveInput = {

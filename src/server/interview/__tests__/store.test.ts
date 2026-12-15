@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
 import { buildXlsx } from "@/lib/xlsx";
 import { createSessionToken, verifySessionToken } from "../auth";
-import { createInterview, deleteInterview, getInterview, listInterviews, resetStoreForTests, saveInterview, updateMeta } from "../store";
+import { createInterview, deleteInterview, getInterview, getInterviewByToken, listInterviews, publicForm, resetStoreForTests, saveForm, saveInterview, updateMeta } from "../store";
 
 describe("lagringen", () => {
   beforeEach(() => resetStoreForTests(":memory:"));
@@ -18,6 +18,37 @@ describe("lagringen", () => {
     expect(back.answers.choices.today_any).toEqual(["yes"]);
     expect(back.step).toBe(3);
     expect(back.revision).toBe(r.revision + 1);
+  });
+
+  it("formulär via länk: nyckel, sparning och låsning efter inskickning", () => {
+    const plain = createInterview("Martin");
+    expect(plain.source).toBe("interview");
+    expect(plain.shareToken).toBeNull();
+    const f = createInterview("Martin", { form: true, companyName: "Café Kronan" });
+    expect(f.source).toBe("form");
+    expect(f.shareToken).toMatch(/^[A-Za-z0-9_-]{24}$/);
+    expect(f.answers.company.name).toBe("Café Kronan");
+    expect(getInterviewByToken("fel")).toBeNull();
+    expect(getInterviewByToken(f.shareToken!)?.id).toBe(f.id);
+    // Det som visas för mottagaren saknar interna fält och id.
+    updateMeta(f.id, { internalNotes: "Hemligt" });
+    const pub = publicForm(getInterviewByToken(f.shareToken!)!);
+    expect(pub.internalNotes).toBe("");
+    expect(pub.id).toBe(f.shareToken);
+    expect(pub.shareToken).toBeNull();
+    // Mottagaren kan inte byta mall eller intervjuare.
+    const answers = { ...f.answers, version: 1, company: { ...f.answers.company, interviewer: "Någon annan", contactPerson: "Eva" }, choices: { supported: ["club"] } };
+    const saved = saveForm(f.shareToken!, { answers, step: 2, status: "in_progress", baseRevision: f.revision });
+    expect(saved.ok).toBe(true);
+    const back = getInterview(f.id)!;
+    expect(back.answers.version).toBe(f.answers.version);
+    expect(back.answers.company.interviewer).toBe("Martin");
+    expect(back.answers.company.contactPerson).toBe("Eva");
+    expect(back.internalNotes).toBe("Hemligt");
+    const done = saveForm(f.shareToken!, { answers: back.answers, step: 10, status: "completed", baseRevision: back.revision });
+    expect(done.ok).toBe(true);
+    const again = saveForm(f.shareToken!, { answers: back.answers, step: 10, status: "in_progress", baseRevision: back.revision + 1 });
+    expect(!again.ok && again.reason).toBe("submitted");
   });
 
   it("vägrar skriva över en nyare version", () => {

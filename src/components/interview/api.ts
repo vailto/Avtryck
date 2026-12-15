@@ -30,8 +30,8 @@ async function call<T>(url: string, init?: RequestInit): Promise<T> {
 export const api = {
   list: () => call<{ interviews: StoredInterview[] }>("/intervju/api/interviews").then((r) => r.interviews),
   get: (id: string) => call<{ interview: StoredInterview }>(`/intervju/api/interviews/${id}`).then((r) => r.interview),
-  create: (interviewer: string) =>
-    call<{ interview: StoredInterview }>("/intervju/api/interviews", { method: "POST", body: JSON.stringify({ interviewer }) }).then((r) => r.interview),
+  create: (interviewer: string, opts: { form?: boolean; companyName?: string } = {}) =>
+    call<{ interview: StoredInterview }>("/intervju/api/interviews", { method: "POST", body: JSON.stringify({ interviewer, ...opts }) }).then((r) => r.interview),
   save: (id: string, body: { answers: unknown; step: number; status: string; baseRevision: number }) =>
     call<{ interview: StoredInterview }>(`/intervju/api/interviews/${id}`, { method: "PUT", body: JSON.stringify(body) }).then((r) => r.interview),
   meta: (id: string, meta: { internalNotes?: string; followUp?: boolean }) =>
@@ -39,6 +39,28 @@ export const api = {
   remove: (id: string) => call<{ ok: boolean }>(`/intervju/api/interviews/${id}`, { method: "DELETE" }),
   logout: () => call<{ ok: boolean }>("/intervju/api/logout", { method: "POST" }),
 };
+
+/** Formulär som skickas som länk. Ingen inloggning; nyckeln i länken används som id. */
+async function callPublic<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, { ...init, cache: "no-store", headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, (body as { error?: string } | null)?.error ?? `Fel ${res.status}`, body);
+  return body as T;
+}
+
+export type DocClient = Pick<typeof api, "get" | "save" | "meta">;
+
+export const formApi: DocClient = {
+  get: (token: string) => callPublic<{ interview: StoredInterview }>(`/intervju/api/formular/${encodeURIComponent(token)}`).then((r) => r.interview),
+  save: (token: string, body: { answers: unknown; step: number; status: string; baseRevision: number }) =>
+    callPublic<{ interview: StoredInterview }>(`/intervju/api/formular/${encodeURIComponent(token)}`, { method: "PUT", body: JSON.stringify(body) }).then((r) => r.interview),
+  meta: () => Promise.reject(new ApiError(403, "Inte tillgängligt i formuläret")),
+};
+
+/** Länken som skickas till den som ska fylla i formuläret. */
+export function formUrl(token: string): string {
+  return `${window.location.origin}/intervju/formular/${token}`;
+}
 
 export function exportUrl(id?: string, ids?: string[]): string {
   if (id) return `/intervju/api/export?id=${encodeURIComponent(id)}`;

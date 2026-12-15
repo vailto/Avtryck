@@ -11,7 +11,7 @@ function answers(choices: Record<string, string[]>, extra: Partial<InterviewAnsw
 }
 
 function record(id: string, a: InterviewAnswers, status: InterviewRecord["status"] = "completed"): InterviewRecord {
-  return { id, status, answers: a, internalNotes: "", followUp: false, step: 0, createdAt: "2026-12-15T10:00:00Z", updatedAt: "2026-12-15T10:00:00Z", completedAt: null };
+  return { id, status, answers: a, internalNotes: "", followUp: false, step: 0, createdAt: "2026-12-15T10:00:00Z", updatedAt: "2026-12-15T10:00:00Z", completedAt: null, source: "interview", shareToken: null };
 }
 
 const MANY = answers(
