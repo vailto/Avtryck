@@ -972,3 +972,47 @@ export function summaryLines(a: InterviewAnswers): SummaryLine[] {
 export function quotesOf(a: InterviewAnswers): { viewId: string; title: string; text: string }[] {
   return VIEWS.filter((v) => (a.notes[v.id] ?? "").trim()).map((v) => ({ viewId: v.id, title: v.title, text: a.notes[v.id].trim() }));
 }
+
+// ---------------------------------------------------------------------------
+// Formuläret: samma frågor, formulerade för den som fyller i själv
+// ---------------------------------------------------------------------------
+
+/** Frågor som i intervjun är skrivna för intervjuaren ("Vad fick de?") och behöver egna ord i formuläret. */
+export const FORM_ITEM_TEXT: Record<string, string> = {
+  supported: "Välj allt som stämmer",
+  support_count: "Ungefär hur många samarbeten?",
+  decision_kind: "Vad gällde beslutet?",
+  no_decision: "Har ni fått några förfrågningar om sponsring?",
+  got: "Välj allt som stämmer",
+  more_wanted: "Välj allt som stämmer",
+  missing_why: "Vad hände med det?",
+  project_answer: "Välj det svar som ligger närmast",
+  project_reaction: "Välj det svar som ligger närmast",
+  followup_ok: "Får vi kontakta dig igen?",
+  wants_results: "Vill du ta del av resultatet?",
+};
+
+export const FORM_QUESTION: Record<string, string | ((ctx: Ctx) => string)> = {
+  offers: (ctx) =>
+    versionOf(ctx.c) >= 3
+      ? "Här är några exempel på vad ett företag kan få genom ett sådant samarbete. Vilka, om några, skulle vara användbara för er?"
+      : "Vilka av de här skulle ni själva vilja få med om ni gick in i projektet?",
+  closing: "Sista frågan",
+};
+
+/** Kort hjälptext under frågan i formuläret. */
+export const FORM_HINT: Record<string, string> = {
+  last_year: "Tänk på allt ni bidragit till, även små saker.",
+  decision: "Det kan vara ett ja, ett nej eller ett samarbete som avslutades.",
+  more: "Svara utifrån er egen erfarenhet.",
+  project: "Läs förfrågan och svara som ni troligen hade gjort.",
+  offers: "Välj högst två, eller något av svaren under korten.",
+};
+
+export const FORM_INTRO = {
+  title: "Hur ser ni på sponsring?",
+  text: [
+    "Vi bygger Avtryck, ett sätt för företag att finansiera konkreta projekt i närområdet. För att göra det rätt vill vi förstå hur företag sponsrar i dag och vad som faktiskt ger värde.",
+    "Det tar cirka 10 minuter. Det finns inga rätta eller felaktiga svar, och du kan hoppa över frågor. Svaren sparas medan du fyller i, så du kan fortsätta senare med samma länk.",
+  ],
+};

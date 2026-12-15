@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, FileSpreadsheet, Flag, Pencil, Play, Plus, Search, StickyNote, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, FileSpreadsheet, Flag, Link2, Pencil, Play, Plus, Search, StickyNote, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -14,12 +14,13 @@ import { isTwoPart, amountText } from "@/domain/interview/template";
 import { STEP_GROUPS } from "@/domain/interview/steps";
 import { formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
-import { api, exportUrl, rememberInterviewer, rememberedInterviewer, type StoredInterview } from "./api";
+import { api, exportUrl, formUrl, rememberedInterviewer, rememberInterviewer, type StoredInterview } from "./api";
 import { AutoTextarea, inputClass } from "./fields";
 
 type StatusFilter = "all" | "in_progress" | "completed";
 
 function progressLabel(r: StoredInterview): string {
+  if (r.source === "form") return r.status === "completed" ? "Formulär inskickat" : r.step === 0 ? "Formulär · väntar på svar" : "Formulär · påbörjat";
   if (r.status === "completed") return "Genomförd";
   if (!isTwoPart(r.answers)) return "Påbörjad · första mallen";
   const g = STEP_GROUPS.findIndex((x) => r.step >= x.firstStep && r.step <= x.lastStep);
@@ -42,6 +43,9 @@ export function InterviewOverview() {
   const [interviewer, setInterviewer] = useState("");
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<StoredInterview | null>(null);
+  const [formCompany, setFormCompany] = useState("");
+  const [formLink, setFormLink] = useState<string | null>(null);
+  const [creatingForm, setCreatingForm] = useState(false);
 
   useEffect(() => {
     api
@@ -97,6 +101,19 @@ export function InterviewOverview() {
     }
   };
 
+  const createForm = async () => {
+    setCreatingForm(true);
+    try {
+      rememberInterviewer(interviewer.trim());
+      const r = await api.create(interviewer.trim(), { form: true, companyName: formCompany.trim() });
+      if (r.shareToken) setFormLink(formUrl(r.shareToken));
+      setItems((list) => (list ? [r, ...list] : [r]));
+    } catch {
+      setError("Kunde inte skapa länken. Kontrollera anslutningen.");
+    }
+    setCreatingForm(false);
+  };
+
   const filtersActive = query || status !== "all" || industry || followOnly;
 
   return (
@@ -123,6 +140,8 @@ export function InterviewOverview() {
             className="h-12"
             onClick={() => {
               setInterviewer(rememberedInterviewer());
+              setFormCompany("");
+              setFormLink(null);
               setNewOpen(true);
             }}
           >
@@ -208,6 +227,7 @@ export function InterviewOverview() {
                         {c.name || "Namnlöst företag"}
                       </Link>
                       <Badge tone={r.status === "completed" ? "positive" : "warning"}>{progressLabel(r)}</Badge>
+                      {r.source === "form" && r.shareToken && r.status !== "completed" && <CopyButton text={formUrl(r.shareToken)} label="Kopiera länk" />}
                       {r.followUp && (
                         <Badge className="bg-[#f8f1dd] text-[#6d5414]">
                           <Flag className="size-3" aria-hidden />
@@ -293,6 +313,34 @@ export function InterviewOverview() {
             {creating ? "Skapar…" : "Starta intervjun"}
           </Button>
         </form>
+        <section className="mt-6 flex flex-col gap-4 border-t border-line pt-6">
+          <div>
+            <h3 className="text-lg">Eller skicka ett formulär</h3>
+            <p className="mt-1 text-sm text-ink-muted">
+              Samma frågor som ett formulär företaget fyller i själv. Skapa en länk och skicka den. Svaren sparas medan de fyller i och hamnar här och i analysen när de skickat in.
+            </p>
+          </div>
+          {formLink ? (
+            <FormLinkBox link={formLink} />
+          ) : (
+            <form
+              className="flex flex-col gap-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void createForm();
+              }}
+            >
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold">Företag (valfritt)</span>
+                <input className={inputClass} value={formCompany} onChange={(e) => setFormCompany(e.target.value)} placeholder="Fylls i av mottagaren om du lämnar tomt" autoComplete="off" />
+              </label>
+              <Button type="submit" variant="secondary" size="lg" className="h-12" disabled={creatingForm}>
+                <Link2 aria-hidden />
+                {creatingForm ? "Skapar…" : "Skapa länk"}
+              </Button>
+            </form>
+          )}
+        </section>
       </Dialog>
 
       <Dialog open={toDelete !== null} onClose={() => setToDelete(null)} title="Ta bort intervjun?">
@@ -342,6 +390,42 @@ function NotesPanel({ record, onSave, onDelete }: { record: StoredInterview; onS
           Ta bort intervjun
         </button>
       </div>
+    </div>
+  );
+}
+
+function CopyButton({ text, label }: { text: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        });
+      }}
+      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong px-2.5 text-xs font-semibold text-forest-700 hover:bg-forest-50"
+    >
+      {copied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+      {copied ? "Kopierad" : label}
+    </button>
+  );
+}
+
+/** Den nya länken, redo att kopieras och skickas. */
+function FormLinkBox({ link }: { link: string }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-forest-50 p-4">
+      <p className="text-sm font-semibold text-forest-800">Länken är klar. Skicka den till företaget.</p>
+      <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className={cn(inputClass, "text-sm")} aria-label="Länk till formuläret" />
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={link} label="Kopiera länken" />
+        <a href={link} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-md px-2.5 text-xs font-semibold text-forest-700 hover:underline">
+          Öppna och testa
+        </a>
+      </div>
+      <p className="text-xs text-ink-muted">Den som har länken kan fylla i formuläret, så skicka den bara till rätt person. Länken finns också kvar i listan.</p>
     </div>
   );
 }

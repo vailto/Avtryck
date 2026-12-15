@@ -13,6 +13,9 @@ import {
   versionOf,
   PART_TITLES,
   PROJECT_CARD,
+  FORM_HINT,
+  FORM_ITEM_TEXT,
+  FORM_QUESTION,
   contextOf,
   optionsOf,
   resolveAnswers,
@@ -66,7 +69,8 @@ export function Pills({ item, label, options, value, onChange }: { item: Pick<It
 }
 
 /** Det som läses upp, tydligt skilt från stödet till intervjuaren. */
-function ReadAloud({ text }: { text: string }) {
+function ReadAloud({ text, form }: { text: string; form?: boolean }) {
+  if (form) return <h1 className="text-2xl leading-snug text-balance sm:text-3xl">{text}</h1>;
   return (
     <div className="rounded-lg bg-forest-50 px-5 py-4">
       <p className="text-xs font-semibold tracking-wide text-forest-800 uppercase">Läs upp</p>
@@ -85,21 +89,33 @@ function Probe({ text }: { text: string }) {
 }
 
 /** "Deras egna ord": ett diskret fält för en formulering värd att fånga. */
-function OwnWords({ value, onChange, open: initiallyOpen = false, placeholder }: { value: string; onChange: (v: string) => void; open?: boolean; placeholder?: string }) {
+function OwnWords({
+  value,
+  onChange,
+  open: initiallyOpen = false,
+  placeholder,
+  label = "Deras egna ord",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  open?: boolean;
+  placeholder?: string;
+  label?: string;
+}) {
   const [open, setOpen] = useState(initiallyOpen);
   const id = useId();
   if (!open && !value.trim()) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-11 items-center gap-2 self-start rounded-lg px-2 text-sm font-semibold text-forest-700 hover:bg-forest-50">
         <MessageSquareQuote className="size-4" aria-hidden />
-        Deras egna ord
+        {label}
       </button>
     );
   }
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold">
-        Deras egna ord
+        {label}
       </label>
       <AutoTextarea id={id} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ?? "Ett kort citat…"} />
     </div>
@@ -115,7 +131,7 @@ function ItemBlock({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
-function ProjectCard({ withRequest }: { withRequest: boolean }) {
+function ProjectCard({ withRequest, form }: { withRequest: boolean; form?: boolean }) {
   return (
     <article className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="relative aspect-[16/8] bg-sand-100">
@@ -137,7 +153,7 @@ function ProjectCard({ withRequest }: { withRequest: boolean }) {
         </ul>
         {withRequest && (
           <figure className="mt-2 rounded-lg border-l-4 border-forest-700 bg-forest-50 px-5 py-4">
-            <figcaption className="text-xs font-semibold tracking-wide text-forest-800 uppercase">Läs upp förfrågan från föreningen</figcaption>
+            <figcaption className="text-xs font-semibold tracking-wide text-forest-800 uppercase">{form ? "Förfrågan från föreningen" : "Läs upp förfrågan från föreningen"}</figcaption>
             <blockquote className="mt-1.5 text-lg leading-relaxed">”{PROJECT_CARD.request}”</blockquote>
           </figure>
         )}
@@ -204,7 +220,8 @@ function OfferCards({ value, onChange, version }: { value: string[]; onChange: (
 }
 
 /** En vy i intervjun: huvudfrågan, följdfrågorna som gäller och fältet för deras egna ord. */
-export function ViewStep({ view, answers, setAnswers }: { view: View; answers: InterviewAnswers; setAnswers: SetAnswers }) {
+export function ViewStep({ view, answers, setAnswers, mode = "interview" }: { view: View; answers: InterviewAnswers; setAnswers: SetAnswers; mode?: "interview" | "form" }) {
+  const form = mode === "form";
   const skipped = answers.skipped.includes(view.id);
   // Synlighet och giltiga svar räknas som om vyn inte var överhoppad, så att Ångra visar samma läge som innan.
   const live = resolveAnswers({ ...answers, skipped: answers.skipped.filter((s) => s !== view.id) });
@@ -223,13 +240,13 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
           {PART_TITLES[view.part]} · {view.title}
         </p>
       </header>
-      {view.kind === "project" && <ProjectCard withRequest={versionOf(live.choices) >= 3} />}
-      <ReadAloud text={textOf(view.question, ctx)} />
-      {view.probe && <Probe text={view.probe} />}
+      {view.kind === "project" && <ProjectCard withRequest={versionOf(live.choices) >= 3} form={form} />}
+      <ReadAloud text={textOf(form ? (FORM_QUESTION[view.id] ?? view.question) : view.question, ctx)} form={form} />
+      {form ? FORM_HINT[view.id] && <p className="-mt-2 text-base text-ink-muted">{FORM_HINT[view.id]}</p> : view.probe && <Probe text={view.probe} />}
 
       {skipped ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-line-strong bg-sand-50 p-4">
-          <p className="text-sm text-ink-muted">Inte besvarat. Räknas inte i analysen.</p>
+          <p className="text-sm text-ink-muted">{form ? "Du hoppade över frågan." : "Inte besvarat. Räknas inte i analysen."}</p>
           <button type="button" onClick={() => setSkip(false)} className="inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-forest-700 hover:bg-forest-50">
             <Undo2 className="size-4" aria-hidden />
             Ångra
@@ -240,7 +257,7 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
           {view.id === "decision" && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="decision-name" className="text-[15px] font-semibold">
-                Samarbetets namn <span className="font-normal text-ink-muted">(valfritt)</span>
+                {form ? "Vad hette samarbetet?" : "Samarbetets namn"} <span className="font-normal text-ink-muted">(valfritt)</span>
               </label>
               <input
                 id="decision-name"
@@ -253,7 +270,7 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
             </div>
           )}
           {items.map((item) => {
-            const label = textOf(item.text, ctx);
+            const label = form && FORM_ITEM_TEXT[item.id] ? FORM_ITEM_TEXT[item.id] : textOf(item.text, ctx);
             const value = live.choices[item.id] ?? [];
             if (item.id === "offers_picked") {
               return (
@@ -280,7 +297,7 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
               </ItemBlock>
             );
           })}
-          {wantsSomethingElse && <p className="text-sm text-ink-muted">Skriv kort vad de skulle vilja ha i stället.</p>}
+          {wantsSomethingElse && <p className="text-sm text-ink-muted">{form ? "Skriv kort vad ni skulle vilja ha i stället." : "Skriv kort vad de skulle vilja ha i stället."}</p>}
           <div className="flex flex-wrap items-end justify-between gap-2 border-t border-line pt-4">
             <div className="min-w-0 flex-1">
               <OwnWords
@@ -288,12 +305,13 @@ export function ViewStep({ view, answers, setAnswers }: { view: View; answers: I
                 value={answers.notes[view.id] ?? ""}
                 onChange={(v) => setNote(view.id, v)}
                 open={wantsSomethingElse}
-                placeholder={wantsSomethingElse ? "Vad skulle de vilja ha?" : undefined}
+                placeholder={wantsSomethingElse ? (form ? "Vad skulle ni vilja ha?" : "Vad skulle de vilja ha?") : form ? "Skriv gärna med egna ord…" : undefined}
+                label={form ? "Vill du lägga till något?" : undefined}
               />
             </div>
             <button type="button" onClick={() => setSkip(true)} className="inline-flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-muted hover:bg-sand-100 hover:text-ink">
               <SkipForward className="size-4" aria-hidden />
-              Hoppa över
+              {form ? "Hoppa över frågan" : "Hoppa över"}
             </button>
           </div>
         </section>
