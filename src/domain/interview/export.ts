@@ -1,10 +1,25 @@
-import { ALL_ITEMS, ALL_OFFERINGS, ALL_SECTIONS, AREA_BY_ID, itemAnswerText, OFFERING_AREAS, OFFERING_BY_ID, WTP_SERVICES } from "./guide";
+import {
+  AGREEMENT_FORMS,
+  AGREEMENT_LENGTHS,
+  ALL_ITEMS,
+  ALL_SECTIONS,
+  AMOUNT_RANGES,
+  REASONS,
+  RETURN_QUESTIONS,
+  RETURNS,
+  SPONSOR_TYPES,
+  answerText,
+  itemAnswerText,
+  optionLabel,
+  returnItemId,
+} from "./guide";
 import { sizeBucket, SIZE_BUCKETS } from "./analysis";
-import type { InterviewRecord, WtpAnswer } from "./types";
+import { activeSponsorships, returnsInUse, totalAmount } from "./sponsorships";
+import type { InterviewRecord } from "./types";
 
 /**
  * Tabeller för Excel-exporten. Ett översiktsblad med en rad per intervju,
- * och tre blad i långt format som går att pivotera direkt i Excel.
+ * och blad i långt format (sponsorskap, motprestationer, delfrågor, anteckningar) som går att pivotera direkt i Excel.
  */
 
 type Cell = string | number | null;
@@ -16,75 +31,52 @@ function txt(s: string | null | undefined): string {
   return /^[=+\-@]/.test(v) ? `'${v}` : v;
 }
 
-function wtpText(a: WtpAnswer | undefined): string {
-  if (!a) return "";
-  if (a.kind === "unknown") return "Vet ej";
-  if (a.kind === "zero") return "0 kr";
-  return "Belopp";
-}
-
-function wtpKr(a: WtpAnswer | undefined): number | null {
-  if (!a) return null;
-  if (a.kind === "zero") return 0;
-  if (a.kind === "amount") return Math.round(a.ore / 100);
-  return null;
-}
-
 const STATUS = { in_progress: "Påbörjad", completed: "Genomförd" } as const;
+const krOf = (ore: number | null | undefined) => (ore === null || ore === undefined ? null : Math.round(ore / 100));
 
 export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
   const questions = ALL_SECTIONS.flatMap((s) => s.questions.map((q) => ({ ...q, section: s.title })));
+  const items = ALL_ITEMS;
 
-  const header: Cell[] = [
-    "Företag",
-    "Kontaktperson",
-    "Befattning",
-    "Rollkategori",
-    "Bransch",
-    "Antal anställda",
-    "Storlek",
-    "Geografisk verksamhet",
-    "Ort/region",
-    "Datum",
-    "Intervjuare",
-    "Årlig sponsringsbudget (kr)",
-    "Status",
-    "Följ upp",
-    "Interna anteckningar",
-    "Övriga uppgifter",
-    ...questions.flatMap((q) => [
-      `${q.section}: ${q.text} (anteckning)`,
-      ...ALL_ITEMS.filter((it) => it.questionId === q.id).map((it) => `${q.section}: ${it.text}`),
-    ]),
-    ...ALL_OFFERINGS.map((o) => `Poäng: ${o.label}`),
-    ...OFFERING_AREAS.map((a) => `Snitt: ${a.title}`),
-    "Topp 1",
-    "Topp 2",
-    "Topp 3",
-    ...OFFERING_AREAS.map((a) => `100 poäng: ${a.title}`),
-    "Kan vara utan",
-    "Motprestation som saknas",
-    "Kommentar till prioritering",
-    ...WTP_SERVICES.map((s) => `Betalningsvilja (kr): ${s.label}`),
-    "Kommentar till betalningsvilja",
-    "Samlad bedömning / nästa steg",
-    "Senast ändrad",
+  const overview: Cell[][] = [
+    [
+      "Företag",
+      "Kontaktperson",
+      "Befattning",
+      "Rollkategori",
+      "Bransch",
+      "Antal anställda",
+      "Storlek",
+      "Geografisk verksamhet",
+      "Ort/region",
+      "Datum",
+      "Intervjuare",
+      "Status",
+      "Följ upp",
+      "Antal sponsorskap",
+      "Total sponsring per år (kr)",
+      "Totalen uppskattad",
+      "Motprestationer de får",
+      ...items.map((it) => it.text === it.questionText ? it.text : `${it.questionText}: ${it.text}`),
+      ...questions.map((q) => `Anteckning: ${q.text}`),
+      "Övriga uppgifter",
+      "Interna anteckningar",
+      "Samlad bedömning / nästa steg",
+      "Senast ändrad",
+    ],
   ];
-
-  const overview: Cell[][] = [header];
-  const ratings: Cell[][] = [["Företag", "Bransch", "Område", "Motprestation", "Poäng", "Ej relevant", "Kommentar", "Topp 3-plats", "Kan vara utan"]];
+  const sponsorships: Cell[][] = [["Företag", "Bransch", "Sponsorskap", "Typ", "Beloppsspann", "Exakt belopp (kr)", "Avtal", "Längd", "Varför", "Får tillbaka", "Nöjdhet 1–5"]];
+  const returns: Cell[][] = [["Företag", "Bransch", "Motprestation", ...RETURN_QUESTIONS.map((q) => q.text)]];
+  const answers: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Delfråga", "Svar"]];
   const notes: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Anteckning", "Överhoppad"]];
-  const items: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Delfråga", "Svar", "Värde 1–5"]];
-  const wtp: Cell[][] = [["Företag", "Bransch", "Tjänst", "Svar", "Belopp (kr)"]];
 
   for (const r of records) {
     const a = r.answers;
     const c = a.company;
     const company = txt(c.name) || "Namnlöst företag";
-    const areaMeans = OFFERING_AREAS.map((area) => {
-      const vals = area.offerings.map((o) => a.ratings[o.id]).filter((v): v is 1 | 2 | 3 | 4 | 5 => typeof v === "number");
-      return vals.length ? Math.round((vals.reduce((x, y) => x + y, 0) / vals.length) * 100) / 100 : null;
-    });
+    const active = activeSponsorships(a);
+    const total = totalAmount(a);
+    const used = returnsInUse(a);
     overview.push([
       company,
       txt(c.contactPerson),
@@ -97,51 +89,47 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       txt(c.location),
       c.date,
       txt(c.interviewer),
-      c.annualBudgetOre === null ? null : Math.round(c.annualBudgetOre / 100),
       STATUS[r.status],
       r.followUp ? "Ja" : "",
-      txt(r.internalNotes),
+      active.length,
+      krOf(total?.ore),
+      total && !total.exact ? "Ja" : "",
+      used.map((id) => optionLabel(RETURNS, id)).join(", "),
+      ...items.map((it) => (a.skipped.includes(it.questionId) ? "" : itemAnswerText(a.choices, it.id))),
+      ...questions.map((q) => (a.skipped.includes(q.id) ? "(överhoppad)" : txt(a.notes[q.id]))),
       txt(c.background),
-      ...questions.flatMap((q) => {
-        const skipped = a.skipped.includes(q.id);
-        const note = skipped ? "(överhoppad)" : txt(a.notes[q.id]);
-        return [note, ...ALL_ITEMS.filter((it) => it.questionId === q.id).map((it) => (skipped ? "" : itemAnswerText(a.choices, it.id)))];
-      }),
-      ...ALL_OFFERINGS.map((o) => {
-        const v = a.ratings[o.id];
-        return v === "na" ? "Ej relevant" : (v ?? null);
-      }),
-      ...areaMeans,
-      ...a.top3.map((id) => (id ? (OFFERING_BY_ID.get(id)?.label ?? id) : "")),
-      ...OFFERING_AREAS.map((area) => a.areaPoints[area.id] ?? null),
-      a.canDoWithout.map((id) => OFFERING_BY_ID.get(id)?.label ?? id).join(", "),
-      txt(a.missingOfferings),
-      txt(a.priorityNotes),
-      ...WTP_SERVICES.map((s) => {
-        const w = a.wtp[s.id];
-        return w?.kind === "unknown" ? "Vet ej" : wtpKr(w);
-      }),
-      txt(a.wtpNotes),
+      txt(r.internalNotes),
       txt(a.finalNotes),
       r.updatedAt.slice(0, 16).replace("T", " "),
     ]);
 
-    for (const o of ALL_OFFERINGS) {
-      const v = a.ratings[o.id];
-      const comment = txt(a.ratingComments[o.id]);
-      const pos = a.top3.indexOf(o.id);
-      const without = a.canDoWithout.includes(o.id);
-      if (v === undefined && !comment && pos < 0 && !without) continue;
-      ratings.push([
+    active.forEach((s, i) => {
+      sponsorships.push([
         company,
         txt(c.industry),
-        AREA_BY_ID.get(o.areaId)!.title,
-        o.label,
-        typeof v === "number" ? v : null,
-        v === "na" ? "Ja" : "",
-        comment,
-        pos >= 0 ? pos + 1 : null,
-        without ? "Ja" : "",
+        txt(s.name) || `Sponsorskap ${i + 1}`,
+        optionLabel(SPONSOR_TYPES, s.type),
+        optionLabel(AMOUNT_RANGES, s.amountRange),
+        krOf(s.amountOre),
+        optionLabel(AGREEMENT_FORMS, s.agreement),
+        optionLabel(AGREEMENT_LENGTHS, s.length),
+        s.reasons.map((x) => optionLabel(REASONS, x)).join(", "),
+        s.returns.map((x) => optionLabel(RETURNS, x)).join(", "),
+        s.satisfaction,
+      ]);
+    });
+
+    for (const rid of used) {
+      returns.push([
+        company,
+        txt(c.industry),
+        optionLabel(RETURNS, rid),
+        ...RETURN_QUESTIONS.map((q) => {
+          const v = a.choices[returnItemId(rid, q.key)] ?? [];
+          if (v.length === 0) return null;
+          if (q.key === "value") return Number(v[0]);
+          return answerText({ text: q.text, kind: q.kind, options: q.options }, v);
+        }),
       ]);
     }
 
@@ -150,28 +138,19 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       const skipped = a.skipped.includes(q.id);
       if (note || skipped) notes.push([company, txt(c.industry), q.section, q.text, note, skipped ? "Ja" : ""]);
       if (skipped) continue;
-      for (const it of ALL_ITEMS.filter((x) => x.questionId === q.id)) {
+      for (const it of items.filter((x) => x.questionId === q.id)) {
         const answer = itemAnswerText(a.choices, it.id);
-        if (!answer) continue;
-        const first = a.choices[it.id]?.[0];
-        const scale = (it.kind === "agree5" || it.kind === "scale5") && first && /^[1-5]$/.test(first) ? Number(first) : null;
-        items.push([company, txt(c.industry), q.section, q.text, it.text, answer, scale]);
+        if (answer) answers.push([company, txt(c.industry), q.section, q.text, it.text, answer]);
       }
-    }
-
-    for (const s of WTP_SERVICES) {
-      const w = a.wtp[s.id];
-      if (!w) continue;
-      wtp.push([company, txt(c.industry), s.label, wtpText(w), wtpKr(w)]);
     }
   }
 
   return [
-    { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 18, 12, 10, 40, 40] },
-    { name: "Poängsättning", rows: ratings, widths: [28, 24, 30, 44, 8, 12, 50, 12, 14] },
-    { name: "Delfrågor", rows: items, widths: [28, 24, 30, 50, 50, 40, 10] },
-    { name: "Anteckningar", rows: notes, widths: [28, 24, 30, 60, 80, 12] },
-    { name: "Betalningsvilja", rows: wtp, widths: [28, 24, 44, 12, 14] },
+    { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 12, 10, 12, 16, 12, 50] },
+    { name: "Sponsorskap", rows: sponsorships, widths: [28, 24, 28, 22, 22, 14, 18, 14, 50, 60, 12] },
+    { name: "Motprestationer", rows: returns, widths: [28, 24, 40, 14, 50, 14, 14] },
+    { name: "Delfrågor", rows: answers, widths: [28, 24, 24, 50, 40, 50] },
+    { name: "Anteckningar", rows: notes, widths: [28, 24, 24, 50, 80, 12] },
   ];
 }
 

@@ -10,12 +10,12 @@ describe("lagringen", () => {
   it("skapar, sparar och läser tillbaka en intervju", () => {
     const r = createInterview("Martin");
     expect(r.answers.company.interviewer).toBe("Martin");
-    const answers = { ...r.answers, company: { ...r.answers.company, name: "Nordvik" }, ratings: { signage: 4 } };
+    const answers = { ...r.answers, company: { ...r.answers.company, name: "Nordvik" }, choices: { today_any: ["yes"] } };
     const s = saveInterview(r.id, { answers, step: 3, status: "in_progress", baseRevision: r.revision });
     expect(s.ok).toBe(true);
     const back = getInterview(r.id)!;
     expect(back.answers.company.name).toBe("Nordvik");
-    expect(back.answers.ratings.signage).toBe(4);
+    expect(back.answers.choices.today_any).toEqual(["yes"]);
     expect(back.step).toBe(3);
     expect(back.revision).toBe(r.revision + 1);
   });

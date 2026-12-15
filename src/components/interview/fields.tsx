@@ -2,7 +2,7 @@
 
 import { ChevronDown, SkipForward, Undo2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { ITEM_IDS, answerOptions, conditionMet, type ChoiceSpec, type FollowUp, type GuideQuestion, type Option } from "@/domain/interview/guide";
+import { answerOptions, conditionMet, visibleOptions, type ChoiceSpec, type FollowUp, type GuideQuestion, type Option } from "@/domain/interview/guide";
 import { cn } from "@/lib/cn";
 
 /** Textfält som växer med innehållet, så att anteckningar inte gömmer sig bakom en scrollist. */
@@ -189,18 +189,13 @@ export function QuestionCard({
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  // Viktigaste skälet behövs bara när fler än ett skäl har nämnts.
+  // En fråga som väljs bland svaren på en annan (t.ex. viktigaste området) visas först när fler än ett valts.
   const items = question.followUps.filter(
     (fu): fu is FollowUp & { id: string } =>
-      !!fu.id && conditionMet(choices, fu.showIf) && (fu.id !== ITEM_IDS.mainReason || (choices[ITEM_IDS.reasons]?.length ?? 0) > 1),
+      !!fu.id && conditionMet(choices, fu.showIf) && (!fu.pickFrom || (choices[fu.pickFrom]?.length ?? 0) > 1),
   );
   const prompts = question.followUps.filter((fu) => !fu.id);
-  // Det viktigaste skälet väljs bland de skäl som nämnts.
-  const optionsFor = (fu: FollowUp & { id: string }): Option[] | undefined => {
-    if (fu.id !== ITEM_IDS.mainReason) return undefined;
-    const chosen = choices[ITEM_IDS.reasons] ?? [];
-    return chosen.length ? answerOptions(fu).filter((o) => chosen.includes(o.id)) : answerOptions(fu);
-  };
+  const optionsFor = (fu: FollowUp & { id: string }): Option[] | undefined => (fu.pickFrom ? visibleOptions(fu, choices) : undefined);
   // En delfråga med samma text som huvudfrågan behöver ingen egen rubrik.
   const ownLabel = (fu: FollowUp) => fu.text !== question.text;
 

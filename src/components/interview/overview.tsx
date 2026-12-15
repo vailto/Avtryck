@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { INDUSTRIES } from "@/domain/interview/guide";
-import { INTERVIEW_STEPS, STEP_GROUPS } from "@/domain/interview/steps";
+import { totalAmount } from "@/domain/interview/sponsorships";
+import { STEP_GROUPS } from "@/domain/interview/steps";
 import { formatSek } from "@/domain/money";
 import { cn } from "@/lib/cn";
 import { api, exportUrl, rememberInterviewer, rememberedInterviewer, type StoredInterview } from "./api";
@@ -192,6 +193,7 @@ export function InterviewOverview() {
         <ul className="flex flex-col gap-2">
           {filtered.map((r) => {
             const c = r.answers.company;
+            const total = totalAmount(r.answers);
             const open = expanded === r.id;
             return (
               <li key={r.id} className="rounded-lg border border-line bg-surface">
@@ -215,7 +217,7 @@ export function InterviewOverview() {
                       )}
                     </div>
                     <p className="mt-1 truncate text-sm text-ink-muted">
-                      {[c.contactPerson && `${c.contactPerson}${c.roleTitle ? `, ${c.roleTitle}` : ""}`, c.industry, c.location, c.annualBudgetOre !== null && `Budget ${formatSek(c.annualBudgetOre)}`]
+                      {[c.contactPerson && `${c.contactPerson}${c.roleTitle ? `, ${c.roleTitle}` : ""}`, c.industry, c.location, total && `${total.exact ? "" : "ca "}${formatSek(total.ore)}/år`]
                         .filter(Boolean)
                         .join(" · ") || "Inga företagsuppgifter ännu"}
                     </p>
@@ -280,7 +282,7 @@ export function InterviewOverview() {
             <span className="text-xs text-ink-muted">Kommer ihåg ditt namn på den här enheten.</span>
           </label>
           <p className="text-sm text-ink-muted">
-            Intervjun har {STEP_GROUPS.length} steg ({INTERVIEW_STEPS.length} skärmar). Allt sparas automatiskt, och du kan avbryta och fortsätta senare från vilken enhet som helst.
+            Intervjun har {STEP_GROUPS.length} steg och tar 15–20 minuter. Allt sparas automatiskt, och du kan avbryta och fortsätta senare från vilken enhet som helst.
           </p>
           <Button type="submit" size="lg" className="h-12" disabled={creating}>
             <Play aria-hidden />

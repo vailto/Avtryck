@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { exportUrl } from "./api";
 import { AutoTextarea, Field } from "./fields";
 import { SaveStatus } from "./save-status";
-import { CompanyStep, InterviewSummary, PriorityStep, RatingsStep, ScenarioStep, SectionStep, WtpStep } from "./steps";
+import { CompanyStep, InterviewSummary, ReturnsStep, ScenarioStep, SectionStep, TodayStep } from "./steps";
 import { useInterviewDoc } from "./use-interview-doc";
 
 /** Genomför en intervju steg för steg. Byggd för mobil och surfplatta. */
@@ -87,7 +87,6 @@ export function InterviewRunner({ id }: { id: string }) {
             <span className="flex items-center justify-between gap-2 text-xs font-medium text-ink-muted">
               <span className="truncate">
                 {eyebrow} · <span className="text-ink">{current.group}</span>
-                {current.kind === "ratings" ? ` (${current.part}/${current.parts})` : ""}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 text-forest-700">
                 Alla steg <ChevronDown className={cn("size-3.5 transition-transform", menuOpen && "rotate-180")} />
@@ -144,11 +143,8 @@ export function InterviewRunner({ id }: { id: string }) {
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pt-6 pb-32 sm:px-6 sm:pt-8">
         {current.kind === "company" && <CompanyStep answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} showNameError={nameError} />}
         {current.kind === "section" && <SectionStep key={current.section.id} section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "ratings" && (
-          <RatingsStep key={current.areaId} areaId={current.areaId} part={current.part} parts={current.parts} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />
-        )}
-        {current.kind === "priority" && <PriorityStep answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
-        {current.kind === "wtp" && <WtpStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
+        {current.kind === "today" && <TodayStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
+        {current.kind === "returns" && <ReturnsStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
         {current.kind === "scenarios" && <ScenarioStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
         {current.kind === "summary" && (
           <div className="flex flex-col gap-6">
