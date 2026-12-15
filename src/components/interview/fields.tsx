@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, SkipForward, Undo2 } from "lucide-react";
+import { ChevronDown, PencilLine, SkipForward, Undo2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { answerOptions, conditionMet, visibleOptions, type ChoiceSpec, type FollowUp, type GuideQuestion, type Option } from "@/domain/interview/guide";
 import { cn } from "@/lib/cn";
@@ -189,6 +189,9 @@ export function QuestionCard({
   onSkip: (skip: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // Anteckningar är frivilliga: fältet visas först när man ber om det eller redan skrivit något.
+  const [noteOpen, setNoteOpen] = useState(false);
+  const showNote = noteOpen || note.trim().length > 0;
   const id = useId();
   // En fråga som väljs bland svaren på en annan (t.ex. viktigaste området) visas först när fler än ett valts.
   const items = question.followUps.filter(
@@ -252,13 +255,21 @@ export function QuestionCard({
               )}
             </div>
           )}
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-note`} className="sr-only">
-              Anteckning
-            </label>
-            <AutoTextarea id={`${id}-note`} value={note} onChange={(e) => onNote(e.target.value)} placeholder="Anteckna svaret…" />
-          </div>
-          <div className="flex justify-end">
+          {showNote && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={`${id}-note`} className="sr-only">
+                Anteckning
+              </label>
+              <AutoTextarea id={`${id}-note`} value={note} onChange={(e) => onNote(e.target.value)} placeholder="Anteckna svaret…" autoFocus={noteOpen && !note} />
+            </div>
+          )}
+          <div className="flex justify-end gap-1">
+            {!showNote && (
+              <button type="button" onClick={() => setNoteOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-muted hover:bg-sand-100 hover:text-ink">
+                <PencilLine className="size-4" aria-hidden />
+                Anteckning
+              </button>
+            )}
             <button type="button" onClick={() => onSkip(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-muted hover:bg-sand-100 hover:text-ink">
               <SkipForward className="size-4" aria-hidden />
               Hoppa över frågan

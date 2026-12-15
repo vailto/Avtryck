@@ -16,8 +16,12 @@ export type Sponsorship = {
   reasons: string[];
   /** Vad de får tillbaka, id:n från RETURNS. */
   returns: string[];
-  /** Nöjdhet 1–5. */
+  /** Hur det kom till, enligt ORIGINS. */
+  origin: string | null;
+  /** Var det värt pengarna? 1–5. */
   satisfaction: number | null;
+  /** Tänker de förnya? Enligt RENEW. */
+  renew: string | null;
 };
 
 export type CompanyInfo = {
@@ -94,7 +98,7 @@ export function emptyAnswers(today: string): InterviewAnswers {
 }
 
 export function newSponsorship(id: string): Sponsorship {
-  return { id, type: null, name: "", amountRange: null, amountOre: null, agreement: null, length: null, reasons: [], returns: [], satisfaction: null };
+  return { id, type: null, name: "", amountRange: null, amountOre: null, agreement: null, length: null, reasons: [], returns: [], origin: null, satisfaction: null, renew: null };
 }
 
 /**

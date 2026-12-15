@@ -169,6 +169,8 @@ export const REASONS: Option[] = [
   { id: "goodwill", label: "Goodwill i närområdet" },
   { id: "customers", label: "Nå potentiella kunder" },
   { id: "relation", label: "Personlig koppling" },
+  { id: "customer_ask", label: "En kund bad oss" },
+  { id: "youth", label: "Barn och unga" },
   { id: "personal", label: "Personligt engagemang" },
   { id: "brand", label: "Stärka varumärket" },
   { id: "employer", label: "Attraktiv arbetsgivare" },
@@ -187,6 +189,8 @@ export const RETURNS: Option[] = [
   { id: "media", label: "Bilder och film" },
   { id: "visit", label: "Besök eller föreläsning från föreningen" },
   { id: "report", label: "Återrapport" },
+  { id: "staff", label: "Aktivitet för personalen" },
+  { id: "naming", label: "Namn på något" },
   { id: "nothing", label: "Inget särskilt" },
 ];
 
@@ -200,6 +204,7 @@ export const BENEFITS: Option[] = [
   { id: "staff", label: "Personalvård och stolthet" },
   { id: "recruitment", label: "Rekrytering" },
   { id: "contacts", label: "Affärskontakter" },
+  { id: "pride", label: "Stolthet" },
   { id: "none", label: "Ingen tydlig nytta" },
 ];
 
@@ -211,12 +216,26 @@ export const VALUE_OPTIONS: Option[] = [
   { id: "5", label: "Mycket stort värde" },
 ];
 
+/** Var sponsorskapet värt pengarna? Sparas i Sponsorship.satisfaction. */
 export const SATISFACTION_OPTIONS: Option[] = [
-  { id: "1", label: "Inte alls nöjda" },
-  { id: "2", label: "Lite" },
-  { id: "3", label: "Ganska" },
-  { id: "4", label: "Nöjda" },
-  { id: "5", label: "Mycket nöjda" },
+  { id: "1", label: "Inte alls" },
+  { id: "2", label: "Knappt" },
+  { id: "3", label: "Delvis" },
+  { id: "4", label: "Ja" },
+  { id: "5", label: "Absolut" },
+];
+
+export const ORIGINS: Option[] = [
+  { id: "asked", label: "Vi blev tillfrågade" },
+  { id: "sought", label: "Vi sökte själva" },
+  { id: "personal", label: "Via någon i företaget" },
+  { id: "customer", label: "Via en kund eller partner" },
+];
+
+export const RENEW: Option[] = [
+  { id: "yes", label: "Ja" },
+  { id: "maybe", label: "Kanske" },
+  { id: "no", label: "Nej" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -224,7 +243,7 @@ export const SATISFACTION_OPTIONS: Option[] = [
 // ---------------------------------------------------------------------------
 
 export const SURVEY_PURPOSE =
-  "Vi vill förstå hur ni sponsrar i dag, vad ni får tillbaka och vad som fungerar, så att vi kan bygga det som skapar mest värde för företag som er.";
+  "Vi vill förstå hur ni sponsrar i dag och vad ni vill få ut av det.";
 
 /** Delfrågor som ställs för varje motprestation företaget får. Svaren sparas som ret.<motprestation>.<nyckel>. */
 export const RETURN_QUESTIONS: { key: "value" | "benefit" | "used" | "seen"; text: string; kind: AnswerKind; options?: Option[] }[] = [
@@ -253,8 +272,14 @@ export const ITEM_IDS = {
   whyNot: "why_not",
   missing: "missing",
   challenges: "challenges",
-  overall: "offer_overall",
-  top3: "offer_top3",
+  renewDrivers: "renew_drivers",
+  best: "best",
+  worst: "worst",
+  top3: "outcome_top3",
+  least: "outcome_least",
+  offerTop3: "offer_top3_pick",
+  justify: "justify",
+  hinders: "hinders",
   decider: "decider",
   followUpOk: "followup_ok",
   wantsResults: "wants_results",
@@ -270,7 +295,7 @@ const YES_NO: Option[] = [
 export const TODAY_SECTION: GuideSection = {
   id: "today",
   title: "Nuläge",
-  lead: "Vad ger företaget i dag och vad får de tillbaka? Lägg till ett kort per sponsorskap.",
+  lead: "Ett kort per sponsorskap.",
   questions: [
     {
       id: "today",
@@ -284,6 +309,7 @@ export const TODAY_SECTION: GuideSection = {
             { id: "hard_choose", label: "Svårt att välja" },
             { id: "no_value", label: "Ser inget värde" },
             { id: "time", label: "Har inte tid" },
+            { id: "other_ways", label: "Stöttar på annat sätt" },
           ]),
           showIf: { itemId: ITEM_IDS.sponsorsToday, optionId: "no" },
         },
@@ -299,9 +325,9 @@ export const MISSING_SECTION: GuideSection = {
   questions: [
     {
       id: "missing",
-      text: "Vad saknar ni i det ni får i dag?",
+      text: "Vad saknar ni?",
       followUps: [
-        multi(ITEM_IDS.missing, "Klicka i allt som stämmer", [
+        multi(ITEM_IDS.missing, "Välj alla som stämmer", [
           { id: "material", label: "Material att använda själva" },
           { id: "money", label: "Besked om vad pengarna gjorde" },
           { id: "effect", label: "Mätbar effekt" },
@@ -309,20 +335,42 @@ export const MISSING_SECTION: GuideSection = {
           { id: "staff", label: "Att involvera personalen" },
           { id: "finance", label: "Underlag för ekonomi och avdrag" },
           { id: "lasting", label: "Något bestående att visa upp" },
+          { id: "contact", label: "En tydlig kontaktperson" },
+          { id: "local", label: "Lokal förankring" },
           { id: "nothing", label: "Inget" },
         ]),
       ],
     },
     {
-      id: "challenges",
-      text: "Vad är krångligt med sponsring idag?",
+      id: "renew_drivers",
+      text: "Vad avgör om ni fortsätter?",
       followUps: [
-        multi(ITEM_IDS.challenges, "Klicka i allt som stämmer", [
+        multi(ITEM_IDS.renewDrivers, "Välj alla som stämmer", [
+          { id: "relation", label: "Personlig relation" },
+          { id: "visible", label: "Att vi syns" },
+          { id: "customers", label: "Att kunderna reagerar" },
+          { id: "staff", label: "Att personalen engagerar sig" },
+          { id: "proof", label: "Att vi ser vad pengarna gör" },
+          { id: "price", label: "Priset" },
+          { id: "club", label: "Hur föreningen sköter sig" },
+          { id: "easy", label: "Att det är enkelt" },
+          { id: "results", label: "Föreningens resultat" },
+          { id: "habit", label: "Vana" },
+        ]),
+      ],
+    },
+    {
+      id: "challenges",
+      text: "Vad är krångligt?",
+      followUps: [
+        multi(ITEM_IDS.challenges, "Välj alla som stämmer", [
           { id: "requests", label: "Många förfrågningar" },
           { id: "serious", label: "Svårt att veta vad som är seriöst" },
           { id: "internal", label: "Svårt att visa värdet internt" },
           { id: "deduction", label: "Oklart med avdrag" },
           { id: "followup", label: "Hinner inte följa upp" },
+          { id: "use", label: "Hinner inte använda det vi får" },
+          { id: "say_no", label: "Svårt att säga nej" },
           { id: "nothing", label: "Inget krångel" },
         ]),
       ],
@@ -331,54 +379,137 @@ export const MISSING_SECTION: GuideSection = {
 };
 
 // ---------------------------------------------------------------------------
-// Det här skulle ni kunna få: en neutral fråga per sak Avtryck kan erbjuda
+// Bästa och sämsta sponsorskapet
+// ---------------------------------------------------------------------------
+
+export const EXPERIENCE_SECTION: GuideSection = {
+  id: "experience",
+  title: "Bästa och sämsta",
+  lead: "Nu eller tidigare.",
+  questions: [
+    {
+      id: "best",
+      text: "Vad gjorde det bästa bra?",
+      followUps: [
+        multi(ITEM_IDS.best, "Välj alla som stämmer", [
+          { id: "visible", label: "Vi syntes" },
+          { id: "customers", label: "Kunderna lade märke till det" },
+          { id: "staff", label: "Personalen engagerade sig" },
+          { id: "proof", label: "Vi såg vad pengarna gjorde" },
+          { id: "relation", label: "Bra relation med föreningen" },
+          { id: "easy", label: "Enkelt, lite eget arbete" },
+          { id: "cause", label: "Något vi brann för" },
+          { id: "lasting", label: "Något som blev kvar" },
+          { id: "network", label: "Nya kontakter" },
+          { id: "material", label: "Bra material" },
+        ]),
+      ],
+    },
+    {
+      id: "worst",
+      text: "Vad gjorde det sämsta dåligt?",
+      followUps: [
+        multi(ITEM_IDS.worst, "Välj alla som stämmer", [
+          { id: "invisible", label: "Vi syntes inte" },
+          { id: "no_feedback", label: "Ingen återkoppling" },
+          { id: "time", label: "Tog mycket tid" },
+          { id: "charity", label: "Kändes som en ren gåva" },
+          { id: "badly_run", label: "Föreningen skötte det dåligt" },
+          { id: "no_effect", label: "Ingen märkbar effekt" },
+          { id: "expensive", label: "För dyrt" },
+          { id: "broken", label: "Löften hölls inte" },
+          { id: "none", label: "Inget dåligt" },
+        ]),
+      ],
+    },
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// Vad vill ni få ut? Neutrala resultat, inte Avtrycks funktioner
+// ---------------------------------------------------------------------------
+
+/** Läses upp före resultatfrågorna. Beskriver, frågar inte. */
+export const OUTCOMES_INTRO = "Säg hur viktigt varje sak är för er, oavsett om ni får det i dag.";
+
+export const OUTCOMES: { id: string; label: string }[] = [
+  { id: "reputation", label: "Gott rykte lokalt" },
+  { id: "visibility", label: "Synas" },
+  { id: "new_customers", label: "Nya kunder" },
+  { id: "existing_customers", label: "Vårda kunder" },
+  { id: "staff_pride", label: "Stolt personal" },
+  { id: "recruitment", label: "Rekrytering" },
+  { id: "sustainability", label: "Hållbarhetsarbetet" },
+  { id: "cause", label: "Stödja något vi gillar" },
+  { id: "youth", label: "Barn och unga" },
+  { id: "safety", label: "Tryggare område" },
+  { id: "network", label: "Träffa företag" },
+  { id: "proof", label: "Se vad pengarna gjorde" },
+  { id: "lasting", label: "Något som blir kvar" },
+  { id: "easy", label: "Lite eget arbete" },
+];
+
+export const OUTCOME_BY_ID = new Map(OUTCOMES.map((o) => [o.id, o]));
+
+export function outcomeItemId(outcomeId: string): string {
+  return `outcome.${outcomeId}`;
+}
+
+export const IMPORTANCE_OPTIONS: Option[] = [
+  { id: "1", label: "Inte viktigt" },
+  { id: "2", label: "Lite" },
+  { id: "3", label: "Ganska" },
+  { id: "4", label: "Viktigt" },
+  { id: "5", label: "Mycket viktigt" },
+  { id: "unknown", label: "Vet ej" },
+];
+
+const outcomeOptions = OUTCOMES.map((o) => ({ id: o.id, label: o.label }));
+
+export const OUTCOMES_SECTION: GuideSection = {
+  id: "outcomes",
+  title: "Vad vill ni få ut?",
+  lead: "",
+  questions: [
+    ...OUTCOMES.map((o) => ({
+      id: `outcome_${o.id}`,
+      text: o.label,
+      followUps: [{ id: outcomeItemId(o.id), text: o.label, kind: "scale5" as const, options: IMPORTANCE_OPTIONS }],
+    })),
+    {
+      id: "outcome_top3",
+      text: "Topp 3?",
+      followUps: [{ ...multi(ITEM_IDS.top3, "Topp 3", outcomeOptions), max: 3 }],
+    },
+    {
+      id: "outcome_least",
+      text: "Minst viktig?",
+      followUps: [single(ITEM_IDS.least, "Minst viktig?", outcomeOptions)],
+    },
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// Det här skulle ni kunna få: visa vad som är möjligt, efter de spontana svaren
 // ---------------------------------------------------------------------------
 
 /** Läses upp före erbjudandefrågorna. Beskriver, frågar inte. */
 export const OFFERS_INTRO =
-  "Tanken med Avtryck är att sponsringen går till ett konkret projekt i närområdet som finns kvar, till exempel en spontanidrottsplats. Här följer några saker som ett sådant sponsorskap skulle kunna innehålla. Värdera var och en utifrån vad ni själva har nytta av. Det är lika viktigt för oss att höra vad som inte spelar någon roll.";
+  "Med Avtryck går sponsringen till ett konkret projekt i närområdet, till exempel en idrottsplats. Säg hur värdefull varje del vore för er.";
 
-export const OFFERS: { id: string; label: string; question: string }[] = [
-  {
-    id: "lasting",
-    label: "Något bestående",
-    question: "Hur värdefullt är det för er att sponsringen går till något som finns kvar i många år, till exempel en idrottsplats?",
-  },
-  {
-    id: "impact_report",
-    label: "Rapport om samhällsnyttan",
-    question: "Hur värdefull är en rapport som visar vilka samhällsmål projektet bidragit till, till exempel folkhälsa och trygghet?",
-  },
-  {
-    id: "finance_report",
-    label: "Ekonomisk redovisning",
-    question: "Hur värdefull är en redovisning av vad pengarna gick till, med underlag för bokföring och avdrag?",
-  },
-  {
-    id: "material",
-    label: "Färdigt material",
-    question: "Hur värdefullt är färdiga bilder, filmer och inlägg från projektet att använda i er egen marknadsföring?",
-  },
-  {
-    id: "follow",
-    label: "Följa projektet",
-    question: "Hur värdefullt är det att få följa projektet med uppdateringar från idé till invigning?",
-  },
-  {
-    id: "staff",
-    label: "Engagera personalen",
-    question: "Hur värdefullt är det att kunna engagera er personal i projektet, till exempel med en arbetsdag på plats?",
-  },
-  {
-    id: "network",
-    label: "Lokalt företagsnätverk",
-    question: "Hur värdefullt är det att träffa andra företag som sponsrar samma projekt?",
-  },
-  {
-    id: "signage",
-    label: "Synlighet på plats",
-    question: "Hur värdefull är en skylt med ert namn vid anläggningen?",
-  },
+export const OFFERS: { id: string; label: string }[] = [
+  { id: "lasting", label: "Något som finns kvar" },
+  { id: "impact_report", label: "Rapport om samhällsnyttan" },
+  { id: "finance_report", label: "Ekonomisk redovisning" },
+  { id: "esg", label: "Underlag för hållbarhetsrapport" },
+  { id: "material", label: "Bilder och film" },
+  { id: "social", label: "Färdiga inlägg" },
+  { id: "follow", label: "Följa bygget" },
+  { id: "opening", label: "Invigning" },
+  { id: "staff", label: "Personalen deltar" },
+  { id: "network", label: "Träffa andra sponsorer" },
+  { id: "signage", label: "Skylt på plats" },
+  { id: "certificate", label: "Diplom att visa upp" },
 ];
 
 export const OFFER_BY_ID = new Map(OFFERS.map((o) => [o.id, o]));
@@ -393,48 +524,32 @@ export const OFFERS_SECTION: GuideSection = {
   id: "offers",
   title: "Det här skulle ni kunna få",
   lead: "",
-  questions: OFFERS.map((o) => ({
-    id: `offer_${o.id}`,
-    text: o.question,
-    followUps: [{ id: offerItemId(o.id), text: o.question, kind: "scale5", options: VALUE_WITH_UNKNOWN }],
-  })),
-};
-
-export const WHOLE_SECTION: GuideSection = {
-  id: "whole",
-  title: "Helheten",
-  lead: "",
   questions: [
+    ...OFFERS.map((o) => ({
+      id: `offer_${o.id}`,
+      text: o.label,
+      followUps: [{ id: offerItemId(o.id), text: o.label, kind: "scale5" as const, options: VALUE_WITH_UNKNOWN }],
+    })),
     {
-      id: "whole_compare",
-      text: "Hur står sig ett sponsorskap med de delar ni värderat högst mot det ni gör i dag?",
-      followUps: [
-        single(ITEM_IDS.overall, "Hur står sig ett sponsorskap med de delar ni värderat högst mot det ni gör i dag?", [
-          { id: "worse", label: "Sämre" },
-          { id: "same", label: "Likvärdigt" },
-          { id: "better", label: "Bättre" },
-          { id: "much_better", label: "Mycket bättre" },
-          { id: "unknown", label: "Vet ej" },
-        ]),
-      ],
+      id: "offer_top3",
+      text: "Topp 3?",
+      followUps: [{ ...multi(ITEM_IDS.offerTop3, "Topp 3", OFFERS.map((o) => ({ id: o.id, label: o.label }))), max: 3 }],
     },
-    {
-      id: "whole_top3",
-      text: "Vilka tre av delarna är viktigast för er?",
-      followUps: [{ ...multi(ITEM_IDS.top3, "Välj högst tre", OFFERS.map((o) => ({ id: o.id, label: o.label }))), max: 3 }],
-    },
-    { id: "whole_missing", text: "Saknas något som skulle göra sponsringen mer värd för er?", followUps: [] },
   ],
 };
 
-export const CLOSING_SECTION: GuideSection = {
-  id: "closing",
-  title: "Avslutning",
-  lead: "Runda av och fånga det som inte kom fram tidigare.",
+// ---------------------------------------------------------------------------
+// Beslut och hinder
+// ---------------------------------------------------------------------------
+
+export const DECISION_SECTION: GuideSection = {
+  id: "decision",
+  title: "Beslut och hinder",
+  lead: "",
   questions: [
     {
-      id: "closing",
-      text: "Avslutande frågor",
+      id: "decider",
+      text: "Vem beslutar om sponsring?",
       followUps: [
         single(ITEM_IDS.decider, "Vem beslutar om sponsring?", [
           { id: "ceo", label: "VD eller ägare" },
@@ -443,15 +558,61 @@ export const CLOSING_SECTION: GuideSection = {
           { id: "hr", label: "HR eller hållbarhet" },
           { id: "other", label: "Annan" },
         ]),
+      ],
+    },
+    {
+      id: "justify",
+      text: "Hur motiverar ni det internt?",
+      followUps: [
+        multi(ITEM_IDS.justify, "Välj alla som stämmer", [
+          { id: "none", label: "Behövs inte" },
+          { id: "gut", label: "Magkänsla" },
+          { id: "visibility", label: "Synlighet" },
+          { id: "customers", label: "Effekt på kunder" },
+          { id: "sustainability", label: "Hållbarhetsmål" },
+          { id: "staff", label: "Personalens engagemang" },
+          { id: "local", label: "Lokalt ansvar" },
+          { id: "hard", label: "Det är svårt" },
+        ]),
+      ],
+    },
+    {
+      id: "hinders",
+      text: "Vad hindrar mer sponsring?",
+      followUps: [
+        multi(ITEM_IDS.hinders, "Välj alla som stämmer", [
+          { id: "budget", label: "Budget" },
+          { id: "measure", label: "Svårt att mäta effekten" },
+          { id: "requests", label: "För många förfrågningar" },
+          { id: "find", label: "Svårt att hitta rätt" },
+          { id: "time", label: "Tidsbrist" },
+          { id: "trust", label: "Osäkert vart pengarna går" },
+          { id: "admin", label: "För mycket administration" },
+          { id: "nothing", label: "Inget" },
+        ]),
+      ],
+    },
+  ],
+};
+
+export const CLOSING_SECTION: GuideSection = {
+  id: "closing",
+  title: "Avslutning",
+  lead: "",
+  questions: [
+    {
+      id: "closing",
+      text: "Avslutande frågor",
+      followUps: [
         single(ITEM_IDS.followUpOk, "Får vi återkomma?", YES_NO),
         single(ITEM_IDS.wantsResults, "Vill ni ta del av resultatet?", YES_NO),
       ],
     },
-    { id: "closing_anything_else", text: "Finns det något mer ni vill berätta?", followUps: [] },
+    { id: "closing_anything_else", text: "Något mer?", followUps: [] },
   ],
 };
 
-export const ALL_SECTIONS: GuideSection[] = [TODAY_SECTION, MISSING_SECTION, OFFERS_SECTION, WHOLE_SECTION, CLOSING_SECTION];
+export const ALL_SECTIONS: GuideSection[] = [TODAY_SECTION, MISSING_SECTION, EXPERIENCE_SECTION, OUTCOMES_SECTION, OFFERS_SECTION, DECISION_SECTION, CLOSING_SECTION];
 
 export const ALL_QUESTIONS = ALL_SECTIONS.flatMap((s) => s.questions.map((q) => ({ ...q, sectionId: s.id, sectionTitle: s.title })));
 

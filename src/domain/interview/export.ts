@@ -4,7 +4,9 @@ import {
   ALL_ITEMS,
   ALL_SECTIONS,
   AMOUNT_RANGES,
+  ORIGINS,
   REASONS,
+  RENEW,
   RETURN_QUESTIONS,
   RETURNS,
   SPONSOR_TYPES,
@@ -65,7 +67,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       "Senast ändrad",
     ],
   ];
-  const sponsorships: Cell[][] = [["Företag", "Bransch", "Sponsorskap", "Typ", "Beloppsspann", "Exakt belopp (kr)", "Avtal", "Längd", "Varför", "Får tillbaka", "Nöjdhet 1–5"]];
+  const sponsorships: Cell[][] = [["Företag", "Bransch", "Sponsorskap", "Typ", "Beloppsspann", "Exakt belopp (kr)", "Avtal", "Längd", "Hur det kom till", "Varför", "Får tillbaka", "Värt pengarna 1–5", "Förnyar"]];
   const returns: Cell[][] = [["Företag", "Bransch", "Motprestation", ...RETURN_QUESTIONS.map((q) => q.text)]];
   const answers: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Delfråga", "Svar"]];
   const notes: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Anteckning", "Överhoppad"]];
@@ -113,9 +115,11 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
         krOf(s.amountOre),
         optionLabel(AGREEMENT_FORMS, s.agreement),
         optionLabel(AGREEMENT_LENGTHS, s.length),
+        optionLabel(ORIGINS, s.origin),
         s.reasons.map((x) => optionLabel(REASONS, x)).join(", "),
         s.returns.map((x) => optionLabel(RETURNS, x)).join(", "),
         s.satisfaction,
+        optionLabel(RENEW, s.renew),
       ]);
     });
 
@@ -147,7 +151,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
 
   return [
     { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 12, 10, 12, 16, 12, 50] },
-    { name: "Sponsorskap", rows: sponsorships, widths: [28, 24, 28, 22, 22, 14, 18, 14, 50, 60, 12] },
+    { name: "Sponsorskap", rows: sponsorships, widths: [28, 24, 28, 22, 22, 14, 18, 14, 24, 50, 60, 14, 10] },
     { name: "Motprestationer", rows: returns, widths: [28, 24, 40, 14, 50, 14, 14] },
     { name: "Delfrågor", rows: answers, widths: [28, 24, 24, 50, 40, 50] },
     { name: "Anteckningar", rows: notes, widths: [28, 24, 24, 50, 80, 12] },
