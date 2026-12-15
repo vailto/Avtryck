@@ -55,6 +55,6 @@ Appen stängs av när ingen använder den och startar vid nästa besök.
 
 ### Intervjuverktyget (`/intervju`)
 
-Intervjuerna sparas i SQLite på en Fly-volym som monteras på `/data`. Deployen i GitHub Actions (`.github/workflows/fly-deploy.yml`) sköter resten: första gången skapar den volymen `intervju_data` och byter ut maskinen mot en med volymen, och vid varje deploy sätter den lösenordet från repots secret `INTERVJU_PASSWORD` (GitHub: Settings › Secrets and variables › Actions). Inget behöver köras lokalt.
+Intervjuerna sparas i SQLite på en Fly-volym som monteras på `/data`. Deployen i GitHub Actions (`.github/workflows/fly-deploy.yml`) sköter resten: första gången skapar den volymen `intervju_data` och byter ut maskinen mot en med volymen, och vid varje deploy sätter den lösenordet från repots secret `INTERVJU_PW` (GitHub: Settings › Secrets and variables › Actions). Inget behöver köras lokalt.
 
 Utan `INTERVJU_PASSWORD` är `/intervju` stängt i produktion. Resten av demon behöver inga miljövariabler. Byts lösenordet loggas alla ut.
