@@ -8,9 +8,14 @@ import type { Ore } from "@/domain/money";
 import {
   ALL_OFFERINGS,
   AREA_BY_ID,
+  ITEM_BY_ID,
+  ITEM_IDS,
   OFFERING_AREAS,
   QUESTION_BY_ID,
   WTP_SERVICES,
+  answerOptions,
+  itemVisible,
+  type AnswerKind,
   type AreaId,
 } from "./guide";
 import type { InterviewRecord, Rating } from "./types";
@@ -49,6 +54,8 @@ export type AnalysisFilters = {
   budget?: string;
   role?: string;
   geography?: string;
+  /** Skäl till att sponsra (från nulägesfrågan). */
+  reason?: string;
   /** Ta med påbörjade intervjuer. Som standard räknas bara genomförda. */
   includeInProgress?: boolean;
 };
@@ -62,6 +69,7 @@ export function filterInterviews(records: InterviewRecord[], f: AnalysisFilters)
     if (f.geography && c.geography !== f.geography) return false;
     if (f.size && sizeBucket(c.employees) !== f.size) return false;
     if (f.budget && budgetBucket(c.annualBudgetOre) !== f.budget) return false;
+    if (f.reason && !(r.answers.choices[ITEM_IDS.reasons] ?? []).includes(f.reason)) return false;
     return true;
   });
 }
@@ -271,35 +279,108 @@ export function wtpStats(records: InterviewRecord[]): WtpStat[] {
 }
 
 // ---------------------------------------------------------------------------
-// Strukturerade val (drivkrafter, utmaningar, nätverksintresse m.m.)
+// Delfrågor som klickas i (nuläge, skäl, påståenden, nätverksintresse m.m.)
 // ---------------------------------------------------------------------------
 
-export type ChoiceStat = { questionId: string; n: number; options: { id: string; label: string; count: number; share: number }[] };
+export type ItemStat = {
+  itemId: string;
+  text: string;
+  kind: AnswerKind | undefined;
+  /** Antal som svarat på delfrågan (dold, överhoppad eller obesvarad räknas inte). */
+  n: number;
+  options: { id: string; label: string; count: number; share: number }[];
+  /** Snitt för skalor 1–5 (Vet ej räknas inte). */
+  mean: number | null;
+  /** Antal svar som ingår i snittet. */
+  meanN: number;
+};
 
-export function choiceStats(records: InterviewRecord[], questionId: string): ChoiceStat {
-  const q = QUESTION_BY_ID.get(questionId);
-  const options = q?.choice?.options ?? [];
-  const answered = records.filter((r) => !isSkipped(r, questionId) && (r.answers.choices[questionId]?.length ?? 0) > 0);
+/** Svaren på en delfråga, med n. Svar på delfrågor som inte visades (villkor ej uppfyllt) räknas inte. */
+export function itemStats(records: InterviewRecord[], itemId: string): ItemStat {
+  const it = ITEM_BY_ID.get(itemId);
+  const options = it ? answerOptions(it) : [];
+  const answered = records.filter(
+    (r) => it && !isSkipped(r, it.questionId) && itemVisible(r.answers.choices, itemId) && (r.answers.choices[itemId]?.length ?? 0) > 0,
+  );
   const n = answered.length;
+  const scale = it?.kind === "agree5" || it?.kind === "scale5";
+  const nums = scale
+    ? answered.map((r) => Number(r.answers.choices[itemId]![0])).filter((v) => Number.isFinite(v) && v >= 1 && v <= 5)
+    : [];
   return {
-    questionId,
+    itemId,
+    text: it?.text ?? itemId,
+    kind: it?.kind,
     n,
     options: options
       .map((o) => {
-        const count = answered.filter((r) => r.answers.choices[questionId]!.includes(o.id)).length;
+        const count = answered.filter((r) => r.answers.choices[itemId]!.includes(o.id)).length;
         return { id: o.id, label: o.label, count, share: n ? count / n : 0 };
       })
-      .sort((a, b) => (q?.choice?.multi ? b.count - a.count : 0)),
+      .sort((a, b) => (it?.kind === "multi" ? b.count - a.count : 0)),
+    mean: mean(nums),
+    meanN: nums.length,
   };
 }
 
-/** Snitt för en fråga vars alternativ är en skala "1"–"5". */
-export function scaleMean(records: InterviewRecord[], questionId: string): { mean: number | null; n: number } {
-  const vals = records
-    .filter((r) => !isSkipped(r, questionId))
-    .map((r) => Number(r.answers.choices[questionId]?.[0]))
-    .filter((v) => Number.isFinite(v) && v >= 1 && v <= 5);
-  return { mean: mean(vals), n: vals.length };
+/** Snitt för en delfråga med skala 1–5. */
+export function scaleMean(records: InterviewRecord[], itemId: string): { mean: number | null; n: number } {
+  const s = itemStats(records, itemId);
+  return { mean: s.mean, n: s.meanN };
+}
+
+/** Andel som svarat ett visst alternativ, t.ex. Ja. */
+export function optionShare(stat: ItemStat, optionId: string): number | null {
+  if (!stat.n) return null;
+  return (stat.options.find((o) => o.id === optionId)?.count ?? 0) / stat.n;
+}
+
+// ---------------------------------------------------------------------------
+// Var mervärdet ska finnas: vad som skulle få företagen att öka sin sponsring
+// ---------------------------------------------------------------------------
+
+export type ValueAreaInsight = {
+  id: AreaId;
+  title: string;
+  /** Antal som kan tänka sig att öka (Ja eller Kanske) och pekar ut området. */
+  count: number;
+  /** Andel av dem som kan tänka sig att öka och har valt områden. */
+  share: number | null;
+  /** Snittpoäng för området i poängsättningen. */
+  ratingMean: number | null;
+  /** Snitt av de 100 prioriteringspoängen. */
+  pointsMean: number | null;
+};
+
+export function valueAreaInsights(records: InterviewRecord[]) {
+  const willing = itemStats(records, ITEM_IDS.increaseWilling);
+  const open = records.filter((r) => {
+    const v = r.answers.choices[ITEM_IDS.increaseWilling]?.[0];
+    return (v === "1" || v === "2") && !isSkipped(r, "drivers_increase");
+  });
+  const withAreas = open.filter((r) => (r.answers.choices[ITEM_IDS.increaseAreas]?.length ?? 0) > 0);
+  const areas = areaStats(records);
+  const points = areaPointsStats(records);
+  const items: ValueAreaInsight[] = OFFERING_AREAS.map((a) => {
+    const count = withAreas.filter((r) => r.answers.choices[ITEM_IDS.increaseAreas]!.includes(a.id)).length;
+    return {
+      id: a.id,
+      title: a.title,
+      count,
+      share: withAreas.length ? count / withAreas.length : null,
+      ratingMean: areas.find((x) => x.id === a.id)?.mean ?? null,
+      pointsMean: points.items.find((x) => x.id === a.id)?.mean ?? null,
+    };
+  }).sort((x, y) => y.count - x.count || (y.ratingMean ?? 0) - (x.ratingMean ?? 0));
+  return {
+    willing,
+    /** Andel som svarat Ja eller Kanske. */
+    openShare: willing.n ? open.length / willing.n : null,
+    openN: open.length,
+    areasN: withAreas.length,
+    size: itemStats(records, ITEM_IDS.increaseSize),
+    items,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -342,7 +423,7 @@ export function missingOfferingQuotes(records: InterviewRecord[]): Quote[] {
     const t = r.answers.missingOfferings.trim();
     if (t) out.push({ interviewId: r.id, company: r.answers.company.name || "Namnlöst företag", text: t, source: "Motprestation som saknas" });
   }
-  return [...out, ...notesFor(records, ["value_more", "closing_perfect_package"])];
+  return [...out, ...notesFor(records, ["value_more", "drivers_increase", "closing_perfect_package"])];
 }
 
 export type OfferingDrilldown = {
@@ -440,7 +521,7 @@ export function serviceInsights(records: InterviewRecord[]): ServiceInsight[] {
 
 /** Intresset för företagsnätverket, samlat från skalfrågan, poängsättningen och betalningsviljan. */
 export function networkInsight(records: InterviewRecord[]) {
-  const interest = scaleMean(records, "network_value");
+  const interest = scaleMean(records, ITEM_IDS.networkInterest);
   const area = areaStats(records).find((a) => a.id === "network")!;
   const membership = wtpStats(records).find((w) => w.id === "network_membership")!;
   const strong =

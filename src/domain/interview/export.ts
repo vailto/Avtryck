@@ -1,4 +1,4 @@
-import { ALL_OFFERINGS, ALL_SECTIONS, AREA_BY_ID, OFFERING_AREAS, OFFERING_BY_ID, WTP_SERVICES } from "./guide";
+import { ALL_ITEMS, ALL_OFFERINGS, ALL_SECTIONS, AREA_BY_ID, itemAnswerText, OFFERING_AREAS, OFFERING_BY_ID, WTP_SERVICES } from "./guide";
 import { sizeBucket, SIZE_BUCKETS } from "./analysis";
 import type { InterviewRecord, WtpAnswer } from "./types";
 
@@ -14,12 +14,6 @@ export type ExportSheet = { name: string; rows: Cell[][]; widths?: number[] };
 function txt(s: string | null | undefined): string {
   const v = (s ?? "").trim();
   return /^[=+\-@]/.test(v) ? `'${v}` : v;
-}
-
-function choiceLabels(r: InterviewRecord, qid: string): string {
-  const q = ALL_SECTIONS.flatMap((s) => s.questions).find((x) => x.id === qid);
-  const ids = r.answers.choices[qid] ?? [];
-  return ids.map((id) => q?.choice?.options.find((o) => o.id === id)?.label ?? id).join(", ");
 }
 
 function wtpText(a: WtpAnswer | undefined): string {
@@ -58,7 +52,10 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
     "Följ upp",
     "Interna anteckningar",
     "Övriga uppgifter",
-    ...questions.flatMap((q) => [`${q.section}: ${q.text}`, ...(q.choice ? [`${q.section}: ${q.text} (val)`] : [])]),
+    ...questions.flatMap((q) => [
+      `${q.section}: ${q.text} (anteckning)`,
+      ...ALL_ITEMS.filter((it) => it.questionId === q.id).map((it) => `${q.section}: ${it.text}`),
+    ]),
     ...ALL_OFFERINGS.map((o) => `Poäng: ${o.label}`),
     ...OFFERING_AREAS.map((a) => `Snitt: ${a.title}`),
     "Topp 1",
@@ -76,7 +73,8 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
 
   const overview: Cell[][] = [header];
   const ratings: Cell[][] = [["Företag", "Bransch", "Område", "Motprestation", "Poäng", "Ej relevant", "Kommentar", "Topp 3-plats", "Kan vara utan"]];
-  const notes: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Val", "Anteckning", "Överhoppad"]];
+  const notes: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Anteckning", "Överhoppad"]];
+  const items: Cell[][] = [["Företag", "Bransch", "Område", "Fråga", "Delfråga", "Svar", "Värde 1–5"]];
   const wtp: Cell[][] = [["Företag", "Bransch", "Tjänst", "Svar", "Belopp (kr)"]];
 
   for (const r of records) {
@@ -105,8 +103,9 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       txt(r.internalNotes),
       txt(c.background),
       ...questions.flatMap((q) => {
-        const note = a.skipped.includes(q.id) ? "(överhoppad)" : txt(a.notes[q.id]);
-        return [note, ...(q.choice ? [choiceLabels(r, q.id)] : [])];
+        const skipped = a.skipped.includes(q.id);
+        const note = skipped ? "(överhoppad)" : txt(a.notes[q.id]);
+        return [note, ...ALL_ITEMS.filter((it) => it.questionId === q.id).map((it) => (skipped ? "" : itemAnswerText(a.choices, it.id)))];
       }),
       ...ALL_OFFERINGS.map((o) => {
         const v = a.ratings[o.id];
@@ -148,10 +147,16 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
 
     for (const q of questions) {
       const note = txt(a.notes[q.id]);
-      const choice = choiceLabels(r, q.id);
       const skipped = a.skipped.includes(q.id);
-      if (!note && !choice && !skipped) continue;
-      notes.push([company, txt(c.industry), q.section, q.text, choice, note, skipped ? "Ja" : ""]);
+      if (note || skipped) notes.push([company, txt(c.industry), q.section, q.text, note, skipped ? "Ja" : ""]);
+      if (skipped) continue;
+      for (const it of ALL_ITEMS.filter((x) => x.questionId === q.id)) {
+        const answer = itemAnswerText(a.choices, it.id);
+        if (!answer) continue;
+        const first = a.choices[it.id]?.[0];
+        const scale = (it.kind === "agree5" || it.kind === "scale5") && first && /^[1-5]$/.test(first) ? Number(first) : null;
+        items.push([company, txt(c.industry), q.section, q.text, it.text, answer, scale]);
+      }
     }
 
     for (const s of WTP_SERVICES) {
@@ -164,7 +169,8 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
   return [
     { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 18, 12, 10, 40, 40] },
     { name: "Poängsättning", rows: ratings, widths: [28, 24, 30, 44, 8, 12, 50, 12, 14] },
-    { name: "Anteckningar", rows: notes, widths: [28, 24, 30, 60, 30, 80, 12] },
+    { name: "Delfrågor", rows: items, widths: [28, 24, 30, 50, 50, 40, 10] },
+    { name: "Anteckningar", rows: notes, widths: [28, 24, 30, 60, 80, 12] },
     { name: "Betalningsvilja", rows: wtp, widths: [28, 24, 44, 12, 14] },
   ];
 }

@@ -3,7 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { BUDGET_BUCKETS, SIZE_BUCKETS, filterInterviews, type AnalysisFilters } from "@/domain/interview/analysis";
-import { GEOGRAPHIES, INDUSTRIES, ROLES } from "@/domain/interview/guide";
+import { GEOGRAPHIES, INDUSTRIES, REASONS, ROLES } from "@/domain/interview/guide";
 import { cn } from "@/lib/cn";
 import { api, type StoredInterview } from "./api";
 
@@ -68,6 +68,14 @@ export function FilterBar({ filters, onChange, total, shown }: { filters: Analys
           <option value="">Alla geografier</option>
           {GEOGRAPHIES.map((g) => (
             <option key={g}>{g}</option>
+          ))}
+        </select>
+        <select className={selectClass} value={filters.reason ?? ""} onChange={(e) => set("reason", e.target.value)} aria-label="Skäl att sponsra">
+          <option value="">Alla skäl att sponsra</option>
+          {REASONS.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.label}
+            </option>
           ))}
         </select>
         <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink-muted">

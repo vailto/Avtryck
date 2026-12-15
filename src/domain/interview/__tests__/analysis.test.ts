@@ -3,8 +3,8 @@ import {
   areaPointsStats,
   areaStats,
   budgetBucket,
-  choiceStats,
   filterInterviews,
+  itemStats,
   hasValidPoints,
   offeringDrilldown,
   offeringStats,
@@ -12,9 +12,10 @@ import {
   serviceInsights,
   sizeBucket,
   top3Stats,
+  valueAreaInsights,
   wtpStats,
 } from "../analysis";
-import { ALL_OFFERINGS, ALL_QUESTIONS, OFFERING_AREAS, QUESTION_IDS, WTP_SERVICES } from "../guide";
+import { ALL_ITEMS, ALL_OFFERINGS, ALL_QUESTIONS, DEEPEN_SECTION, ITEM_BY_ID, ITEM_IDS, OFFERING_AREAS, WTP_SERVICES, conditionMet, itemAnswerText, itemVisible } from "../guide";
 import { emptyAnswers, normalizeAnswers, type InterviewAnswers, type InterviewRecord } from "../types";
 import { exportSheets } from "../export";
 import { kr } from "@/domain/money";
@@ -38,8 +39,19 @@ describe("intervjuguiden", () => {
   it("tjänsterna för betalningsvilja pekar på befintliga motprestationer", () => {
     for (const s of WTP_SERVICES) for (const id of s.offeringIds) expect(ALL_OFFERINGS.some((o) => o.id === id)).toBe(true);
   });
-  it("frågor som analysen läser finns och har val", () => {
-    for (const id of Object.values(QUESTION_IDS)) expect(ALL_QUESTIONS.find((q) => q.id === id)?.choice).toBeDefined();
+  it("delfrågor som analysen läser finns och har id som är unika", () => {
+    for (const id of Object.values(ITEM_IDS)) expect(ITEM_BY_ID.get(id)?.kind).toBeDefined();
+    const ids = ALL_ITEMS.map((i) => i.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it("villkor pekar på delfrågor och alternativ som finns", () => {
+    const conds = [...ALL_QUESTIONS.map((q) => q.showIf), ...ALL_ITEMS.map((i) => i.showIf)].filter((c) => c !== undefined);
+    expect(conds.length).toBeGreaterThan(0);
+    for (const c of conds) {
+      const target = ITEM_BY_ID.get(c.itemId);
+      expect(target, c.itemId).toBeDefined();
+      expect(target!.options?.some((o) => o.id === c.optionId), `${c.itemId}=${c.optionId}`).toBe(true);
+    }
   });
 });
 
@@ -175,18 +187,81 @@ describe("filter och val", () => {
     expect(sizeBucket(null)).toBeNull();
     expect(budgetBucket(kr(50_000))).toBe("50-199");
   });
-  it("överhoppade frågor räknas inte", () => {
+  it("överhoppade frågor räknas inte och skalor får snitt utan Vet ej", () => {
     const r = [
-      rec("A", (a) => (a.choices[QUESTION_IDS.challenges] = ["requests_time"])),
+      rec("A", (a) => (a.choices.ch_value = ["4"])),
       rec("B", (a) => {
-        a.choices[QUESTION_IDS.challenges] = ["requests_time"];
-        a.skipped = [QUESTION_IDS.challenges];
+        a.choices.ch_value = ["2"];
+        a.skipped = ["finance_challenges"];
       }),
-      rec("C", () => {}),
+      rec("C", (a) => (a.choices.ch_value = ["unknown"])),
+      rec("D", (a) => (a.choices.ch_value = ["2"])),
+      rec("E", () => {}),
     ];
-    const c = choiceStats(r, QUESTION_IDS.challenges);
-    expect(c.n).toBe(1);
-    expect(c.options.find((o) => o.id === "requests_time")!.count).toBe(1);
+    const c = itemStats(r, "ch_value");
+    expect(c.n).toBe(3);
+    expect(c.meanN).toBe(2);
+    expect(c.mean).toBe(3);
+  });
+  it("filtrerar på skäl att sponsra", () => {
+    const r = [
+      rec("A", (a) => (a.choices[ITEM_IDS.reasons] = ["goodwill", "personal"])),
+      rec("B", (a) => (a.choices[ITEM_IDS.reasons] = ["brand"])),
+    ];
+    expect(filterInterviews(r, { reason: "personal" }).map((x) => x.id)).toEqual(["A"]);
+  });
+});
+
+describe("nuläge och fördjupning", () => {
+  it("fördjupningen visar bara frågor för valda skäl", () => {
+    const choices = { [ITEM_IDS.sponsorsToday]: ["yes"], [ITEM_IDS.reasons]: ["goodwill", "customers", "personal"] };
+    const shown = DEEPEN_SECTION.questions.filter((q) => conditionMet(choices, q.showIf)).map((q) => q.id);
+    expect(shown).toEqual(["deep_goodwill", "deep_customers", "deep_personal", "drivers_increase"]);
+  });
+  it("svar på dolda delfrågor räknas inte", () => {
+    const r = [
+      rec("A", (a) => {
+        a.choices[ITEM_IDS.sponsorsToday] = ["no"];
+        a.choices.today_what = ["clubs"]; // klickat innan svaret ändrades till Nej
+        a.choices[ITEM_IDS.reasons] = ["brand"];
+        a.choices.br_visible = ["5"];
+      }),
+      rec("B", (a) => {
+        a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
+        a.choices.today_what = ["clubs", "events"];
+        a.choices[ITEM_IDS.reasons] = ["goodwill"];
+        a.choices.br_visible = ["1"]; // varumärke valdes inte
+      }),
+    ];
+    expect(itemVisible(r[0].answers.choices, "today_what")).toBe(false);
+    expect(itemStats(r, "today_what").n).toBe(1);
+    expect(itemStats(r, ITEM_IDS.reasons).n).toBe(1);
+    expect(itemStats(r, "br_visible").n).toBe(0);
+    expect(itemAnswerText(r[1].answers.choices, "today_what")).toBe("Föreningar, Evenemang");
+    expect(itemAnswerText(r[0].answers.choices, "today_what")).toBe("");
+  });
+  it("visar var mervärdet ska finnas bland dem som kan tänka sig att öka", () => {
+    const r = [
+      rec("A", (a) => {
+        a.choices[ITEM_IDS.increaseWilling] = ["1"];
+        a.choices[ITEM_IDS.increaseAreas] = ["marketing", "impact"];
+      }),
+      rec("B", (a) => {
+        a.choices[ITEM_IDS.increaseWilling] = ["2"];
+        a.choices[ITEM_IDS.increaseAreas] = ["impact"];
+      }),
+      rec("C", (a) => {
+        a.choices[ITEM_IDS.increaseWilling] = ["3"];
+        a.choices[ITEM_IDS.increaseAreas] = ["finance"]; // Nej räknas inte
+      }),
+      rec("D", () => {}),
+    ];
+    const v = valueAreaInsights(r);
+    expect(v.willing.n).toBe(3);
+    expect(v.openShare).toBeCloseTo(2 / 3);
+    expect(v.areasN).toBe(2);
+    expect(v.items[0]).toMatchObject({ id: "impact", count: 2, share: 1 });
+    expect(v.items.find((i) => i.id === "finance")!.count).toBe(0);
   });
 });
 
@@ -204,5 +279,16 @@ describe("lagrade svar och export", () => {
     expect(sheets[0].rows.length).toBe(2);
     expect(sheets[0].rows[1][0]).toBe("'=HYPERLINK()");
     expect(sheets[1].rows.length).toBe(2);
+  });
+  it("exporten har ett blad med klickade delfrågor", () => {
+    const r = [
+      rec("X", (a) => {
+        a.choices[ITEM_IDS.sponsorsToday] = ["yes"];
+        a.choices.ch_value = ["4"];
+      }),
+    ];
+    const sheet = exportSheets(r).find((s) => s.name === "Delfrågor")!;
+    expect(sheet.rows.length).toBe(3);
+    expect(sheet.rows.find((row) => row[4] === "Det är svårt att värdera motprestationen")?.slice(5)).toEqual(["4 – Instämmer delvis", 4]);
   });
 });
