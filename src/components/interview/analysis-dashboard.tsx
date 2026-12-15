@@ -10,12 +10,13 @@ import {
   itemStats,
   notesFor,
   offerStats,
+  outcomeStats,
   optionShare,
-  overallStats,
   returnDrilldown,
   returnStats,
   sponsorshipOverview,
   type Count,
+  type OutcomeStat,
   type ItemStat,
   type Quote,
 } from "@/domain/interview/analysis";
@@ -78,6 +79,53 @@ function Sub({ title, children }: { title: string; children: React.ReactNode }) 
 }
 
 const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 100)} %`);
+
+function ScaleTable({ data, label, color = "#C9A64B", showLeast }: { data: { items: OutcomeStat[]; top3N: number }; label: string; color?: string; showLeast?: boolean }) {
+  return (
+        <div className="-mx-5 overflow-x-auto sm:-mx-6">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-xs text-ink-muted">
+                <th className="w-10 px-5 py-2 font-medium sm:pl-6">#</th>
+                <th className="py-2 font-medium">{label}</th>
+                <th className="w-40 py-2 font-medium">Värde</th>
+                <th className="w-28 py-2 font-medium">Fördelning 1–5</th>
+                <th className="w-12 py-2 text-right font-medium">n</th>
+                <th className="w-16 py-2 text-right font-medium" title="Andel som gett 4 eller 5">4–5</th>
+                <th className="w-20 py-2 text-right font-medium">Topp 3</th>
+                {showLeast && <th className="w-20 py-2 text-right font-medium">Minst roll</th>}
+                <th className="w-20 py-2 pr-5 text-right font-medium sm:pr-6">Vet ej</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((o, i) => (
+                <tr key={o.id} className="border-b border-line last:border-b-0">
+                  <td className="tabular px-5 py-2.5 text-ink-muted sm:pl-6">{o.mean === null ? "–" : i + 1}</td>
+                  <td className="py-2.5 pr-3 font-medium">{o.label}</td>
+                  <td className="py-2.5 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="tabular w-8 font-semibold">{fmtScore(o.mean)}</span>
+                      <ScoreBar value={o.mean} color={color} />
+                    </div>
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    <Distribution counts={o.distribution} />
+                  </td>
+                  <td className="tabular py-2.5 text-right">{o.n}</td>
+                  <td className="tabular py-2.5 text-right">{pct(o.shareHigh)}</td>
+                  <td className="tabular py-2.5 text-right">
+                    {o.top3 || "–"}
+                    {data.top3N ? <span className="text-xs text-ink-muted"> av {data.top3N}</span> : null}
+                  </td>
+                  {showLeast && <td className="tabular py-2.5 text-right text-ink-muted">{o.least || "–"}</td>}
+                  <td className="tabular py-2.5 pr-5 text-right text-ink-muted sm:pr-6">{o.unknown || "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+  );
+}
 
 export function QuoteList({ quotes, limit = 6 }: { quotes: Quote[]; limit?: number }) {
   const [all, setAll] = useState(false);
@@ -148,8 +196,13 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
   const over = useMemo(() => sponsorshipOverview(records), [records]);
   const returns = useMemo(() => returnStats(records), [records]);
   const benefits = useMemo(() => benefitStats(records), [records]);
-  const offers = useMemo(() => offerStats(records), [records]);
-  const overall = useMemo(() => overallStats(records), [records]);
+  const offers = useMemo(() => outcomeStats(records), [records]);
+  const offerList = useMemo(() => offerStats(records), [records]);
+  const renewDrivers = useMemo(() => itemStats(records, ITEM_IDS.renewDrivers), [records]);
+  const best = useMemo(() => itemStats(records, ITEM_IDS.best), [records]);
+  const worst = useMemo(() => itemStats(records, ITEM_IDS.worst), [records]);
+  const justify = useMemo(() => itemStats(records, ITEM_IDS.justify), [records]);
+  const hinders = useMemo(() => itemStats(records, ITEM_IDS.hinders), [records]);
   const budgets = useMemo(() => budgetStats(records), [records]);
   const whyNot = useMemo(() => itemStats(records, ITEM_IDS.whyNot), [records]);
   const missing = useMemo(() => itemStats(records, ITEM_IDS.missing), [records]);
@@ -157,7 +210,7 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
   const decider = useMemo(() => itemStats(records, ITEM_IDS.decider), [records]);
   const followUp = useMemo(() => itemStats(records, ITEM_IDS.followUpOk), [records]);
   const quotes = useMemo(
-    () => notesFor(records, ["today", "missing", "challenges", ...offers.items.map((o) => `offer_${o.id}`), "whole_compare", "whole_top3", "whole_missing", "closing_anything_else"]),
+    () => notesFor(records, ["today", "missing", "challenges", ...offers.items.map((o) => `outcome_${o.id}`), "best", "worst", "renew_drivers", "justify", "hinders", "closing_anything_else"]),
     [records, offers],
   );
   const completed = records.filter((r) => r.status === "completed").length;
@@ -188,14 +241,14 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
         <Card title="Varför de sponsrar" n={over.reasons.n} note="Per sponsorskap. Filtrera på ett skäl ovan för att jämföra grupperna.">
           <CountList n={over.reasons.n} items={over.reasons.items} />
         </Card>
-        <Card title="Avtal och nöjdhet" n={over.agreements.n} note="Per sponsorskap.">
+        <Card title="Avtal och värde" n={over.agreements.n} note="Per sponsorskap.">
           <CountList n={over.agreements.n} items={over.agreements.items} />
           {over.lengths.n > 0 && (
             <Sub title={`Hur länge (n=${over.lengths.n})`}>
               <CountList n={over.lengths.n} items={over.lengths.items} />
             </Sub>
           )}
-          <Sub title="Nöjdhet med sponsorskapen">
+          <Sub title="Var det värt pengarna?">
             <p className="text-sm">
               <span className="display-number text-2xl">{fmtScore(over.satisfaction.mean)}</span> <span className="text-ink-muted">av 5 · n={over.satisfaction.n}</span>
             </p>
@@ -269,64 +322,55 @@ function Dashboard({ records, onDrill }: { records: InterviewRecord[]; onDrill: 
         <p className="text-xs text-ink-muted">Används och Ser effekt visar andelen som svarat Ja (Delvis räknas inte som Ja).</p>
       </Card>
 
-      <Card title="Det de skulle värdesätta" note="Hur företagen värderar det Avtryck kan erbjuda, 1–5. Vet ej räknas inte i snittet. Högst först.">
+      <Card title="Vad de vill få ut av sponsring" note="Hur viktigt varje resultat är för företagen, 1–5, oavsett vad de får i dag. Vet ej räknas inte i snittet. Högst först.">
         <div className="flex justify-end">
           <DistributionLegend />
         </div>
-        <div className="-mx-5 overflow-x-auto sm:-mx-6">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-muted">
-                <th className="w-10 px-5 py-2 font-medium sm:pl-6">#</th>
-                <th className="py-2 font-medium">Erbjudande</th>
-                <th className="w-40 py-2 font-medium">Värde</th>
-                <th className="w-28 py-2 font-medium">Fördelning 1–5</th>
-                <th className="w-12 py-2 text-right font-medium">n</th>
-                <th className="w-16 py-2 text-right font-medium" title="Andel som gett 4 eller 5">4–5</th>
-                <th className="w-20 py-2 text-right font-medium">Topp 3</th>
-                <th className="w-20 py-2 pr-5 text-right font-medium sm:pr-6">Vet ej</th>
-              </tr>
-            </thead>
-            <tbody>
-              {offers.items.map((o, i) => (
-                <tr key={o.id} className="border-b border-line last:border-b-0" title={o.question}>
-                  <td className="tabular px-5 py-2.5 text-ink-muted sm:pl-6">{o.mean === null ? "–" : i + 1}</td>
-                  <td className="py-2.5 pr-3 font-medium">{o.label}</td>
-                  <td className="py-2.5 pr-4">
-                    <div className="flex items-center gap-2">
-                      <span className="tabular w-8 font-semibold">{fmtScore(o.mean)}</span>
-                      <ScoreBar value={o.mean} color="#C9A64B" />
-                    </div>
-                  </td>
-                  <td className="py-2.5 pr-4">
-                    <Distribution counts={o.distribution} />
-                  </td>
-                  <td className="tabular py-2.5 text-right">{o.n}</td>
-                  <td className="tabular py-2.5 text-right">{pct(o.shareHigh)}</td>
-                  <td className="tabular py-2.5 text-right">
-                    {o.top3 || "–"}
-                    {offers.top3N ? <span className="text-xs text-ink-muted"> av {offers.top3N}</span> : null}
-                  </td>
-                  <td className="tabular py-2.5 pr-5 text-right text-ink-muted sm:pr-6">{o.unknown || "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <ScaleTable data={offers} label="Resultat" showLeast />
+      </Card>
+
+      <Card title="Det som går att få" note="Visas efter de spontana svaren. Hur värdefullt varje del är för företagen, 1–5. Vet ej räknas inte i snittet.">
+        <div className="flex justify-end">
+          <DistributionLegend />
         </div>
+        <ScaleTable data={offerList} label="Del" color="#1B5E3A" />
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Helheten jämfört med i dag" n={overall.stat.n} note="Ett sponsorskap med de delar de värderat högst, jämfört med det de gör i dag.">
-          <p className="text-sm">
-            <span className="display-number text-3xl">{pct(overall.betterShare)}</span> <span className="text-ink-muted">tycker att det är bättre eller mycket bättre</span>
-          </p>
-          <ChoiceList stat={overall.stat} />
+        <Card title="Förnyar de?" n={over.renew.n} note="Per sponsorskap.">
+          <CountList n={over.renew.n} items={over.renew.items} />
+          {over.origins.n > 0 && (
+            <Sub title={`Hur det kom till (n=${over.origins.n})`}>
+              <CountList n={over.origins.n} items={over.origins.items} />
+            </Sub>
+          )}
         </Card>
         <Card title="Vilken nytta de ser" n={benefits.n} note="Av det de får i dag. Ett företag räknas en gång per nytta.">
           <CountList n={benefits.n} items={benefits.items} />
         </Card>
         <Card title="Vad de saknar i dag" n={missing.n}>
           <ChoiceList stat={missing} />
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card title="Vad avgör om de fortsätter" n={renewDrivers.n}>
+          <ChoiceList stat={renewDrivers} />
+        </Card>
+        <Card title="Det bästa sponsorskapet" n={best.n}>
+          <ChoiceList stat={best} />
+        </Card>
+        <Card title="Det sämsta sponsorskapet" n={worst.n}>
+          <ChoiceList stat={worst} />
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Hur de motiverar sponsringen internt" n={justify.n}>
+          <ChoiceList stat={justify} />
+        </Card>
+        <Card title="Vad hindrar dem från att sponsra mer" n={hinders.n}>
+          <ChoiceList stat={hinders} />
         </Card>
       </div>
 

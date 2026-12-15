@@ -1,4 +1,4 @@
-import { CLOSING_SECTION, MISSING_SECTION, OFFERS_SECTION, TODAY_SECTION, WHOLE_SECTION, type GuideSection } from "./guide";
+import { CLOSING_SECTION, DECISION_SECTION, EXPERIENCE_SECTION, MISSING_SECTION, OFFERS_SECTION, OUTCOMES_SECTION, TODAY_SECTION, type GuideSection } from "./guide";
 
 /** Intervjuns steg i ordning. */
 export type InterviewStep =
@@ -6,6 +6,7 @@ export type InterviewStep =
   | { kind: "today"; group: string; section: GuideSection }
   | { kind: "returns"; group: string; section: GuideSection }
   | { kind: "section"; group: string; section: GuideSection }
+  | { kind: "outcomes"; group: string; section: GuideSection }
   | { kind: "offers"; group: string; section: GuideSection }
   | { kind: "summary"; group: string };
 
@@ -13,8 +14,10 @@ export const INTERVIEW_STEPS: InterviewStep[] = [
   { kind: "company", group: "Företaget" },
   { kind: "today", group: "Nuläge", section: TODAY_SECTION },
   { kind: "returns", group: "Vad fungerar?", section: MISSING_SECTION },
+  { kind: "section", group: EXPERIENCE_SECTION.title, section: EXPERIENCE_SECTION },
+  { kind: "outcomes", group: OUTCOMES_SECTION.title, section: OUTCOMES_SECTION },
   { kind: "offers", group: OFFERS_SECTION.title, section: OFFERS_SECTION },
-  { kind: "section", group: WHOLE_SECTION.title, section: WHOLE_SECTION },
+  { kind: "section", group: DECISION_SECTION.title, section: DECISION_SECTION },
   { kind: "section", group: CLOSING_SECTION.title, section: CLOSING_SECTION },
   { kind: "summary", group: "Sammanfattning" },
 ];

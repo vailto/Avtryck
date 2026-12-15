@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { exportUrl } from "./api";
 import { AutoTextarea, Field } from "./fields";
 import { SaveStatus } from "./save-status";
-import { CompanyStep, InterviewSummary, OffersStep, ReturnsStep, SectionStep, TodayStep } from "./steps";
+import { CompanyStep, InterviewSummary, OffersStep, OutcomesStep, ReturnsStep, SectionStep, TodayStep } from "./steps";
 import { useInterviewDoc } from "./use-interview-doc";
 
 /** Genomför en intervju steg för steg. Byggd för mobil och surfplatta. */
@@ -146,6 +146,7 @@ export function InterviewRunner({ id }: { id: string }) {
         {current.kind === "today" && <TodayStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
         {current.kind === "returns" && <ReturnsStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
         {current.kind === "offers" && <OffersStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
+        {current.kind === "outcomes" && <OutcomesStep section={current.section} answers={doc.answers} setAnswers={setAnswers} eyebrow={eyebrow} />}
         {current.kind === "summary" && (
           <div className="flex flex-col gap-6">
             <header className="flex flex-col gap-2">

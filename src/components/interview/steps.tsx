@@ -12,11 +12,16 @@ import {
   REASONS,
   RETURNS,
   RETURN_BY_ID,
+  ORIGINS,
+  RENEW,
   ROLES,
   SATISFACTION_OPTIONS,
+  OUTCOMES,
+  OUTCOMES_INTRO,
   OFFERS,
   OFFERS_INTRO,
   offerItemId,
+  outcomeItemId,
   SPONSOR_TYPES,
   SURVEY_PURPOSE,
   conditionMet,
@@ -231,17 +236,25 @@ export function SectionStep({ section, answers, setAnswers, eyebrow }: { section
 // Scenario
 // ---------------------------------------------------------------------------
 
-export function OffersStep({ section, answers, setAnswers, eyebrow }: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
+function IntroStep({ section, intro, answers, setAnswers, eyebrow }: { section: GuideSection; intro: string; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
   return (
     <div className="flex flex-col gap-6">
       <StepHeader eyebrow={eyebrow} title={section.title} />
       <p className="rounded-lg bg-forest-50 px-4 py-3 text-[15px] leading-relaxed text-forest-900">
         <span className="font-semibold">Läs upp: </span>
-        {OFFERS_INTRO}
+        {intro}
       </p>
       <QuestionList section={section} answers={answers} setAnswers={setAnswers} />
     </div>
   );
+}
+
+export function OutcomesStep(props: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
+  return <IntroStep {...props} intro={OUTCOMES_INTRO} />;
+}
+
+export function OffersStep(props: { section: GuideSection; answers: InterviewAnswers; setAnswers: SetAnswers; eyebrow: string }) {
+  return <IntroStep {...props} intro={OFFERS_INTRO} />;
 }
 
 // ---------------------------------------------------------------------------
@@ -261,7 +274,9 @@ const F = {
   length: field("Hur länge", "single", AGREEMENT_LENGTHS),
   reasons: field("Varför just den?", "multi", REASONS),
   returns: field("Vad får ni tillbaka?", "multi", RETURNS),
-  satisfaction: field("Hur nöjda är ni med det här sponsorskapet?", "scale5", SATISFACTION_OPTIONS),
+  origin: field("Hur kom det till?", "single", ORIGINS),
+  satisfaction: field("Var det värt pengarna?", "scale5", SATISFACTION_OPTIONS),
+  renew: field("Tänker ni förnya?", "single", RENEW),
 };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -333,6 +348,9 @@ function SponsorshipCard({
             </button>
           )}
         </Row>
+        <Row label={F.origin.text}>
+          <ItemAnswer item={F.origin} value={s.origin ? [s.origin] : []} onChange={(v) => onChange({ origin: one(v) }, true)} />
+        </Row>
         <Row label="Avtal">
           <ItemAnswer item={F.agreement} value={s.agreement ? [s.agreement] : []} onChange={(v) => onChange({ agreement: one(v) }, true)} />
           <ItemAnswer item={F.length} value={s.length ? [s.length] : []} onChange={(v) => onChange({ length: one(v) }, true)} />
@@ -345,6 +363,9 @@ function SponsorshipCard({
         </Row>
         <Row label={F.satisfaction.text}>
           <ItemAnswer item={F.satisfaction} value={s.satisfaction ? [String(s.satisfaction)] : []} onChange={(v) => onChange({ satisfaction: v[0] ? Number(v[0]) : null }, true)} />
+        </Row>
+        <Row label={F.renew.text}>
+          <ItemAnswer item={F.renew} value={s.renew ? [s.renew] : []} onChange={(v) => onChange({ renew: one(v) }, true)} />
         </Row>
       </div>
     </article>
@@ -469,11 +490,19 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
   const used = returnsInUse(answers);
   const t = (id: string) => itemAnswerText(answers.choices, id);
   const top3 = answers.choices[ITEM_IDS.top3] ?? [];
-  const offerValue = (id: string) => {
-    const v = Number(answers.choices[offerItemId(id)]?.[0]);
+  const offerTop3 = answers.choices[ITEM_IDS.offerTop3] ?? [];
+  const scoreAt = (itemId: string) => {
+    const v = Number(answers.choices[itemId]?.[0]);
     return Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
   };
-  const rated = OFFERS.filter((o) => offerValue(o.id) !== null || top3.includes(o.id)).sort((x, y) => (offerValue(y.id) ?? 0) - (offerValue(x.id) ?? 0));
+  const offersRated = OFFERS.filter((o) => scoreAt(offerItemId(o.id)) !== null || offerTop3.includes(o.id)).sort(
+    (x, y) => (scoreAt(offerItemId(y.id)) ?? 0) - (scoreAt(offerItemId(x.id)) ?? 0),
+  );
+  const offerValue = (id: string) => {
+    const v = Number(answers.choices[outcomeItemId(id)]?.[0]);
+    return Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
+  };
+  const rated = OUTCOMES.filter((o) => offerValue(o.id) !== null || top3.includes(o.id)).sort((x, y) => (offerValue(y.id) ?? 0) - (offerValue(x.id) ?? 0));
   const clicked = Object.values(answers.choices).filter((v) => v.length > 0).length;
   const notes = Object.values(answers.notes).filter((n) => n.trim()).length;
 
@@ -501,7 +530,7 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
                       </span>
                     </div>
                     <p className="text-sm text-ink-muted">
-                      {[s.returns.map((r) => optionLabel(RETURNS, r)).join(", "), s.satisfaction ? `nöjdhet ${s.satisfaction}/5` : ""].filter(Boolean).join(" · ") || "Inget ifyllt om vad de får"}
+                      {[s.returns.map((r) => optionLabel(RETURNS, r)).join(", "), s.satisfaction ? `värt pengarna ${s.satisfaction}/5` : "", s.renew ? `förnyar: ${optionLabel(RENEW, s.renew).toLowerCase()}` : ""].filter(Boolean).join(" · ") || "Inget ifyllt om vad de får"}
                     </p>
                   </li>
                 );
@@ -542,7 +571,33 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
         {t(ITEM_IDS.missing) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Saknar: </span>{t(ITEM_IDS.missing)}</p>}
       </SummaryCard>
 
-      <SummaryCard title="Det de skulle värdesätta">
+      <SummaryCard title="Det som går att få">
+        {offersRated.length === 0 ? (
+          <p className="text-sm text-ink-subtle">Inget värderat.</p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {offersRated.map((o) => {
+              const v = scoreAt(offerItemId(o.id));
+              return (
+                <li key={o.id} className="flex flex-col gap-1">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2">
+                      {o.label}
+                      {offerTop3.includes(o.id) && <span className="rounded-sm bg-forest-800 px-1.5 py-0.5 text-[11px] font-semibold text-white">Topp 3</span>}
+                    </span>
+                    <span className="tabular font-semibold">{v === null ? "–" : `${v} / 5`}</span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-sand-100">
+                    {v !== null && <div className="h-full rounded-full bg-forest-700" style={{ width: `${(v / 5) * 100}%` }} />}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </SummaryCard>
+
+      <SummaryCard title="Vad de vill få ut">
         {rated.length === 0 ? (
           <p className="text-sm text-ink-subtle">Inget värderat.</p>
         ) : (
@@ -566,7 +621,8 @@ export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
             })}
           </ul>
         )}
-        {t(ITEM_IDS.overall) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Jämfört med i dag: </span>{t(ITEM_IDS.overall)}</p>}
+        {t(ITEM_IDS.least) && <p className="border-t border-line pt-3 text-sm"><span className="text-ink-muted">Spelar minst roll: </span>{t(ITEM_IDS.least)}</p>}
+        {t(ITEM_IDS.hinders) && <p className="text-sm"><span className="text-ink-muted">Hindrar mer: </span>{t(ITEM_IDS.hinders)}</p>}
         {t(ITEM_IDS.challenges) && <p className="text-sm"><span className="text-ink-muted">Krångligt i dag: </span>{t(ITEM_IDS.challenges)}</p>}
       </SummaryCard>
 
