@@ -20,7 +20,7 @@ import { AutoTextarea, inputClass } from "./fields";
 type StatusFilter = "all" | "in_progress" | "completed";
 
 function progressLabel(r: StoredInterview): string {
-  if (r.source === "form") return r.status === "completed" ? "Formulär inskickat" : r.step === 0 ? "Formulär · väntar på svar" : "Formulär · påbörjat";
+  if (r.source === "form") return r.status === "completed" ? "Enkät inskickad" : r.step === 0 ? "Enkät · väntar på svar" : "Enkät · påbörjad";
   if (r.status === "completed") return "Genomförd";
   if (!isTwoPart(r.answers)) return "Påbörjad · första mallen";
   const g = STEP_GROUPS.findIndex((x) => r.step >= x.firstStep && r.step <= x.lastStep);
@@ -315,9 +315,9 @@ export function InterviewOverview() {
         </form>
         <section className="mt-6 flex flex-col gap-4 border-t border-line pt-6">
           <div>
-            <h3 className="text-lg">Eller skicka ett formulär</h3>
+            <h3 className="text-lg">Eller skicka en enkät</h3>
             <p className="mt-1 text-sm text-ink-muted">
-              Samma frågor som ett formulär företaget fyller i själv. Skapa en länk och skicka den. Svaren sparas medan de fyller i och hamnar här och i analysen när de skickat in.
+              Samma frågor som en enkät företaget fyller i själv. Skriv gärna företagets namn, så är det förifyllt för mottagaren. Skapa en länk och skicka den. Svaren sparas medan de fyller i och hamnar här och i analysen när de skickat in.
             </p>
           </div>
           {formLink ? (
@@ -418,14 +418,14 @@ function FormLinkBox({ link }: { link: string }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-forest-50 p-4">
       <p className="text-sm font-semibold text-forest-800">Länken är klar. Skicka den till företaget.</p>
-      <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className={cn(inputClass, "text-sm")} aria-label="Länk till formuläret" />
+      <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} className={cn(inputClass, "text-sm")} aria-label="Länk till enkäten" />
       <div className="flex flex-wrap gap-2">
         <CopyButton text={link} label="Kopiera länken" />
         <a href={link} target="_blank" rel="noreferrer" className="inline-flex h-8 items-center rounded-md px-2.5 text-xs font-semibold text-forest-700 hover:underline">
           Öppna och testa
         </a>
       </div>
-      <p className="text-xs text-ink-muted">Den som har länken kan fylla i formuläret, så skicka den bara till rätt person. Länken finns också kvar i listan.</p>
+      <p className="text-xs text-ink-muted">Den som har länken kan fylla i enkäten, så skicka den bara till rätt person. Länken finns också kvar i listan.</p>
     </div>
   );
 }

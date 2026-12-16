@@ -36,14 +36,20 @@ describe("lagringen", () => {
     expect(pub.internalNotes).toBe("");
     expect(pub.id).toBe(f.shareToken);
     expect(pub.shareToken).toBeNull();
-    // Mottagaren kan inte byta mall eller intervjuare.
-    const answers = { ...f.answers, version: 1, company: { ...f.answers.company, interviewer: "Någon annan", contactPerson: "Eva" }, choices: { supported: ["club"] } };
+    // Martin kompletterar internt medan mottagaren fyller i.
+    const internal = saveInterview(f.id, { answers: { ...f.answers, company: { ...f.answers.company, industry: "Handel", contactPerson: "Eva Ek" } }, step: 0, status: "in_progress", baseRevision: getInterview(f.id)!.revision });
+    expect(internal.ok).toBe(true);
+    // Mottagaren kan inte byta mall, intervjuare eller de interna uppgifterna, men kan rätta namn och roll.
+    const answers = { ...f.answers, version: 1, company: { ...f.answers.company, name: "Café Kronan AB", role: "Annan roll", roleTitle: "Kock", interviewer: "Någon annan", contactPerson: "" }, choices: { supported: ["club"] } };
     const saved = saveForm(f.shareToken!, { answers, step: 2, status: "in_progress", baseRevision: f.revision });
     expect(saved.ok).toBe(true);
     const back = getInterview(f.id)!;
     expect(back.answers.version).toBe(f.answers.version);
     expect(back.answers.company.interviewer).toBe("Martin");
-    expect(back.answers.company.contactPerson).toBe("Eva");
+    expect(back.answers.company.contactPerson).toBe("Eva Ek");
+    expect(back.answers.company.industry).toBe("Handel");
+    expect(back.answers.company.name).toBe("Café Kronan AB");
+    expect(back.answers.company.roleTitle).toBe("Kock");
     expect(back.internalNotes).toBe("Hemligt");
     const done = saveForm(f.shareToken!, { answers: back.answers, step: 10, status: "completed", baseRevision: back.revision });
     expect(done.ok).toBe(true);

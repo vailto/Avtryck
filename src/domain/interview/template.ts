@@ -872,7 +872,21 @@ const labels = (r: Resolved, id: string) => {
  * Vad valde de när de såg exemplen? Vad tror de att det skulle påverka?
  * Obesvarat skrivs ut som "Inte besvarat", aldrig som ett nej.
  */
-export function summaryLines(a: InterviewAnswers): SummaryLine[] {
+export type Source = "interview" | "form";
+
+/** Hur svaren samlades in. */
+export const SOURCE_LABEL: Record<Source, string> = { interview: "Intervju", form: "Enkät" };
+
+/**
+ * Rubriken för vad företaget saknade. I intervjun svarar företaget med egna ord innan några alternativ visas,
+ * så där är det ett spontant uttryckt behov. I enkäten ser mottagaren alternativen direkt: de känner igen behovet,
+ * men vi vet inte om de hade nämnt det själva.
+ */
+export function missingTitle(source: Source | "mixed"): string {
+  return source === "interview" ? "Vad saknades spontant?" : "Vad företaget uppger att det saknade";
+}
+
+export function summaryLines(a: InterviewAnswers, source: Source = "interview"): SummaryLine[] {
   const r = resolveAnswers(a);
   const c = r.choices;
   const name = (a.notes.decision_name ?? "").trim();
@@ -923,7 +937,7 @@ export function summaryLines(a: InterviewAnswers): SummaryLine[] {
     const why = answerLabel(r, "missing_why");
     lines.push({
       key: "missing",
-      question: "Vad saknades spontant?",
+      question: missingTitle(source),
       answer: c.more_wanted?.[0] === "satisfied" ? "Fick ut det de ville." : needs.length ? `${list(needs)}.${why ? ` ${why}.` : ""}` : NA,
     });
   } else {
@@ -1000,12 +1014,15 @@ export const FORM_QUESTION: Record<string, string | ((ctx: Ctx) => string)> = {
   closing: "Sista frågan",
 };
 
+/** Visas i enkäten precis före projektkortet, så att den som svarar själv förstår varför exemplet visas. */
+export const FORM_PROJECT_INTRO =
+  "Nu får du se ett exempel på hur en lokal förening skulle kunna söka sponsorer. Vi är nyfikna på hur ni skulle resonera om ni fick en liknande fråga.";
+
 /** Kort hjälptext under frågan i formuläret. */
 export const FORM_HINT: Record<string, string> = {
   last_year: "Tänk på allt ni bidragit till, även små saker.",
   decision: "Det kan vara ett ja, ett nej eller ett samarbete som avslutades.",
   more: "Svara utifrån er egen erfarenhet.",
-  project: "Läs förfrågan och svara som ni troligen hade gjort.",
   offers: "Välj högst två, eller något av svaren under korten.",
 };
 

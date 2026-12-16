@@ -184,6 +184,23 @@ describe("analysen av mall 2", () => {
     expect(o.find((x) => x.id === "followup")).toMatchObject({ picked: 1, pickedAsked: 2 });
   });
 
+  it("enkätsvar får källan Enkät och en rubrik som inte påstår att behovet var spontant", () => {
+    const formRec = { ...record("form", answers({ decision_kind: ["new"], more_wanted: ["sustainability"], offers_picked: ["sustainability"] })), source: "form" as const };
+    const all = [...recs, formRec];
+    const lines = summaryLines(formRec.answers, "form");
+    expect(lines.find((l) => l.key === "missing")?.question).toBe("Vad företaget uppger att det saknade");
+    expect(summaryLines(MANY).find((l) => l.key === "missing")?.question).toBe("Vad saknades spontant?");
+    const sust = offerInsights(entriesOf(all)).find((x) => x.id === "sustainability")!;
+    expect(sust).toMatchObject({ spontaneous: 0, spontaneousAsked: 2, stated: 1, statedAsked: 1, picked: 1 });
+    expect(filterInterviews(all, { source: "form" }).map((r) => r.id)).toEqual(["form"]);
+    expect(filterInterviews(all, { source: "interview" })).toHaveLength(4);
+    const sheets = exportSheets(all);
+    const head = sheets[0].rows[0];
+    const row = sheets[0].rows.find((r) => r[0] === "Test AB" && r[head.indexOf("Källa")] === "Enkät");
+    expect(row?.[head.indexOf("Vad företaget saknade (spontant i intervju, valt i enkät)")]).toBe("Underlag för hållbarhetsarbetet.");
+    expect(sheets[2].rows.some((r) => r[1] === "Enkät" && r[3] === "Underlag för hållbarhetsarbetet" && r[5] === "Ja")).toBe(true);
+  });
+
   it("exporten märker mallen och lägger den första mallen på egna blad", () => {
     const sheets = exportSheets(recs);
     expect(sheets.map((s) => s.name)).toEqual(["Intervjuer", "Svar", "Exempel", "Deras egna ord", "Mall 1 Sponsorskap", "Mall 1 Motprestationer", "Mall 1 Delfrågor", "Mall 1 Anteckningar"]);
@@ -191,8 +208,8 @@ describe("analysen av mall 2", () => {
     const mall = head.indexOf("Mall");
     expect(sheets[0].rows.slice(1).map((r) => r[mall])).toEqual([3, 3, 3, 3, 1]);
     const svar = sheets[1].rows;
-    expect(svar.some((r) => r[0] === "Test AB" && r[5] === "Inte besvarat")).toBe(true);
-    expect(sheets[2].rows.filter((r) => r[0] === "Test AB").map((r) => r[2])).toContain("Löpande synlighet i Avtrycks kanaler");
-    expect(sheets[3].rows[1]).toEqual(["Test AB", "", "Mer av något?", "Vi fick aldrig veta vad pengarna räckte till."]);
+    expect(svar.some((r) => r[0] === "Test AB" && r[6] === "Inte besvarat")).toBe(true);
+    expect(sheets[2].rows.filter((r) => r[0] === "Test AB").map((r) => r[3])).toContain("Löpande synlighet i Avtrycks kanaler");
+    expect(sheets[3].rows[1]).toEqual(["Test AB", "Intervju", "", "Mer av något?", "Vi fick aldrig veta vad pengarna räckte till."]);
   });
 });

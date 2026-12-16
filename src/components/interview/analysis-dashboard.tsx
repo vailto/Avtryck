@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { entriesOf, evidenceByMost, nonZero, quotes, spontaneousNeeds, tally, valueToday, type Tally } from "@/domain/interview/insights";
-import { MUTED_OPTIONS, PROJECT_ANSWERS, PROJECT_FOLLOW_UPS, VIEWS, labelOf, summaryLines } from "@/domain/interview/template";
+import { MUTED_OPTIONS, PROJECT_ANSWERS, PROJECT_FOLLOW_UPS, SOURCE_LABEL, VIEWS, labelOf, missingTitle, summaryLines } from "@/domain/interview/template";
 import type { InterviewRecord } from "@/domain/interview/types";
 import { cn } from "@/lib/cn";
 import { FilterBar, useFilteredInterviews } from "./analysis-filters";
@@ -150,12 +150,13 @@ function Dashboard({ records }: { records: InterviewRecord[] }) {
       <Card title="Intervju för intervju" note="Vad styrde beslutet, vad gav värde, vad saknades, vad valde de och vad skulle det påverka.">
         <ul className="flex flex-col divide-y divide-line">
           {records.map((rec) => {
-            const lines = summaryLines(rec.answers).filter((l) => l.key !== "today");
+            const lines = summaryLines(rec.answers, rec.source).filter((l) => l.key !== "today");
             return (
               <li key={rec.id} className="flex flex-col gap-1.5 py-3">
                 <Link href={`/intervju/${rec.id}`} className="font-semibold hover:underline">
                   {rec.answers.company.name || "Namnlöst företag"}
                 </Link>
+                <span className="text-xs text-ink-muted">{SOURCE_LABEL[rec.source ?? "interview"]}</span>
                 <p className="text-[15px] leading-relaxed text-ink-muted">
                   {lines
                     .filter((l) => l.answer !== "Inte besvarat" && l.answer !== "Inte tillämpligt.")
@@ -241,11 +242,28 @@ function Dashboard({ records }: { records: InterviewRecord[] }) {
             )
           )}
         </Card>
-        <Card title="Vad saknades spontant" note="Innan några exempel visades. En utebliven kommentar betyder inte att behovet saknas.">
-          <TallyList t={needs.needs} />
-          <Sub title="Vad hände">
-            <TallyList t={needs.why} />
-          </Sub>
+        <Card
+          title={missingTitle(needs.formNeeds.asked > 0 ? "mixed" : "interview")}
+          note="I intervjun svarar företaget innan några alternativ visas. I enkäten ser de alternativen direkt, så där vet vi att de känner igen behovet men inte om de hade nämnt det själva."
+        >
+          {needs.needs.asked > 0 && (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm font-medium">Intervju: spontant uttryckt behov</p>
+              <TallyList t={needs.needs} />
+              <Sub title="Vad hände">
+                <TallyList t={needs.why} />
+              </Sub>
+            </div>
+          )}
+          {needs.formNeeds.asked > 0 && (
+            <Sub title="Enkät: valt bland alternativen">
+              <TallyList t={needs.formNeeds} />
+              <Sub title="Vad hände">
+                <TallyList t={needs.formWhy} />
+              </Sub>
+            </Sub>
+          )}
+          {needs.needs.asked + needs.formNeeds.asked === 0 && <p className="text-sm text-ink-subtle">Ingen har fått frågan ännu.</p>}
         </Card>
       </div>
 

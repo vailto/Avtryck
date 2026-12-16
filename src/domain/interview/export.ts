@@ -29,6 +29,7 @@ import {
   quotesOf,
   resolveAnswers,
   summaryLines,
+  SOURCE_LABEL,
   textOf,
 } from "./template";
 import { activeSponsorships, returnsInUse, totalAmount } from "./sponsorships";
@@ -56,7 +57,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
   const current = records.filter((r) => isTwoPart(r.answers));
   const legacy = records.filter((r) => !isTwoPart(r.answers));
   const lineKeys = ["today", "decision", "value", "missing", "project", "choice", "impact"];
-  const lineTitles = ["Det senaste året", "Vad styrde beslutet?", "Vad gav värde i dag?", "Vad saknades spontant?", "Reaktion på projektet", "Vad valde de?", "Vad skulle det påverka?"];
+  const lineTitles = ["Det senaste året", "Vad styrde beslutet?", "Vad gav värde i dag?", "Vad företaget saknade (spontant i intervju, valt i enkät)", "Reaktion på projektet", "Vad valde de?", "Vad skulle det påverka?"];
   const items = VIEWS.flatMap((v) => v.items.map((i) => ({ ...i, view: v })));
 
   const overview: Cell[][] = [
@@ -73,6 +74,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       "Datum",
       "Intervjuare",
       "Status",
+      "Källa",
       "Mall",
       "Följ upp",
       "Belopp per år (som det uppgavs)",
@@ -85,15 +87,15 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       "Senast ändrad",
     ],
   ];
-  const answers: Cell[][] = [["Företag", "Bransch", "Del", "Vy", "Fråga", "Svar", "Svar-id"]];
-  const offers: Cell[][] = [["Företag", "Bransch", "Exempel", "Fick liknande i dag", "Saknades spontant", "Valt efter visning", "Förstahandsval", "I praktiken", "Skulle påverka"]];
-  const quoteRows: Cell[][] = [["Företag", "Bransch", "Vy", "Deras egna ord"]];
+  const answers: Cell[][] = [["Företag", "Källa", "Bransch", "Del", "Vy", "Fråga", "Svar", "Svar-id"]];
+  const offers: Cell[][] = [["Företag", "Källa", "Bransch", "Exempel", "Fick liknande i dag", "Saknades (spontant i intervju, valt i enkät)", "Valt efter visning", "Förstahandsval", "I praktiken", "Skulle påverka"]];
+  const quoteRows: Cell[][] = [["Företag", "Källa", "Bransch", "Vy", "Deras egna ord"]];
 
   for (const r of records) {
     const a = r.answers;
     const c = a.company;
     const isCurrent = isTwoPart(a);
-    const lines = isCurrent ? summaryLines(a) : [];
+    const lines = isCurrent ? summaryLines(a, r.source) : [];
     const res = isCurrent ? resolveAnswers(a) : null;
     const f = res ? firstChoice(res.choices) : null;
     const legacyTotal = isCurrent ? null : totalAmount(a);
@@ -110,6 +112,7 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
       c.date,
       txt(c.interviewer),
       STATUS[r.status],
+      SOURCE_LABEL[r.source ?? "interview"],
       a.version,
       r.followUp ? "Ja" : "",
       isCurrent ? amountText(a, res ?? undefined) : legacyTotal ? `${legacyTotal.exact ? "" : "ca "}${krOf(legacyTotal.ore)?.toLocaleString("sv-SE")} kr per år` : "",
@@ -130,19 +133,21 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
     const res = resolveAnswers(a);
     const ctx = contextOf(a, res.choices);
     const f = firstChoice(res.choices);
+    const src = SOURCE_LABEL[r.source ?? "interview"];
     for (const it of items) {
       if (a.skipped.includes(it.view.id) && it === items.find((x) => x.view.id === it.view.id)) {
-        answers.push([company, txt(c.industry), PART_TITLES[it.view.part], it.view.title, "(hela vyn)", "Inte besvarat", ""]);
+        answers.push([company, src, txt(c.industry), PART_TITLES[it.view.part], it.view.title, "(hela vyn)", "Inte besvarat", ""]);
       }
       if (!res.asked.has(it.id)) continue;
       const ids = res.choices[it.id] ?? [];
-      answers.push([company, txt(c.industry), PART_TITLES[it.view.part], it.view.title, textOf(it.text, ctx), ids.length ? answerLabel(res, it.id) : "Inte besvarat", ids.join(",")]);
+      answers.push([company, src, txt(c.industry), PART_TITLES[it.view.part], it.view.title, textOf(it.text, ctx), ids.length ? answerLabel(res, it.id) : "Inte besvarat", ids.join(",")]);
     }
     const picked = res.choices.offers_picked ?? [];
     for (const o of offersFor(a.version)) {
       const detail = f === o.id ? answerLabel(res, `detail.${o.id}`) : "";
       offers.push([
         company,
+        src,
         txt(c.industry),
         offerLabel(o.id, a.version),
         GOT_FOR_OFFER[o.id] ? ((res.choices.got ?? []).includes(GOT_FOR_OFFER[o.id]) ? "Ja" : res.choices.got ? "Nej" : "") : "",
@@ -153,17 +158,17 @@ export function exportSheets(records: InterviewRecord[]): ExportSheet[] {
         f === o.id ? answerLabel(res, "impact") : "",
       ]);
     }
-    for (const q of quotesOf(a)) quoteRows.push([company, txt(c.industry), q.title, txt(q.text)]);
+    for (const q of quotesOf(a)) quoteRows.push([company, src, txt(c.industry), q.title, txt(q.text)]);
   }
 
   const sheets: ExportSheet[] = [
-    { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 12, 6, 10, 26, 22, 40, 50, 50, 40, 40, 50, 40, 26, 40, 40, 40, 16] },
+    { name: "Intervjuer", rows: overview, widths: [28, 22, 22, 20, 24, 12, 22, 18, 18, 12, 18, 12, 10, 6, 10, 26, 22, 40, 50, 50, 40, 40, 50, 40, 26, 40, 40, 40, 16] },
   ];
   if (current.length) {
     sheets.push(
-      { name: "Svar", rows: answers, widths: [28, 24, 28, 22, 50, 50, 24] },
-      { name: "Exempel", rows: offers, widths: [28, 24, 32, 16, 16, 16, 14, 40, 40] },
-      { name: "Deras egna ord", rows: quoteRows, widths: [28, 24, 22, 80] },
+      { name: "Svar", rows: answers, widths: [28, 10, 24, 28, 22, 50, 50, 24] },
+      { name: "Exempel", rows: offers, widths: [28, 10, 24, 32, 16, 22, 16, 14, 40, 40] },
+      { name: "Deras egna ord", rows: quoteRows, widths: [28, 10, 24, 22, 80] },
     );
   }
   if (legacy.length) sheets.push(...legacySheets(legacy));

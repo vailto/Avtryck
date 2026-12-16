@@ -68,6 +68,8 @@ export type AnalysisFilters = {
   role?: string;
   geography?: string;
   decision?: string;
+  /** "interview" eller "form" (enkät). */
+  source?: string;
   includeInProgress?: boolean;
 };
 
@@ -80,6 +82,7 @@ export function filterInterviews(records: InterviewRecord[], f: AnalysisFilters)
     if (f.role && c.role !== f.role) return false;
     if (f.geography && c.geography !== f.geography) return false;
     if (f.size && sizeBucket(c.employees) !== f.size) return false;
+    if (f.source && (rec.source ?? "interview") !== f.source) return false;
     const r = f.budget || f.decision ? resolveAnswers(rec.answers) : null;
     if (f.budget && r && amountRangeId(rec.answers, r) !== f.budget) return false;
     if (f.decision && r && r.choices.decision_kind?.[0] !== f.decision) return false;
@@ -163,9 +166,12 @@ export function evidenceByMost(entries: Entry[]) {
 export type OfferInsight = {
   id: string;
   label: string;
-  /** Nämndes spontant som något de saknat. */
+  /** Nämndes spontant i en intervju, innan några alternativ visades. */
   spontaneous: number;
   spontaneousAsked: number;
+  /** Valdes i enkätens lista över vad de saknade (alternativen syntes direkt). */
+  stated: number;
+  statedAsked: number;
   /** Fick det redan i dag (motsvarande sak i del 1). */
   gotToday: number;
   gotAsked: number;
@@ -202,7 +208,10 @@ export const NEEDS_FOR_OFFER: Record<string, string[]> = {
 
 export function offerInsights(entries: Entry[]): OfferInsight[] {
   const needAsked = entries.filter((e) => e.r.asked.has("more_wanted"));
-  const needAnswered = needAsked.filter((e) => (e.r.choices.more_wanted?.length ?? 0) > 0);
+  const needAll = needAsked.filter((e) => (e.r.choices.more_wanted?.length ?? 0) > 0);
+  // Intervju och enkät räknas var för sig: bara intervjusvaren är spontana.
+  const needAnswered = needAll.filter((e) => e.record.source !== "form");
+  const needForm = needAll.filter((e) => e.record.source === "form");
   const gotAsked = entries.filter((e) => (e.r.choices.got?.length ?? 0) > 0);
   const pickedAll = entries.filter((e) => (e.r.choices.offers_picked?.length ?? 0) > 0);
   // Ett kort räknas bara bland dem som faktiskt fick se det (korten skiljer sig mellan mall 2 och 3).
@@ -220,6 +229,8 @@ export function offerInsights(entries: Entry[]): OfferInsight[] {
       label: offerLabel(offer.id),
       spontaneous: needIds.length ? needAnswered.filter((e) => (e.r.choices.more_wanted ?? []).some((n) => needIds.includes(n))).length : 0,
       spontaneousAsked: needIds.length ? needAnswered.length : 0,
+      stated: needIds.length ? needForm.filter((e) => (e.r.choices.more_wanted ?? []).some((n) => needIds.includes(n))).length : 0,
+      statedAsked: needIds.length ? needForm.length : 0,
       current: offer.versions.includes(TEMPLATE_VERSION),
       gotToday: gotId ? gotAsked.filter((e) => (e.r.choices.got ?? []).includes(gotId)).length : 0,
       gotAsked: gotId ? gotAsked.length : 0,
@@ -268,9 +279,16 @@ export function projectVsOffers(entries: Entry[]) {
   };
 }
 
-/** Spontana behov, med hur många som fick frågan. */
+/** Vad företagen saknade, med hur många som fick frågan, uppdelat på intervju (spontant) och enkät (valt i listan). */
 export function spontaneousNeeds(entries: Entry[]) {
-  return { needs: tally(entries, "more_wanted", NEEDS), why: tally(entries, "missing_why") };
+  const interview = entries.filter((e) => e.record.source !== "form");
+  const form = entries.filter((e) => e.record.source === "form");
+  return {
+    needs: tally(interview, "more_wanted", NEEDS),
+    why: tally(interview, "missing_why"),
+    formNeeds: tally(form, "more_wanted", NEEDS),
+    formWhy: tally(form, "missing_why"),
+  };
 }
 
 /** Citat ("Deras egna ord") för en vy. */

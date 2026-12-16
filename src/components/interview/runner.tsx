@@ -163,7 +163,7 @@ export function InterviewRunner({ id }: { id: string }) {
                 {[doc.answers.company.contactPerson, doc.answers.company.roleTitle, doc.answers.company.industry, doc.answers.company.date].filter(Boolean).join(" · ")}
               </p>
             </header>
-            <InterviewSummary answers={doc.answers} />
+            <InterviewSummary answers={doc.answers} source={doc.source} />
             <section className="grid gap-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
               <Field label="Samlad bedömning och nästa steg" htmlFor="final-notes">
                 <AutoTextarea id="final-notes" value={doc.answers.finalNotes} onChange={(e) => setAnswers((a) => ({ ...a, finalNotes: e.target.value }))} />

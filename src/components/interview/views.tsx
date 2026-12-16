@@ -14,6 +14,7 @@ import {
   PART_TITLES,
   PROJECT_CARD,
   FORM_HINT,
+  FORM_PROJECT_INTRO,
   FORM_ITEM_TEXT,
   FORM_QUESTION,
   contextOf,
@@ -240,6 +241,7 @@ export function ViewStep({ view, answers, setAnswers, mode = "interview" }: { vi
           {PART_TITLES[view.part]} · {view.title}
         </p>
       </header>
+      {form && view.kind === "project" && <p className="text-lg leading-relaxed">{FORM_PROJECT_INTRO}</p>}
       {view.kind === "project" && <ProjectCard withRequest={versionOf(live.choices) >= 3} form={form} />}
       <ReadAloud text={textOf(form ? (FORM_QUESTION[view.id] ?? view.question) : view.question, ctx)} form={form} />
       {form ? FORM_HINT[view.id] && <p className="-mt-2 text-base text-ink-muted">{FORM_HINT[view.id]}</p> : view.probe && <Probe text={view.probe} />}
