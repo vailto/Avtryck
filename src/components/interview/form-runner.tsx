@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Send } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
-import { INDUSTRIES, ROLES } from "@/domain/interview/guide";
+import { ROLES } from "@/domain/interview/guide";
 import { INTERVIEW_STEPS, activeSteps, clampStep, neighbourStep } from "@/domain/interview/steps";
 import { FORM_INTRO } from "@/domain/interview/template";
 import type { CompanyInfo } from "@/domain/interview/types";
@@ -12,7 +12,9 @@ import { cn } from "@/lib/cn";
 import { formApi } from "./api";
 import { Field, inputClass } from "./fields";
 import { useInterviewDoc } from "./use-interview-doc";
-import { ViewStep } from "./views";
+import { Pills, ViewStep } from "./views";
+
+const OTHER_ROLE = "Annan roll";
 
 /**
  * Intervjun som formulär, för den som fyller i själv via en länk.
@@ -146,8 +148,8 @@ function FormStart({ company, setCompany, nameError }: { company: CompanyInfo; s
           </p>
         ))}
       </header>
-      <section className="grid gap-5 rounded-lg border border-line bg-surface p-5 sm:grid-cols-2 sm:p-6">
-        <div className="sm:col-span-2">
+      <section className="flex flex-col gap-6 rounded-lg border border-line bg-surface p-5 sm:p-6">
+        <div>
           <Field label="Företagets namn *" htmlFor={`${id}-name`}>
             <input
               id={`${id}-name`}
@@ -160,44 +162,26 @@ function FormStart({ company, setCompany, nameError }: { company: CompanyInfo; s
           </Field>
           {nameError && !company.name.trim() && <p className="mt-1.5 text-sm text-critical">Skriv företagets namn för att börja.</p>}
         </div>
-        <Field label="Ditt namn" htmlFor={`${id}-contact`}>
-          <input id={`${id}-contact`} className={inputClass} value={company.contactPerson} onChange={(e) => setCompany("contactPerson", e.target.value)} autoComplete="name" />
-        </Field>
-        <Field label="Din roll" htmlFor={`${id}-title`}>
-          <input id={`${id}-title`} className={inputClass} value={company.roleTitle} onChange={(e) => setCompany("roleTitle", e.target.value)} placeholder="t.ex. Marknadschef" autoComplete="organization-title" />
-        </Field>
-        <Field label="Vilken av de här passar bäst?" htmlFor={`${id}-role`}>
-          <select id={`${id}-role`} className={inputClass} value={company.role} onChange={(e) => setCompany("role", e.target.value)}>
-            <option value="">Välj</option>
-            {ROLES.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Bransch" htmlFor={`${id}-industry`}>
-          <select id={`${id}-industry`} className={inputClass} value={company.industry} onChange={(e) => setCompany("industry", e.target.value)}>
-            <option value="">Välj bransch</option>
-            {INDUSTRIES.map((i) => (
-              <option key={i}>{i}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Antal anställda" htmlFor={`${id}-emp`}>
-          <input
-            id={`${id}-emp`}
-            inputMode="numeric"
-            className={cn(inputClass, "tabular")}
-            value={company.employees ?? ""}
-            onChange={(e) => {
-              const digits = e.target.value.replace(/[^\d]/g, "");
-              setCompany("employees", digits ? Number(digits) : null);
+        <div className="flex flex-col gap-2.5">
+          <p className="text-sm font-semibold">
+            Vilken roll har du på företaget? <span className="font-normal text-ink-muted">(frivilligt)</span>
+          </p>
+          <Pills
+            item={{ kind: "single" }}
+            label="Vilken roll har du på företaget?"
+            options={ROLES.map((r) => ({ id: r, label: r }))}
+            value={company.role ? [company.role] : []}
+            onChange={(v) => {
+              setCompany("role", v[0] ?? "");
+              if (v[0] !== OTHER_ROLE) setCompany("roleTitle", "");
             }}
-            autoComplete="off"
           />
-        </Field>
-        <Field label="Ort" htmlFor={`${id}-loc`}>
-          <input id={`${id}-loc`} className={inputClass} value={company.location} onChange={(e) => setCompany("location", e.target.value)} autoComplete="address-level2" />
-        </Field>
+          {company.role === OTHER_ROLE && (
+            <Field label="Vilken roll? (frivilligt)" htmlFor={`${id}-title`}>
+              <input id={`${id}-title`} className={inputClass} value={company.roleTitle} onChange={(e) => setCompany("roleTitle", e.target.value)} autoComplete="organization-title" />
+            </Field>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -48,6 +48,7 @@ function Insights({ records }: { records: InterviewRecord[] }) {
   const words = useMemo(() => quotes(entries, ["more", "offers", "first"]), [entries]);
   const pickedAsked = offers[0]?.pickedAsked ?? 0;
   const spontAsked = offers[0]?.spontaneousAsked ?? 0;
+  const statedAsked = offers[0]?.statedAsked ?? 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -66,8 +67,14 @@ function Insights({ records }: { records: InterviewRecord[] }) {
         })}
       </section>
       <Card
-        title="Från spontant behov till val"
-        note={`Spontant: ${spontAsked} svarade på frågan om vad de saknat. Valt: ${pickedAsked} såg exemplen och valde. En utebliven spontan kommentar betyder inte att behovet saknas.`}
+        title="Från behov till val"
+        note={[
+          spontAsked > 0 && `Intervju: ${spontAsked} svarade med egna ord innan några alternativ visades (spontant uttryckt behov).`,
+          statedAsked > 0 && `Enkät: ${statedAsked} valde bland alternativen, så där vet vi att de känner igen behovet men inte om de hade nämnt det själva.`,
+          `${pickedAsked} såg exemplen och valde. En utebliven kommentar betyder inte att behovet saknas.`,
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         <ol className="flex flex-col divide-y divide-line">
           {offers.map((o) => (
@@ -85,11 +92,9 @@ function Insights({ records }: { records: InterviewRecord[] }) {
                 )}
               </div>
               <ul className="flex flex-col gap-2.5">
-                {o.spontaneousAsked > 0 ? (
-                  <CountRow label="Saknades spontant" count={o.spontaneous} of={o.spontaneousAsked} muted />
-                ) : (
-                  <li className="text-sm text-ink-subtle">Inget motsvarande spontant behov att jämföra med</li>
-                )}
+                {o.spontaneousAsked > 0 && <CountRow label="Saknades spontant (intervju)" count={o.spontaneous} of={o.spontaneousAsked} muted />}
+                {o.statedAsked > 0 && <CountRow label="Uppgav att det saknades (enkät)" count={o.stated} of={o.statedAsked} muted />}
+                {o.spontaneousAsked + o.statedAsked === 0 && <li className="text-sm text-ink-subtle">Inget motsvarande behov i del 1 att jämföra med</li>}
                 <CountRow label="Valdes efter visning" count={o.picked} of={o.pickedAsked} />
                 <CountRow label="Förstahandsval" count={o.first} of={o.pickedAsked} />
               </ul>

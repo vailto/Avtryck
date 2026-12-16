@@ -139,8 +139,10 @@ export function publicForm(r: StoredInterview): StoredInterview {
 export type FormSaveResult = SaveResult | { ok: false; reason: "submitted" };
 
 /**
- * Sparar svar från formuläret. Ett inskickat formulär går inte att ändra via länken.
- * Mallversion, intervjuare och interna fält går inte att ändra härifrån.
+ * Sparar svar från enkäten. Ett inskickat formulär går inte att ändra via länken.
+ * Mottagaren kan bara ändra företagsnamn och roll bland företagsuppgifterna; det som fyllts i internt
+ * (kontaktperson, bransch, ort, antal anställda) bevaras. Mallversion, intervjuare och interna fält går inte att ändra.
+ * Enkäten ägs av mottagaren tills den skickats in, så en samtidig intern ändring av företagsuppgifterna ger ingen konflikt.
  */
 export function saveForm(token: string, input: SaveInput): FormSaveResult {
   const current = getInterviewByToken(token);
@@ -151,9 +153,9 @@ export function saveForm(token: string, input: SaveInput): FormSaveResult {
     ...incoming,
     version: current.answers.version,
     finalNotes: current.answers.finalNotes,
-    company: { ...incoming.company, interviewer: current.answers.company.interviewer },
+    company: { ...current.answers.company, name: incoming.company.name, role: incoming.company.role, roleTitle: incoming.company.roleTitle },
   };
-  return saveInterview(current.id, { ...input, answers });
+  return saveInterview(current.id, { ...input, baseRevision: current.revision, answers });
 }
 
 export type SaveInput = {

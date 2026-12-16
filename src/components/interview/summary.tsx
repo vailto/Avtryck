@@ -1,18 +1,22 @@
 import { Check } from "lucide-react";
 import { ALL_ITEMS, RETURN_BY_ID, RETURN_QUESTIONS, AMOUNT_RANGES, SPONSOR_TYPES, answerText, itemAnswerText, optionLabel, returnItemId } from "@/domain/interview/guide";
 import { activeSponsorships, returnsInUse } from "@/domain/interview/sponsorships";
-import { VERSION_KEY, isTwoPart, quotesOf, resolveAnswers, summaryLines } from "@/domain/interview/template";
+import { SOURCE_LABEL, VERSION_KEY, isTwoPart, quotesOf, resolveAnswers, summaryLines, type Source } from "@/domain/interview/template";
 import type { InterviewAnswers } from "@/domain/interview/types";
 import { formatSek } from "@/domain/money";
 
 /** Sammanfattningen av en intervju: en sammanhängande rad från beslut till vad exemplen skulle påverka. */
-export function InterviewSummary({ answers }: { answers: InterviewAnswers }) {
+export function InterviewSummary({ answers, source = "interview" }: { answers: InterviewAnswers; source?: Source }) {
   if (!isTwoPart(answers)) return <LegacySummary answers={answers} />;
-  const lines = summaryLines(answers);
+  const lines = summaryLines(answers, source);
   const quotes = quotesOf(answers);
   const r = resolveAnswers(answers);
   return (
     <div className="flex flex-col gap-4">
+      <p className="flex items-center gap-2 text-sm text-ink-muted">
+        <span className={source === "form" ? "rounded-sm bg-[#f8f1dd] px-2 py-0.5 font-semibold text-[#6d5414]" : "rounded-sm bg-forest-50 px-2 py-0.5 font-semibold text-forest-800"}>{SOURCE_LABEL[source]}</span>
+        {source === "form" ? "Företaget fyllde i enkäten själv och såg svarsalternativen direkt." : "Svaren registrerades under ett samtal."}
+      </p>
       <section className="rounded-lg border border-line bg-surface">
         <dl className="divide-y divide-line">
           {lines.map((l) => (

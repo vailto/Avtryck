@@ -81,6 +81,11 @@ export function FilterBar({ filters, onChange, total, shown, legacy = 0 }: { fil
             </option>
           ))}
         </select>
+        <select className={selectClass} value={filters.source ?? ""} onChange={(e) => set("source", e.target.value)} aria-label="Källa">
+          <option value="">Intervjuer och enkäter</option>
+          <option value="interview">Bara intervjuer</option>
+          <option value="form">Bara enkäter</option>
+        </select>
         <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm text-ink-muted">
           <input type="checkbox" className="size-4 accent-forest-800" checked={!!filters.includeInProgress} onChange={(e) => set("includeInProgress", e.target.checked)} />
           Ta med påbörjade
